@@ -5,9 +5,35 @@ on:
     paths:
       - .github/workflows/gemini-full-test.yml
   workflow_dispatch:
+concurrency:
+  group: full-render-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+      - name: Download once and verify
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-all-errors --retry-delay 15 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender-4.3.2
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
+      - run: /tmp/blender-4.3.2/blender --version
+      - uses: actions/cache/save@v4
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
   validate:
     runs-on: ubuntu-24.04
     outputs:
@@ -32,7 +58,7 @@ jobs:
               f.write('matrix='+json.dumps([','.join(ids[i:i+7]) for i in range(0,len(ids),7)])+'\n')
           PY
   pilot:
-    needs: validate
+    needs: [validate, prepare-blender]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
@@ -51,21 +77,17 @@ jobs:
           path: source-assets
           sparse-checkout: docs/design/468/video/pilot/shared
           persist-credentials: false
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: /tmp/blender-4.3.2
           key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+          fail-on-cache-miss: true
       - name: Install tools
         run: |
           if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
             sudo apt-get update && sudo apt-get install -y ffmpeg
           fi
-          if [ ! -x /tmp/blender-4.3.2/blender ]; then
-          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
-          mkdir -p /tmp/blender-4.3.2
-          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
-          fi
+          test -x /tmp/blender-4.3.2/blender
           /tmp/blender-4.3.2/blender --version
       - name: Build and QA
         shell: bash
