@@ -329,9 +329,16 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
     qg_ok = rc_qg == 0 and qa_geom_json.is_file() and json.loads(qa_geom_json.read_text(encoding="utf-8")).get("summary", {}).get("verdict_geometry") == "PASS"
     qb_ok = rc_qb == 0 and qa_bio_json.is_file() and json.loads(qa_bio_json.read_text(encoding="utf-8")).get("summary", {}).get("verdict_biomech_prefilter") == "PASS"
 
-    if not (qg_ok and qb_ok):
-        reason = f"qa_failed(geom={qg_ok},bio={qb_ok})"
+    qa_failed = not (qg_ok and qb_ok)
+    reason = f"qa_failed(geom={qg_ok},bio={qb_ok})" if qa_failed else ""
+    diagnostic = qa_failed and not skip_render and os.environ.get("TP_DIAGNOSTIC_RENDER") == "1"
+    if qa_failed:
         isolate_failure(ex_id, bdir, reason)
+    if diagnostic:
+        clip_mp4 = bdir / "diagnostic-clip.mp4"
+        poster_webp = bdir / "diagnostic-poster.webp"
+        (bdir / "DIAGNOSTIC_ONLY.txt").write_text(reason + "\nNOT APPROVED FOR PRODUCTION\n", encoding="utf-8")
+    if qa_failed and not diagnostic:
         return {
             "exercise_id": ex_id, "batch": it["batch"], "pilot_dir": it["pilot_dir"], "candidate_role": it["candidate_role"],
             "code_status": "CODE_READY", "qa_status": "QA_FAILED", "render_status": "RENDER_BLOCKED",
@@ -362,7 +369,7 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
         isolate_failure(ex_id, bdir, "cycles_render_failed")
         return {
             "exercise_id": ex_id, "batch": it["batch"], "pilot_dir": it["pilot_dir"], "candidate_role": it["candidate_role"],
-            "code_status": "CODE_READY", "qa_status": "QA_PASSED", "render_status": "QA_FAILED",
+            "code_status": "CODE_READY", "qa_status": "QA_FAILED" if diagnostic else "QA_PASSED", "render_status": "QA_FAILED",
             "overall_status": "QA_FAILED", "samples": str(samples), "last_error": "cycles_render_failed", "notes": "",
         }
 
@@ -383,7 +390,7 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
         isolate_failure(ex_id, bdir, "ffmpeg_export_failed")
         return {
             "exercise_id": ex_id, "batch": it["batch"], "pilot_dir": it["pilot_dir"], "candidate_role": it["candidate_role"],
-            "code_status": "CODE_READY", "qa_status": "QA_PASSED", "render_status": "QA_FAILED",
+            "code_status": "CODE_READY", "qa_status": "QA_FAILED" if diagnostic else "QA_PASSED", "render_status": "QA_FAILED",
             "overall_status": "QA_FAILED", "samples": str(samples), "last_error": "ffmpeg_export_failed", "notes": "",
         }
 
@@ -392,18 +399,18 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
         isolate_failure(ex_id, bdir, f"q7_failed:{q7_msg}")
         return {
             "exercise_id": ex_id, "batch": it["batch"], "pilot_dir": it["pilot_dir"], "candidate_role": it["candidate_role"],
-            "code_status": "CODE_READY", "qa_status": "QA_PASSED", "render_status": "QA_FAILED",
+            "code_status": "CODE_READY", "qa_status": "QA_FAILED" if diagnostic else "QA_PASSED", "render_status": "QA_FAILED",
             "overall_status": "QA_FAILED", "samples": str(samples), "last_error": f"q7_failed:{q7_msg}", "notes": "",
         }
 
-    sums = f"{sha256_file(clip_mp4)}  clip.mp4\n{sha256_file(poster_webp)}  poster.webp\n{sha256_file(scene_blend)}  scene.blend\n"
+    sums = f"{sha256_file(clip_mp4)}  {clip_mp4.name}\n{sha256_file(poster_webp)}  {poster_webp.name}\n{sha256_file(scene_blend)}  scene.blend\n"
     (bdir / "SHA256SUMS").write_text(sums, encoding="utf-8")
     elapsed = round(time.time() - t0, 1)
     return {
         "exercise_id": ex_id, "batch": it["batch"], "pilot_dir": it["pilot_dir"], "candidate_role": it["candidate_role"],
-        "code_status": "CODE_READY", "qa_status": "QA_PASSED", "render_status": "RENDERED",
-        "overall_status": "RENDERED", "samples": str(samples), "last_error": "",
-        "notes": f"wall_s={elapsed};mp4_bytes={clip_mp4.stat().st_size};webp_bytes={poster_webp.stat().st_size}",
+        "code_status": "CODE_READY", "qa_status": "QA_FAILED" if diagnostic else "QA_PASSED", "render_status": "RENDER_BLOCKED" if diagnostic else "RENDERED",
+        "overall_status": "QA_FAILED" if diagnostic else "RENDERED", "samples": str(samples), "last_error": reason,
+        "notes": f"diagnostic={diagnostic};wall_s={elapsed};mp4_bytes={clip_mp4.stat().st_size};webp_bytes={poster_webp.stat().st_size}",
     }
 
 
