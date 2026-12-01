@@ -189,7 +189,7 @@ def set_static_hollow():
     bpy.context.view_layer.update()
     # A mellkasi gerinc előregörbítése (-26°), hogy a lapockák finoman elemelkedjenek a padlóról
     if SPINE:
-        step = P["spine_hollow_total_deg"] / len(SPINE)
+        step = abs(P["spine_hollow_total_deg"]) / len(SPINE)
         for bn in SPINE:
             rotate_world(pbm(bn), "X", step)
     rotate_world(pbm("neck01"), "X", P["neck_tuck_deg"] * 0.6)
@@ -198,6 +198,17 @@ def set_static_hollow():
 
 scn.frame_set(1)
 set_static_hollow()
+# Diagnostic correction: curl toward +Z in the supine orientation.
+# Retarget overhead wrists to reachable positions without changing QA limits.
+for s in "LR":
+    shoulder = aw @ pbm(f"upperarm01.{s}").head
+    target = hand_t[s].location.copy()
+    reach = sum(bones[f"{n}.{s}"].length for n in ("upperarm01", "upperarm02", "lowerarm01", "lowerarm02"))
+    delta = target - shoulder
+    if delta.length > reach * 0.96:
+        hand_t[s].location = shoulder + delta.normalized() * reach * 0.96
+        hand_rot[s].location = hand_t[s].location
+bpy.context.view_layer.update()
 for frame in (1, P["frames"] + 1):
     scn.frame_set(frame)
     for b in arm.pose.bones:
