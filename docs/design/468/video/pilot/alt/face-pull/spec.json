@@ -1,0 +1,92 @@
+{
+  "exercise_id": "face-pull",
+  "batch": "Batch 11 (ALT)",
+  "candidate_role": "ALTERNATIVE_GEMINI_CANDIDATE",
+  "hu": "Köteles húzás archoz",
+  "en": "Cable Face Pull",
+  "equipment": "csiga + kötél",
+  "movement_pattern": "rear-delt",
+  "template": "cable-high",
+  "priority": "P0-07",
+  "variant": "Kötél arc felé, két kéz arc mellé",
+  "critical_contact": "Kötél két vége külön, nem metszi arcot",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=rep-qVOkqgk",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.35,
+      -1.85,
+      1.32
+    ],
+    "aim": [
+      0.0,
+      -0.35,
+      1.05
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, arc, kötélvégek és felső csiga"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "face_pull",
+    "pulley_loc": [
+      0.0,
+      -0.95,
+      1.56
+    ],
+    "handle_type": "rope",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

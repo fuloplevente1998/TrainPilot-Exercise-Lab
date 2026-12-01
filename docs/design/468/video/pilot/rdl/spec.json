@@ -1,0 +1,88 @@
+{
+  "exercise_id": "rdl",
+  "batch": "Batch 06",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Román felhúzás – kétkezes rúddal",
+  "en": "Barbell Romanian Deadlift (RDL)",
+  "equipment": "kétkezes rúd",
+  "movement_pattern": "hinge",
+  "template": "hinge-bar",
+  "priority": "P2",
+  "variant": "Enyhén hajlított térd, csípő hátra, kontrollált mélység",
+  "critical_contact": "Rúd közel a lábhoz, semleges hát",
+  "reference": {
+    "url": "https://www.muscleandstrength.com/exercises/romanian-deadlift",
+    "status": "URL=MEGVAN (referenciaoldal; közvetlen klip nincs azonosítva); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.85,
+      1.3
+    ],
+    "aim": [
+      0.0,
+      -0.05,
+      0.9
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, teljes test, rúd–láb távolság"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "rdl",
+    "lean_deg": 62.0,
+    "drop_z": 0.14,
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "hinge"
+      ],
+      [
+        51,
+        "hinge"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_hip": 45.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

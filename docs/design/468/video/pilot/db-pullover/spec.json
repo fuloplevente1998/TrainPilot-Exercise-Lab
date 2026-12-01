@@ -1,0 +1,88 @@
+{
+  "exercise_id": "db-pullover",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kézisúlyzós pullover",
+  "en": "Dumbbell Pullover",
+  "equipment": "1 kézisúlyzó",
+  "movement_pattern": "vertical-pull",
+  "template": "pullover",
+  "priority": "P2",
+  "variant": "Hanyatt, két kézzel súlyzó fej mögé, vissza mellkas fölé",
+  "critical_contact": "Két kéz közös fogása, nincs fejkontaktus",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=ieFKuQAGYIA",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.15,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, fej mögötti pálya és támasz"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "pullover",
+    "arm_top_deg": 88.0,
+    "arm_back_deg": 168.0,
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "back"
+      ],
+      [
+        51,
+        "back"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.3
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

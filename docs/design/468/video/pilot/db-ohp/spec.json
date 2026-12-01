@@ -1,0 +1,87 @@
+{
+  "exercise_id": "db-ohp",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Fej fölé nyomás",
+  "en": "Dumbbell Overhead Press",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "vertical-push",
+  "template": "press-overhead",
+  "priority": "P2",
+  "variant": "Vállmagasságból két súlyzó fej fölé",
+  "critical_contact": "Csukló-könyök pálya, nincs túlzott homorítás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=Raemd3qWgJc",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, teljes test, fej fölötti ráhagyás"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "db_ohp",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "top"
+      ],
+      [
+        51,
+        "top"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 65.0,
+    "min_wrist_rise": 0.4
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

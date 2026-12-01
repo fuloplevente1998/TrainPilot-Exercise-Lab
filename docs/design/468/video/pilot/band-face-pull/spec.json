@@ -1,0 +1,91 @@
+{
+  "exercise_id": "band-face-pull",
+  "batch": "Batch 09",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Gumiszalagos face pull",
+  "en": "Resistance Band Face Pull",
+  "equipment": "gumiszalag + stabil rögzítés",
+  "movement_pattern": "rear-delt",
+  "template": "band-anchor",
+  "priority": "P1",
+  "variant": "Arc magasságában horgony, húzás homlok felé",
+  "critical_contact": "Szalag nem metszi arcot, könyök magas",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=guG4eqBOfwA",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.35,
+      -1.85,
+      1.32
+    ],
+    "aim": [
+      0.0,
+      -0.35,
+      1.05
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, teljes szalag és horgony"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "face_pull",
+    "anchor_loc": [
+      0.0,
+      -1.05,
+      1.54
+    ],
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

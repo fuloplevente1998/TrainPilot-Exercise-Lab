@@ -1,0 +1,82 @@
+{
+  "exercise_id": "mountain-climber",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Hegymászó",
+  "en": "Mountain Climber",
+  "equipment": "testsúly",
+  "movement_pattern": "conditioning",
+  "template": "cycle-body",
+  "priority": "P2",
+  "variant": "Fekvőtámaszban váltott térdhúzás",
+  "critical_contact": "Kéz fix, medence és váll stabil",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=cnyTQDSE884",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 72,
+    "duration_s": 3.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.26
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, teljes test és végtagkontaktus"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 72,
+    "mode": "mountain_climber",
+    "phases": [
+      [
+        1,
+        "drive_L"
+      ],
+      [
+        18,
+        "drive_R"
+      ],
+      [
+        36,
+        "drive_L"
+      ],
+      [
+        54,
+        "drive_R"
+      ],
+      [
+        72,
+        "drive_L"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 45.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

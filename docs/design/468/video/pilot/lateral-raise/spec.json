@@ -1,0 +1,88 @@
+{
+  "exercise_id": "lateral-raise",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Oldalemelés",
+  "en": "Dumbbell Lateral Raise",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "shoulder-isolation",
+  "template": "raise-free",
+  "priority": "P2",
+  "variant": "Két kar oldalra vállmagasság közeléig",
+  "critical_contact": "Enyhén hajlított könyök, nincs lendítés",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=3VcKaXpzqRo",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, teljes karpálya"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "lateral",
+    "bottom_deg": 12.0,
+    "peak_deg": 86.0,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.38
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

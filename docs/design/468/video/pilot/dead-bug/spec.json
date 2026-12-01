@@ -1,0 +1,82 @@
+{
+  "exercise_id": "dead-bug",
+  "batch": "Batch 07",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Dead bug – ellentétes kar-láb nyújtás",
+  "en": "Dead Bug",
+  "equipment": "testsúly",
+  "movement_pattern": "core-stability",
+  "template": "core-floor",
+  "priority": "P2",
+  "variant": "Hanyatt váltott ellentétes kar-láb nyújtás",
+  "critical_contact": "Derék stabil, ellentétes végtagpár",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=GbSC02oU3To",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "talajközeli oldalról 3/4, egész test"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "dead_bug",
+    "phases": [
+      [
+        1,
+        "neutral"
+      ],
+      [
+        24,
+        "ext_LR"
+      ],
+      [
+        48,
+        "neutral"
+      ],
+      [
+        72,
+        "ext_RL"
+      ],
+      [
+        96,
+        "neutral"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 45.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

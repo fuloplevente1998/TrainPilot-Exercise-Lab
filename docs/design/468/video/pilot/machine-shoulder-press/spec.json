@@ -1,0 +1,87 @@
+{
+  "exercise_id": "machine-shoulder-press",
+  "batch": "Batch 09",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Vállnyomó gép",
+  "en": "Machine Shoulder Press",
+  "equipment": "vállnyomó gép",
+  "movement_pattern": "vertical-push",
+  "template": "machine-pivot",
+  "priority": "P1",
+  "variant": "Támlás vállnyomó gép, felfelé nyomás",
+  "critical_contact": "Hát támlán, kéz gépkaron",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=WvLMauqrnK8",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.85,
+      -2.65,
+      1.3
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.88
+    ],
+    "lens_mm": 42,
+    "view": "elölről 3/4, géptengely és fogantyú"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "shoulder_press",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0,
+    "min_wrist_rise": 0.35
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

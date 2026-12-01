@@ -1,0 +1,86 @@
+{
+  "exercise_id": "pseudo-planche-pushup",
+  "batch": "Batch 04",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Pseudo planche fekvőtámasz",
+  "en": "Pseudo Planche Push-Up",
+  "equipment": "testsúly",
+  "movement_pattern": "horizontal-push",
+  "template": "pushup",
+  "priority": "P1",
+  "variant": "Váll enyhén a kéz előtt",
+  "critical_contact": "Tenyér fix, váll előretolva, törzs feszes",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=i-gSmqe9tNw",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "talajközeli oldalról 3/4, teljes test és támasz"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "pseudo_planche",
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

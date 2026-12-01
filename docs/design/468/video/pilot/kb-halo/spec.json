@@ -1,0 +1,82 @@
+{
+  "exercise_id": "kb-halo",
+  "batch": "Batch 06",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kettlebell halo",
+  "en": "Kettlebell Halo",
+  "equipment": "kettlebell",
+  "movement_pattern": "shoulder-isolation",
+  "template": "kb-halo",
+  "priority": "P1",
+  "variant": "Kettlebell körbe a fej körül",
+  "critical_contact": "Két kéz fix, súly nem metszi fejet",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=Sci3lijQBmk",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, fej és teljes súlypálya"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "kb_halo",
+    "phases": [
+      [
+        1,
+        0
+      ],
+      [
+        24,
+        90
+      ],
+      [
+        48,
+        180
+      ],
+      [
+        72,
+        270
+      ],
+      [
+        96,
+        360
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 30.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

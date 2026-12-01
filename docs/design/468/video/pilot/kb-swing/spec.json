@@ -1,0 +1,82 @@
+{
+  "exercise_id": "kb-swing",
+  "batch": "Batch 06",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kettlebell swing",
+  "en": "Kettlebell Swing",
+  "equipment": "kettlebell",
+  "movement_pattern": "hinge",
+  "template": "kb-ballistic",
+  "priority": "P1",
+  "variant": "Csípőből indított swing; végmagasság jóváhagyandó",
+  "critical_contact": "Csípő indít, fogás és súly íve stabil",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=jYtimecuwuw",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 72,
+    "duration_s": 3.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.26
+  },
+  "camera": {
+    "location": [
+      2.65,
+      -2.1,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, teljes súlyív és test"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 72,
+    "mode": "kb_swing",
+    "phases": [
+      [
+        1,
+        "hinge"
+      ],
+      [
+        18,
+        "top"
+      ],
+      [
+        36,
+        "hinge"
+      ],
+      [
+        54,
+        "top"
+      ],
+      [
+        72,
+        "hinge"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.55
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

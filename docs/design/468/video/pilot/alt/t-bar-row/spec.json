@@ -1,0 +1,89 @@
+{
+  "exercise_id": "t-bar-row",
+  "batch": "Batch 11 (ALT)",
+  "candidate_role": "ALTERNATIVE_GEMINI_CANDIDATE",
+  "hu": "T-rudas evezés",
+  "en": "T-Bar Row",
+  "equipment": "T-rúd / landmine",
+  "movement_pattern": "horizontal-pull",
+  "template": "row-landmine",
+  "priority": "P0-01",
+  "variant": "Döntött törzsű, hátul rögzített landmine T-rúd, mellkas alsó része felé",
+  "critical_contact": "Hátsó forgáspont fix; két kéz fogantyún, tárcsa köríven",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=j3Igk5nyZE4",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); oEmbed=200 nyilvános, beágyazható, szerző=ScottHermanFitness (=demo.credit), 2026-12-01; lejátszás=NEM_ELLENŐRZÖTT (környezetben nem lejátszható); láttam=NEM; változat=NEM_IGAZOLT (katalógusjegyzet+still alapján rögzítve, pilot/t-bar-row/spec.json); időbélyeg=NA; AI_jog=NEM_IGAZOLT (saját B-driver jogtiszta)"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.65,
+      -2.1,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, hátsó forgáspont és teljes rúd a képben"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "t_bar",
+    "bar_bottom_deg": -10.5,
+    "bar_top_deg": -22.5,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "top"
+      ],
+      [
+        51,
+        "top"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0,
+    "min_wrist_rise": 0.25
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

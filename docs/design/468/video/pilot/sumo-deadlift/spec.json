@@ -1,0 +1,88 @@
+{
+  "exercise_id": "sumo-deadlift",
+  "batch": "Batch 06",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Szumó felhúzás – kétkezes rúddal",
+  "en": "Sumo Deadlift",
+  "equipment": "kétkezes rúd",
+  "movement_pattern": "hinge",
+  "template": "hinge-bar",
+  "priority": "P2",
+  "variant": "Széles terpesz, fogás lábszárak között",
+  "critical_contact": "Rúd sípcsont közelében, térd lábfej irányában",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=pfSMst14EFk",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, teljes test, rúd–láb távolság"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "sumo",
+    "lean_deg": 54.0,
+    "drop_z": 0.28,
+    "phases": [
+      [
+        1,
+        "hinge"
+      ],
+      [
+        9,
+        "hinge"
+      ],
+      [
+        41,
+        "top"
+      ],
+      [
+        51,
+        "top"
+      ],
+      [
+        89,
+        "hinge"
+      ],
+      [
+        96,
+        "hinge"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_hip": 45.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

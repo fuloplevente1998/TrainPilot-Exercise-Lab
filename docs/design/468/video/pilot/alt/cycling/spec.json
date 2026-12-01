@@ -1,0 +1,74 @@
+{
+  "exercise_id": "cycling",
+  "batch": "Batch 11 (ALT)",
+  "candidate_role": "ALTERNATIVE_GEMINI_CANDIDATE",
+  "hu": "Kerékpározás / bicikli",
+  "en": "Cycling",
+  "equipment": "Kerékpár",
+  "movement_pattern": "conditioning",
+  "template": "cycle-bike",
+  "priority": "P0-06",
+  "variant": "Kerékpározás; ülő pedálozás javasolt, technika nyitott",
+  "critical_contact": "Pedál-láb, nyereg és kormány kontaktus; hajtókar körpálya",
+  "reference": {
+    "url": "https://www.youtube.com/results?search_query=Cycling%20technique%20tutorial",
+    "status": "URL=MEGVAN (keresőoldal; konkrét klip nincs); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.45,
+      -1.95,
+      1.28
+    ],
+    "aim": [
+      0.0,
+      0.05,
+      0.85
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, teljes kerékpár, hajtókar és arc"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "bike",
+    "phases": [
+      [
+        1,
+        "c0"
+      ],
+      [
+        48,
+        "c1"
+      ],
+      [
+        96,
+        "c2"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 45.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

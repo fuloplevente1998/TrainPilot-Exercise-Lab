@@ -1,0 +1,86 @@
+{
+  "exercise_id": "calf-raise",
+  "batch": "Batch 07",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Álló vádliemelés",
+  "en": "Standing Bodyweight Calf Raise",
+  "equipment": "testsúly + stabil támasz",
+  "movement_pattern": "calf",
+  "template": "calf-free",
+  "priority": "P2",
+  "variant": "Állva támasz mellett sarokemelés",
+  "critical_contact": "Előláb fix, bokamozgás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=Uyg2QR1WAq8",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 84,
+    "duration_s": 3.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.47
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.85,
+      1.3
+    ],
+    "aim": [
+      0.0,
+      -0.05,
+      0.9
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, boka és támasz"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 84,
+    "mode": "standing",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        8,
+        "bottom"
+      ],
+      [
+        36,
+        "peak"
+      ],
+      [
+        44,
+        "peak"
+      ],
+      [
+        76,
+        "bottom"
+      ],
+      [
+        84,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_hip": 0.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

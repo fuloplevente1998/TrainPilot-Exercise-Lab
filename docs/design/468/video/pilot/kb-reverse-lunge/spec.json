@@ -1,0 +1,86 @@
+{
+  "exercise_id": "kb-reverse-lunge",
+  "batch": "Batch 05",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kettlebelles hátralépős kitörés",
+  "en": "Kettlebell Reverse Lunge",
+  "equipment": "kettlebell",
+  "movement_pattern": "lunge",
+  "template": "lunge-step",
+  "priority": "P1",
+  "variant": "Goblet vagy rack; goblet javasolt, jóváhagyandó",
+  "critical_contact": "Elülső talp fix, súly tartása stabil",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=y2jz7ot6r2I",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, teljes test, két talp és lépéstér"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "kb_reverse",
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

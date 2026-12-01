@@ -1,0 +1,86 @@
+{
+  "exercise_id": "inverted-row",
+  "batch": "Batch 04",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Fordított evezés",
+  "en": "Inverted Row",
+  "equipment": "stabil alacsony rúd / heveder",
+  "movement_pattern": "horizontal-pull",
+  "template": "row-inverted",
+  "priority": "P1",
+  "variant": "Alacsony rúd vagy heveder; rúd javasolt, jóváhagyandó",
+  "critical_contact": "Kéz és sarok támasz, mellkas rúdhoz",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=wRp2hCv_4ZQ",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, teljes test és rúd"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "inverted",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "top"
+      ],
+      [
+        51,
+        "top"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

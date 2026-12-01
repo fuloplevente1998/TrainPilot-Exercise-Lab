@@ -1,0 +1,78 @@
+{
+  "exercise_id": "negative-pullup",
+  "batch": "Batch 07",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Negatív húzódzkodás",
+  "en": "Negative Pull-Up",
+  "equipment": "húzódzkodórúd",
+  "movement_pattern": "vertical-pull",
+  "template": "hang",
+  "priority": "P1",
+  "variant": "Felső helyzetből 3–5 s leengedés, fellépőről",
+  "critical_contact": "Rúd fix, nincs hamis visszajátszott felhúzás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=koEwdlmUxoM",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.85,
+      1.48
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      1.38
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test és rúd"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "negative",
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        12,
+        "top"
+      ],
+      [
+        86,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 75.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

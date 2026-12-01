@@ -1,0 +1,86 @@
+{
+  "exercise_id": "lateral-lunge",
+  "batch": "Batch 05",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Oldalirányú kitörés",
+  "en": "Lateral Lunge",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "lunge",
+  "template": "lunge-step",
+  "priority": "P2",
+  "variant": "Széles oldallépés, másik láb nyújtott, oldalanként",
+  "critical_contact": "Kilépő talp fix, csípő hátra, térd követi lábfejet",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=gwWv7aPcD88",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test, két talp és lépéstér"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "lateral",
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

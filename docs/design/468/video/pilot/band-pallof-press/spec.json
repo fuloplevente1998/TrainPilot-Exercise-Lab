@@ -1,0 +1,91 @@
+{
+  "exercise_id": "band-pallof-press",
+  "batch": "Batch 09",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Gumiszalagos Pallof-nyomás",
+  "en": "Resistance Band Pallof Press",
+  "equipment": "gumiszalag + oldalsó rögzítés",
+  "movement_pattern": "core-stability",
+  "template": "band-anchor",
+  "priority": "P1",
+  "variant": "Oldalirányú szalaghúzás ellen előrenyomás",
+  "critical_contact": "Szalag horgony fix, törzs nem fordul",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=BvSB4tvgLGc",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, teljes szalag és horgony"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "pallof",
+    "anchor_loc": [
+      0.95,
+      -0.35,
+      1.16
+    ],
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "exercise_id": "cable-fly",
+  "batch": "Batch 08",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Álló csigás tárogatás",
+  "en": "Standing Cable Fly",
+  "equipment": "kétoldali csiga",
+  "movement_pattern": "chest-isolation",
+  "template": "cable-dual",
+  "priority": "P1",
+  "variant": "Álló kétcsigás tárogatás mellkas előtt",
+  "critical_contact": "Két külön kábel, könyökszög stabil",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=PRw7ieDBLl4",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, mindkét csiga és kábel"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "cable_fly",
+    "phases": [
+      [
+        1,
+        "open"
+      ],
+      [
+        9,
+        "open"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "open"
+      ],
+      [
+        96,
+        "open"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_hip": 0.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

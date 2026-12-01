@@ -1,0 +1,89 @@
+{
+  "exercise_id": "db-reverse-fly",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Döntött törzsű oldalemelés",
+  "en": "Dumbbell Reverse Fly",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "rear-delt",
+  "template": "raise-hinge",
+  "priority": "P2",
+  "variant": "Döntött törzs, két kar oldalra",
+  "critical_contact": "Törzsszög stabil, könyök enyhén hajlított",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=lPt0GqwaqEw",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      2.05,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 44,
+    "view": "hátulról 3/4, teljes karpálya és törzs"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "reverse_fly",
+    "torso_lean_deg": 46.0,
+    "bottom_deg": 12.0,
+    "peak_deg": 84.0,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.3
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

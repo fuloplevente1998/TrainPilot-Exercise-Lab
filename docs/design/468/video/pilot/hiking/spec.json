@@ -1,0 +1,74 @@
+{
+  "exercise_id": "hiking",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Túrázás",
+  "en": "Hiking",
+  "equipment": "Túracipő",
+  "movement_pattern": "conditioning",
+  "template": "cycle-gait",
+  "priority": "P1",
+  "variant": "Túracipős gyaloglás; enyhe emelkedő javasolt, technika nyitott",
+  "critical_contact": "Talajgeometria, stabil lépések",
+  "reference": {
+    "url": "https://www.youtube.com/results?search_query=Hiking%20technique%20tutorial",
+    "status": "URL=MEGVAN (keresőoldal; konkrét klip nincs); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.85,
+      -2.25,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      -0.6,
+      0.9
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, teljes test és talaj"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "hiking",
+    "phases": [
+      [
+        1,
+        "s0"
+      ],
+      [
+        48,
+        "s1"
+      ],
+      [
+        96,
+        "s2"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 12.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

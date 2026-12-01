@@ -1,0 +1,82 @@
+{
+  "exercise_id": "squat-jump",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Guggolásból felugrás",
+  "en": "Squat Jump",
+  "equipment": "testsúly",
+  "movement_pattern": "squat",
+  "template": "plyometric",
+  "priority": "P1",
+  "variant": "Guggolásból felugrás, kétlábas érkezés",
+  "critical_contact": "Repülés és hajlított térdes talajfogás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=tZSYZdtbONc",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 84,
+    "duration_s": 3.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.47
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test és érkezési tér"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 84,
+    "mode": "squat_jump",
+    "phases": [
+      [
+        1,
+        "stand"
+      ],
+      [
+        20,
+        "crouch"
+      ],
+      [
+        38,
+        "air"
+      ],
+      [
+        56,
+        "crouch"
+      ],
+      [
+        84,
+        "stand"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

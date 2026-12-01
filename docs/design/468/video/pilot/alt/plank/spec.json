@@ -1,0 +1,74 @@
+{
+  "exercise_id": "plank",
+  "batch": "Batch 11 (ALT)",
+  "candidate_role": "ALTERNATIVE_GEMINI_CANDIDATE",
+  "hu": "Plank (alkartámasz)",
+  "en": "Forearm Plank",
+  "equipment": "testsúly",
+  "movement_pattern": "core-bracing",
+  "template": "hold-floor",
+  "priority": "P0-05",
+  "variant": "Statikus alkartámasz",
+  "critical_contact": "Alkar és lábujj fix; csípő nem esik be",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=pSHjTRCQxIw",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "talajközeli oldalról 3/4, alkar–csípő–lábujj"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "plank",
+    "static_hold": true,
+    "phases": [
+      [
+        1,
+        "neutral"
+      ],
+      [
+        48,
+        "inhale"
+      ],
+      [
+        96,
+        "neutral"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

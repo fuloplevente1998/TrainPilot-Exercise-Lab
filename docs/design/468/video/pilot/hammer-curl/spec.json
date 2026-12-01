@@ -1,0 +1,88 @@
+{
+  "exercise_id": "hammer-curl",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kalapács bicepszezés",
+  "en": "Hammer Curl",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "elbow-flexion",
+  "template": "curl-free",
+  "priority": "P1",
+  "variant": "Semleges fogás, nem keresztirányú",
+  "critical_contact": "Tenyerek egymás felé, könyök törzs mellett",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=zC3nLlEvin4",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT; közös URL, variációütközés"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.65,
+      -2.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.92
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4, kéz, könyök és törzs"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "hammer",
+    "elbow_bottom_deg": 18.0,
+    "elbow_peak_deg": 132.0,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 95.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

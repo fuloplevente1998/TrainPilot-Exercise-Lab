@@ -1,0 +1,74 @@
+{
+  "exercise_id": "side-plank",
+  "batch": "Batch 07",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Oldalsó plank",
+  "en": "Side Plank",
+  "equipment": "testsúly",
+  "movement_pattern": "core-bracing",
+  "template": "hold-floor",
+  "priority": "P2",
+  "variant": "Oldalsó alkartámasz, oldalanként statikus",
+  "critical_contact": "Alkar és láb támasz, csípő fent",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=XeN4pEZZJNI",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, teljes test és talajkontaktus"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "side_plank",
+    "static_hold": true,
+    "phases": [
+      [
+        1,
+        "neutral"
+      ],
+      [
+        48,
+        "inhale"
+      ],
+      [
+        96,
+        "neutral"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

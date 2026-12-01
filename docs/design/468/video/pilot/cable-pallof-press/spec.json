@@ -1,0 +1,92 @@
+{
+  "exercise_id": "cable-pallof-press",
+  "batch": "Batch 08",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Pallof-nyomás csigán",
+  "en": "Cable Pallof Press",
+  "equipment": "csigás gép",
+  "movement_pattern": "core-stability",
+  "template": "cable-side",
+  "priority": "P1",
+  "variant": "Oldalsó mellmagas csiga, kétkezes előrenyomás",
+  "critical_contact": "Feszes kábel, törzs nem fordul",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=AH_QZLm_0-s",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, oldalsó rögzítés és teljes törzs"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "pallof",
+    "pulley_loc": [
+      0.92,
+      -0.35,
+      1.18
+    ],
+    "handle_type": "stirrup",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

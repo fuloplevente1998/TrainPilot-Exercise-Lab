@@ -1,0 +1,82 @@
+{
+  "exercise_id": "jumping-jacks",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Terpesz-zár szökdelés",
+  "en": "Jumping Jacks",
+  "equipment": "testsúly",
+  "movement_pattern": "conditioning",
+  "template": "cycle-body",
+  "priority": "P2",
+  "variant": "Ritmusos szökdelő nyit-zár, kar emel",
+  "critical_contact": "Kar-láb szinkron, puha érkezés",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=uLVt6u15L98",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 72,
+    "duration_s": 3.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.26
+  },
+  "camera": {
+    "location": [
+      1.95,
+      -2.95,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test és végtagkontaktus"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 72,
+    "mode": "jumping_jacks",
+    "phases": [
+      [
+        1,
+        "close"
+      ],
+      [
+        18,
+        "open"
+      ],
+      [
+        36,
+        "close"
+      ],
+      [
+        54,
+        "open"
+      ],
+      [
+        72,
+        "close"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.7
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

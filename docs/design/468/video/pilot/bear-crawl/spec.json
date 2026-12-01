@@ -1,0 +1,73 @@
+{
+  "exercise_id": "bear-crawl",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Medvejárás",
+  "en": "Bear Crawl",
+  "equipment": "testsúly",
+  "movement_pattern": "conditioning",
+  "template": "cycle-body",
+  "priority": "P1",
+  "variant": "Négykézláb térd elemelve, ellentétes kéz-láb lép",
+  "critical_contact": "Térd nem ér le, hát vízszintes, kéz-láb kontaktus",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=t8d427T6nQU",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.85,
+      -2.25,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      -0.6,
+      0.9
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test és végtagkontaktus"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "bear_crawl",
+    "phases": [
+      [
+        1,
+        "step1"
+      ],
+      [
+        48,
+        "step2"
+      ],
+      [
+        96,
+        "end"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

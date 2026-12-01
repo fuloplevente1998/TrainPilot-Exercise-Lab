@@ -1,0 +1,88 @@
+{
+  "exercise_id": "db-chest-fly",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kézisúlyzós tárogatás padon",
+  "en": "Dumbbell Chest Fly",
+  "equipment": "2 kézisúlyzó + pad",
+  "movement_pattern": "chest-isolation",
+  "template": "fly-bench",
+  "priority": "P2",
+  "variant": "Hanyatt padon két súlyzó kontrollált ívben",
+  "critical_contact": "Enyhén hajlított könyök, padkontaktus",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=eozdVDA78K0",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.45,
+      -2.45,
+      1.15
+    ],
+    "aim": [
+      0.0,
+      -0.25,
+      0.58
+    ],
+    "lens_mm": 44,
+    "view": "elölről 3/4 a pad lábvégétől, teljes karív"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "chest_fly",
+    "arc_top_deg": 82.0,
+    "arc_open_deg": 12.0,
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "open"
+      ],
+      [
+        51,
+        "open"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_wrist_rise": 0.35
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

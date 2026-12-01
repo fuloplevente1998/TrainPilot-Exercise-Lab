@@ -1,0 +1,87 @@
+{
+  "exercise_id": "incline-db-press",
+  "batch": "Batch 03",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Kézisúlyzós nyomás ferde padon",
+  "en": "Incline Dumbbell Press",
+  "equipment": "2 kézisúlyzó + állítható pad",
+  "movement_pattern": "horizontal-push",
+  "template": "press-bench",
+  "priority": "P2",
+  "variant": "Ferdepados kétkezes nyomás",
+  "critical_contact": "Pad szöge fix, csípő nem emelkedik",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=8iPEnn-ltC8",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      1.55,
+      -2.55,
+      1.15
+    ],
+    "aim": [
+      0.0,
+      -0.25,
+      0.58
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, pad, talp és teljes súlypálya"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "db_incline",
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 60.0,
+    "min_wrist_rise": 0.22
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

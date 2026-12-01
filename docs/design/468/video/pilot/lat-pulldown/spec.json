@@ -1,0 +1,93 @@
+{
+  "exercise_id": "lat-pulldown",
+  "batch": "Batch 08",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Lehúzás mellhez",
+  "en": "Lat Pulldown",
+  "equipment": "csigás lehúzó",
+  "movement_pattern": "vertical-pull",
+  "template": "cable-high",
+  "priority": "P1",
+  "variant": "Rúd felső mellkas felé, nem tarkó mögé",
+  "critical_contact": "Comb rögzített, kábel feszes",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=CAwf7n6Luuc",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.35,
+      -1.85,
+      1.32
+    ],
+    "aim": [
+      0.0,
+      -0.35,
+      1.05
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, felső csiga és fogás"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "lat_pulldown",
+    "pulley_loc": [
+      0.0,
+      -0.22,
+      2.08
+    ],
+    "handle_type": "wide_bar",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 60.0,
+    "min_wrist_rise": 0.35
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

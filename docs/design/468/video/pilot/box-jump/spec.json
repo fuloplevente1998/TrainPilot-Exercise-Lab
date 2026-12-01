@@ -1,0 +1,90 @@
+{
+  "exercise_id": "box-jump",
+  "batch": "Batch 10",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Dobozra felugrás",
+  "en": "Box Jump",
+  "equipment": "stabil fellépő/doboz",
+  "movement_pattern": "squat",
+  "template": "plyometric",
+  "priority": "P1",
+  "variant": "Két lábbal felugrás, lefelé lépés",
+  "critical_contact": "Doboz fix, két talp érkezik; lelépés",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=DXu-8TAJwi4",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.65,
+      -2.1,
+      1.35
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.95
+    ],
+    "lens_mm": 40,
+    "view": "elölről 3/4, teljes test és érkezési tér"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "box_jump",
+    "phases": [
+      [
+        1,
+        "stand"
+      ],
+      [
+        16,
+        "crouch"
+      ],
+      [
+        34,
+        "air"
+      ],
+      [
+        48,
+        "land_box"
+      ],
+      [
+        64,
+        "stand_box"
+      ],
+      [
+        80,
+        "step_down"
+      ],
+      [
+        96,
+        "stand"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 55.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

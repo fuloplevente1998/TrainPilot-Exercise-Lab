@@ -1,0 +1,88 @@
+{
+  "exercise_id": "one-arm-row",
+  "batch": "Batch 11 (ALT)",
+  "candidate_role": "ALTERNATIVE_GEMINI_CANDIDATE",
+  "hu": "Egykezes evezés",
+  "en": "One-Arm Dumbbell Row",
+  "equipment": "1 kézisúlyzó + támasz",
+  "movement_pattern": "horizontal-pull",
+  "template": "row-supported",
+  "priority": "P0-08",
+  "variant": "Egykezes, stabil támasz, húzás csípő/bordák felé",
+  "critical_contact": "Támaszkéz rögzített, törzs nem fordul",
+  "reference": {
+    "url": "https://www.muscleandstrength.com/exercises/one-arm-dumbbell-row.html",
+    "status": "URL=MEGVAN (referenciaoldal; közvetlen klip nincs azonosítva); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.85,
+      1.3
+    ],
+    "aim": [
+      0.0,
+      -0.05,
+      0.9
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4 a mozgó kar felől, teljes támasz"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "one_arm",
+    "active_side": "R",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        41,
+        "top"
+      ],
+      [
+        51,
+        "top"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        96,
+        "bottom"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 55.0,
+    "min_wrist_rise": 0.25
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

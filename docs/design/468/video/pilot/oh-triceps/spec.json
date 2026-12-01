@@ -1,0 +1,88 @@
+{
+  "exercise_id": "oh-triceps",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Tricepsz fej fölött",
+  "en": "Dumbbell Overhead Triceps Extension",
+  "equipment": "1 kézisúlyzó",
+  "movement_pattern": "elbow-extension",
+  "template": "extension-overhead",
+  "priority": "P2",
+  "variant": "Két kézzel egy súlyzó, fej mögé engedés",
+  "critical_contact": "Két kéz egy súlyzón, fejjel nem ütközik",
+  "reference": {
+    "url": "https://www.muscleandstrength.com/exercises/two-arm-standing-dumbbell-extension.html",
+    "status": "URL=MEGVAN (referenciaoldal; közvetlen klip nincs azonosítva); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.85,
+      1.3
+    ],
+    "aim": [
+      0.0,
+      -0.05,
+      0.9
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, fej mögötti tér és könyök"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "oh_db",
+    "elbow_top_deg": 162.0,
+    "elbow_bottom_deg": 56.0,
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 85.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

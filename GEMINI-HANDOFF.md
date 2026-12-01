@@ -1,107 +1,90 @@
-# GEMINI-HANDOFF — TrainPilot Exercise Lab (Batch 01)
+# GEMINI-HANDOFF — TrainPilot Exercise Lab (140/140 Katalógus + GitHub Actions Render Workflow)
 
 **Dátum:** 2026-12-01  
-**Szerepkör:** Gemini Batch 01 kódszintű tesztimplementáció (Claude és Codex átvételéhez)  
-**Kívánt ág:** `gemini/batch-01` *(Megjegyzés: ebben a munkaterületben nincs `.git` könyvtár — exportált fájlrendszer-snapshot; a célrepóban a változásokat a `gemini/batch-01` ágra kell commitolni, `main` merge nélkül.)*  
-**Státusz:** Kód és statikus ellenőrzés kész (`12/12 PASS`), **Blender renderelés és futásidejű Q1–Q7 QA `BLOCKED` (Blender 4.3.2 nincs telepítve ebben a környezetben).**
+**Szerepkör:** Gemini teljes 140 gyakorlatos kódszintű animációs lefedettség + GitHub Actions CPU renderelési csővezeték  
+**Katalógus-lefedettség:** `140 / 140` gyakorlat (`12` Batch 01 megőrzött + `120` új `PRIMARY_GEMINI` Batch 02–10 + `8` elkülönített `ALTERNATIVE_GEMINI_CANDIDATE` Batch 11 `pilot/alt/*`)  
+**Státusz:** Kód- és statikus ellenőrzés kész (`140 / 140 PASS`), **helyi Blender renderelés és futásidejű Q1–Q7 QA `RENDER_BLOCKED` (Blender 4.3.2 nincs telepítve ebben a munkakörnyezetben).**
 
 ---
 
-## 1. Ütközésaudit és `assignments.tsv` állapot
+## 1. Munkamegosztás és elkülönítés (`assignments.tsv`, `production-status.tsv`)
 
-A kiosztott 12 `exercise_id` ellenőrzése az elérhető helyi forrásokkal (`CLAUDE-EXECUTION.md`, `assignments.tsv`, `docs/design/468/video/exercise-video-plan.tsv`, `app/src/main/resources/native-catalog-main-7473.json`, `docs/design/468/manifest.json`):
-
-- **Claude pilot 8 ID** (`t-bar-row`, `seated-leg-curl`, `bench-press`, `arnold-press`, `plank`, `cycling`, `face-pull`, `one-arm-row`): **0 ütközés**.
-- **Claude `20 RESERVED` (négy handkey ág) és Codex `NA RESERVED` (aktív ágak teljes leltára):** A távoli áglisták és képernyőképek ebben az exportált snapshotban nem elérhetők; a felhasználó kifejezett Batch 01 engedélye alapján az `assignments.tsv` Gemini sora `CODE_READY_RENDER_BLOCKED` státuszra frissült. A végső PR/merge előtt Claude és Codex összeveti a távoli ágakkal.
-- **Variáció-megjegyzés (`cross-body-hammer-curl`):** A TSV jelzi a közös YouTube URL-t (`zC3nLlEvin4`) a `hammer-curl`-lel; az implementáció szigorúan a keresztirányú, ellentétes váll felé mutató váltott karos pályát építi meg.
-- **Közös rig és Android-repó:** `tp_character.py`, `tp_studio.py`, `build_tbar_scene.py`, `qa_geometry.py`, `qa_biomech.py`, `shared/*` és `app/src/main/resources/native-catalog-main-7473.json` **módosítatlan**.
-
----
-
-## 2. Elkészült 12 gyakorlat és fájlhivatkozások
-
-Minden gyakorlat önálló mappában található `docs/design/468/video/pilot/<exercise_id>/` alatt (`spec.json`, `build_scene.py`, `qa_geometry.py`, `qa_biomech.py`, `README.md`):
-
-| # | `exercise_id` | Sablon | Eszköz | Megjegyzés / Változatdöntés | Mappa |
-|---:|---|---|---|---|---|
-| 1 | `concentration-curl` | `curl-supported` | `1 kézisúlyzó` | Ülő egykezes (`EQ_Bench`), jobb felkar–belső comb kontaktus végig, bal kéz combtámasz | `docs/design/468/video/pilot/concentration-curl/` |
-| 2 | `db-shrug` | `shrug` | `2 kézisúlyzó` | Álló, nyújtott kar (`<=15°`), tisztán függőleges vállöv-emelés, nincs körzés | `docs/design/468/video/pilot/db-shrug/` |
-| 3 | `db-front-raise` | `raise-free` | `2 kézisúlyzó` | Álló egyidejű előreemelés vállmagasságig, enyhe könyökhajlítás (`~14°`) | `docs/design/468/video/pilot/db-front-raise/` |
-| 4 | `db-triceps-kickback` | `extension-hinge` | `1 kézisúlyzó + támasz` | Döntött törzs, bal kéz fixen `EQ_Bench`-en, jobb felkar törzzsel párhuzamos | `docs/design/468/video/pilot/db-triceps-kickback/` |
-| 5 | `cross-body-hammer-curl` | `curl-free` | `2 kézisúlyzó` | Semleges fogás, váltott karú keresztirányú pálya az ellentétes váll felé | `docs/design/468/video/pilot/cross-body-hammer-curl/` |
-| 6 | `single-arm-db-ohp` | `press-overhead` | `1 kézisúlyzó` | Álló egykezes nyomás (TSV javaslat), törzs függőleges (`<=3°` oldalbillenés) | `docs/design/468/video/pilot/single-arm-db-ohp/` |
-| 7 | `reverse-crunch` | `core-floor` | `testsúly` | Hanyatt 90/90, medence felgördítése, kezek és felső hát a padlón | `docs/design/468/video/pilot/reverse-crunch/` |
-| 8 | `russian-twist` | `core-rotation` | `testsúly` | Saroktámaszos kezdőbarát változat (`beginnerSafe=true`), gerinc/vállöv forog (`±36°`), medence fix | `docs/design/468/video/pilot/russian-twist/` |
-| 9 | `single-leg-glute-bridge` | `bridge` | `testsúly` | Hanyatt, bal talp padlón, jobb láb elemelve, medence oldalbillenés nélkül | `docs/design/468/video/pilot/single-leg-glute-bridge/` |
-| 10 | `superman-hold` | `hold-floor` | `testsúly` | **Statikus tartás (`4.0 s`)**, nincs mesterséges ismétlés, semleges nyak | `docs/design/468/video/pilot/superman-hold/` |
-| 11 | `hollow-hold` | `hold-floor` | `testsúly` | **Statikus tartás (`4.0 s`)**, nincs mesterséges ismétlés, derék talajon | `docs/design/468/video/pilot/hollow-hold/` |
-| 12 | `farmer-carry` | `cycle-gait` | `2 kézisúlyzó` | **Valódi járásciklus (`2` ciklus, `2.0 m` `-Y` haladás)**, kamerakövetés, támaszláb fix | `docs/design/468/video/pilot/farmer-carry/` |
+- **Batch 01 (12 ID, érintetlenül megőrizve):** `concentration-curl`, `db-shrug`, `db-front-raise`, `db-triceps-kickback`, `cross-body-hammer-curl`, `single-arm-db-ohp`, `reverse-crunch`, `russian-twist`, `single-leg-glute-bridge`, `superman-hold`, `hollow-hold`, `farmer-carry`.
+- **Batches 02–10 (120 ID, `PRIMARY_GEMINI`):** `docs/design/468/video/pilot/<exercise_id>/`
+- **Batch 11 — Elkülönített alternatív jelöltek (8 ID, `ALTERNATIVE_GEMINI_CANDIDATE`):** `docs/design/468/video/pilot/alt/<exercise_id>/`
+  - `t-bar-row`, `seated-leg-curl`, `bench-press`, `arnold-press`, `plank`, `cycling`, `face-pull`, `one-arm-row`
+  - Ezek nem írnak felül semmilyen külső Claude/Codex munkát vagy a meglévő `t-bar-row` pilotot.
+- **Közös eredeti fájlok:** `scripts/*`, `shared/*`, `exercise-video-plan.tsv`, `manifest.json` és `app/*` **módosítatlanok**.
+- **Teljes nyilvántartás:** `docs/design/468/video/pilot/production-status.tsv` (mind a 140 ID: `CODE_READY` / `RENDER_BLOCKED`).
 
 ---
 
-## 3. Függőségek és hiányzó binárisok (futtatás előtt)
+## 2. Újrahasználható modulok és automatizálás
 
-1. **Blender 4.3.2 (`blender`):** Nincs telepítve ebben a környezetben (`which blender` üres). A hivatalos Blender 4.3.2 bináris szükséges (`assets-lock.json`).
-2. **FFmpeg 6.1+ (`ffmpeg`, `ffprobe`):** Elérhető (`/usr/bin/ffmpeg`).
-3. **Közös bináris blend-ek (`HANDOFF.md` szerint hiányoznak a repó-snapshotból):**
-   - `docs/design/468/video/pilot/shared/character.blend` (újraépíthető MakeHuman `a8bc2d54` + `scripts/tp_character.py` segítségével)
-   - `docs/design/468/video/pilot/shared/studio.blend` vagy `docs/design/468/video/t-bar-row/t-bar-row.blend` *(Megjegyzés: ha helyette `NONE` adható át a `build_scene.py`-nak, beépített 3 area-fényes fallback stúdiót hoz létre, de végleges produkcióhoz a `shared/studio.blend` használandó.)*
-4. **MakeHuman `default.mhskel` gerincnevek:** A gerincet használó jelenetek (`reverse-crunch`, `russian-twist`, `single-leg-glute-bridge`, `superman-hold`, `hollow-hold`) dinamikus `neck01 -> root` szülőlánc-feloldást (`spine_chain()`) használnak, így nem függenek a MakeHuman gerincszámozási konvenciótól (`spine01..05` vs `spine05..01`).
+### Közös segédmodulok (`docs/design/468/video/pilot/lib/`)
+- `tp_lab_rig.py` — 163 csontos `TP_Athlete` rig-kezelés, dinamikus gerinclánc (`spine_chain`), világ-tengely forgatás, IK beállítás, ujjhajlítás, kulcskockázás, stúdió betöltés / fallback stúdió.
+- `tp_lab_equip.py` — procedurális Blender 4.3.2 eszközök (`EQ_*`): kézisúlyzók, egyenes/EZ rudak, kettlebell, sík/döntött/Scott/45°-os padok, erőkeret, húzódzkodó- és tolódzkodó-állvány, plyo box, egy- és kétoldali csigás állványok dinamikus kábellel, gumiszalagok, landmine/T-rúd, lineáris lábtoló/hack gép, forgókaros mell/váll/pec-deck/csípő gépek, térdhajlító/lábnyújtó, vádligép, rásegítéses húzódzkodógép, szobakerékpár, görkorcsolya, emelkedő rámpa.
+- `tp_lab_qa.py` — képkockánkénti geometriai és kontaktus QA (`run_geometry_qa`: kéz/láb kontaktus, eszköz-merevség, fix rögzítési pontok stabilitása, padlóhatár, `BVHTree` test–eszköz metszés, statikus tartás drift) és biomechanikai QA (`run_biomech_qa`: fázis-ROM, ciklus-zárás, statikus tartás ellenőrzése).
+- `tp_lab_motion_upper.py` — kar-, váll-, nyomó-, evező- és tolódzkodó-családok.
+- `tp_lab_motion_lower.py` — guggolás-, kitörés-, csípőhajlítás-, kettlebell- és vádlicsaládok.
+- `tp_lab_motion_core_bw.py` — fekvőtámasz-, függeszkedő-, padlótörzs- (statikus `plank`, `side-plank` ismétlés nélkül) és pliometrikus/kardió mozgásformák.
+- `tp_lab_motion_machines.py` — csigás, erőgépes, gumiszalagos és kerékpáros sablonok.
+- `tp_lab_builder.py` — katalógus- és TSV-vezérelt generátor, egységes `784×576 / 24 fps / néma H.264` paraméterezéssel és azonnali AST + JSON ellenőrzéssel.
+
+### Központi futtató (`docs/design/468/video/pilot/batch_render.py`)
+Támogatott funkciók:
+1. Jelenetfelépítés (`build_scene.py`, Cycles CPU, `8` / `12` / `24` / `48` samples).
+2. Geometriai és biomechanikai QA futtatása (`qa_geometry.py`, `qa_biomech.py`).
+3. Sikeres QA után Cycles CPU renderelés scratch PNG-könyvtárba (`--frames-dir`).
+4. `784×576`, `24 fps CFR`, néma `H.264/yuv420p` MP4 + `poster.webp` exportálása + Q7 `ffprobe` / timestamp-egyenletesség ellenőrzés.
+5. Hibás gyakorlatok elkülönítése (`docs/design/468/video/pilot/failed/<exercise_id>/`).
+6. Megszakított renderelés folytatása (`--resume`).
+7. Összesített jelentés (`production-report.json`, `production-report.md`, `production-status.tsv`) + CI mátrix feloldás (`--resolve-matrix`) és artifact-összesítés (`--aggregate-dir`).
 
 ---
 
-## 4. Futtatási parancsok (Blender 4.3.2 környezetben)
+## 3. GitHub Actions renderelő workflow (`.github/workflows/render-exercises.yml`)
 
-### Egyetlen gyakorlat végigfuttatása + technikai Q7 kapu
+- **Futtató:** kizárólag szabványos, ingyenes `ubuntu-24.04` GitHub Actions runner (nincs fizetős runner, külső AI API vagy GPU-szolgáltatás).
+- **Környezet:** automatikus Blender 4.3.2 letöltés SHA-256 ellenőrzéssel (`4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6`) és gyorsítótárazással (`actions/cache@v4`), plusz `ffmpeg` telepítés.
+- **Asset-ellenőrzés:** közös `shared/character.blend` (`6630a6c9...`) és `shared/studio.blend` (vagy `t-bar-row/t-bar-row.blend`, `8b1ffced...`) hash-ellenőrzése.
+- **Kézi indítás (`workflow_dispatch`):**
+  - `scope`: `test_subset` (alapértelmezett: `db-shrug,hollow-hold,farmer-carry`), `single`, `batch`, `failed`, `all` (`all` csak `confirm_full_catalog=true` esetén indulhat!).
+  - `render_mode`: `fast_8` (`8 samples`) vagy `final_48` (`48 samples`), Cycles CPU.
+  - Dinamikus `matrix` stratégia: gyakorlatonként külön job, `max-parallel: 6`, `fail-fast: false`.
+- **Artifactok (`retention-days: 3`):**
+  - Gyakorlatonként: `exercise-<exercise_id>` (`clip.mp4`, `poster.webp`, `qa-geometry.json`, `qa-biomech.json`, `ffprobe.json`, `frame-times.csv`, `render.log`, `SHA256SUMS`, `job-result.json`, hiba esetén `FAILURE_REASON.txt`). **Nyers PNG képkockák nem kerülnek feltöltésre.**
+  - Összesítés: `production-summary-report` (`production-report.json`, `production-report.md`, `production-status.tsv`) + `$GITHUB_STEP_SUMMARY` újrafuttatási parancs hibás ID-khoz.
 
+---
+
+## 4. Függőségek és helyi futtatási parancsok
+
+> **Fontos:** Ebben az exportált munkaterületben hiányzik a `blender` bináris, valamint a `docs/design/468/video/pilot/shared/character.blend` és `studio.blend` bináris fájl (`HANDOFF.md` szerint). A nyilvános `TrainPilot-Exercise-Lab` repóban történő futtatás előtt ezeknek rendelkezésre kell állniuk (vagy a `character.blend`-et a `scripts/tp_character.py` scripttel kell előállítani a zárolt MakeHuman forrásokból).
+
+### Előellenőrzés (Blender nélkül is futtatható)
 ```bash
-BLENDER=blender
-STUDIO=docs/design/468/video/pilot/shared/studio.blend
-CHAR=docs/design/468/video/pilot/shared/character.blend
-
-ID=concentration-curl
-D=docs/design/468/video/pilot/$ID
-mkdir -p "$D/blender/frames"
-
-"$BLENDER" -b "$CHAR" --python "$D/build_scene.py" -- "$STUDIO" "$D/blender/scene.blend" "$D/spec.json"
-"$BLENDER" -b "$D/blender/scene.blend" --python "$D/qa_geometry.py" -- "$D/blender/qa-geometry.json"
-"$BLENDER" -b "$D/blender/scene.blend" --python "$D/qa_biomech.py" -- "$D/blender/qa-biomech.json"
-
-"$BLENDER" -b "$D/blender/scene.blend" -o "$(pwd)/$D/blender/frames/frame_####" -F PNG -a > "$D/blender/render.log" 2>&1
-
-POSTER_S=$(python3 -c "import json; print(json.load(open('$D/spec.json'))['output_spec']['poster_s'])")
-ffmpeg -v error -y -framerate 24 -start_number 1 -i "$D/blender/frames/frame_%04d.png" \
-  -an -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -movflags +faststart "$D/blender/clip.mp4"
-bash docs/design/468/video/pilot/scripts/qa_technical.sh "$D/blender" "$POSTER_S"
+PYTHONDONTWRITEBYTECODE=1 python3 docs/design/468/video/pilot/batch_render.py --preflight
 ```
 
-### Teljes 12 ID-s kötegelt futtatás
-
+### Első teszteset lokális futtatása (Blender 4.3.2 környezetben)
 ```bash
-for ID in concentration-curl db-shrug db-front-raise db-triceps-kickback \
-          cross-body-hammer-curl single-arm-db-ohp reverse-crunch russian-twist \
-          single-leg-glute-bridge superman-hold hollow-hold farmer-carry; do
-  D="docs/design/468/video/pilot/$ID"
-  mkdir -p "$D/blender/frames"
-  "$BLENDER" -b "$CHAR" --python "$D/build_scene.py" -- "$STUDIO" "$D/blender/scene.blend" "$D/spec.json"
-  "$BLENDER" -b "$D/blender/scene.blend" --python "$D/qa_geometry.py" -- "$D/blender/qa-geometry.json"
-  "$BLENDER" -b "$D/blender/scene.blend" --python "$D/qa_biomech.py" -- "$D/blender/qa-biomech.json"
-done
+python3 docs/design/468/video/pilot/batch_render.py \
+  --scope test_subset \
+  --ids db-shrug,hollow-hold,farmer-carry \
+  --samples 8
 ```
 
-*(A teljes renderelés előtt a `qa-geometry.json` és `qa-biomech.json` alapján érdemes előszűrni, majd a `render_export.sh` mintájára 48 mintás Cycles CPU/GPU renderrel előállítani a `clip.mp4` és `poster.webp` fájlokat.)*
+### GitHub Actions első tesztfuttatás
+1. Nyisd meg a `Render Exercises (Cycles CPU + QA)` workflow-t a **Actions** fülön (`Run workflow`).
+2. Hagyd meg az alapértelmezett beállításokat: `scope=test_subset`, `exercise_id=db-shrug,hollow-hold,farmer-carry`, `render_mode=fast_8`, `confirm_full_catalog=false`.
+3. A 3 teszteset sikeres QA- és Q7-ellenőrzése után indítható a további batch-ek vagy `final_48` futtatás; a teljes 140-es futtatáshoz külön felhasználói jóváhagyás és `confirm_full_catalog=true` szükséges.
 
 ---
 
-## 5. Elvégzett statikus ellenőrzések és ismert hibák / kockázatok
+## 5. Elvégzett statikus ellenőrzések (`2026-12-01`)
 
-### Lefutatott ellenőrzések (`PASS`)
-- `ast.parse` + `py_compile` mind a 36 Python-fájlra (`12 × {build_scene.py, qa_geometry.py, qa_biomech.py}`): **PASS**
-- `spec.json` séma-, `784×576 / 24 fps / néma H.264`, TSV és `native-catalog-main-7473.json` konzisztencia-ellenőrzés mind a 12 ID-ra: **PASS**
-- Statikus tartások (`superman-hold`, `hollow-hold`) ellenőrzése: `static_hold=true`, ismétlési `phases` eltávolítva: **PASS**
-
-### Ismert korlátok / futásidejű kockázatok (Blenderben ellenőrizendő)
-1. **Renderelés és futásidejű QA `BLOCKED`:** Blender hiányában a tényleges IK-megoldás, BVH-átfedés (`qa_geometry.py`), kamerakivágás és csontroll-értékek még **nem futottak**.
-2. **Gerinc- és kézorientáció finomhangolás:** A `concentration-curl` (belső comb–felkar támasz), `russian-twist` (gerincrotáció-irány előjele a `default.mhskel` helyi tengelyeitől függően) és `hollow-hold` / `superman-hold` (ágyéki ív mértéke) első Blender-futtatás után igényelhet 1–2 iterációs paraméter-finomítást a `spec.json`-ban.
-3. **Kézi `qa_technical.sh` kompatibilitás:** A meglévő `scripts/qa_technical.sh` a `sha256sum` sorában elvárja a `driver.mp4` meglétét is (lásd `render_export.sh`), így ha csak a Blender-ág fut, a `driver.mp4`-et is érdemes előállítani (`render_export.sh`-hoz hasonlóan alacsony mintaszámmal) a `qa_technical.sh` előtt.
-4. **Git-ág állapot:** A munkaterület `.git` nélkül érkezett; a `gemini/batch-01` ág létrehozása és pusholása a célrepóban esedékes.
+- `ast.parse` + `spec.json` sémaellenőrzés (`784×576`, `24 fps`, `audio=false`) mind a **140 / 140** gyakorlatra: **PASS**
+- `docs/design/468/video/pilot/lib/*.py` (8 modul) top-level import és `build_scene.py` hívható függvényfeloldás (140/140): **PASS**
+- `batch_render.py --preflight` és `--resolve-matrix` (`test_subset`, `all --confirm-full-catalog`): **PASS** (`140 / 140` katalóguslefedettség, `render_gate=RENDER_BLOCKED` Blender és bináris `.blend` hiánya miatt)
+- Futásidejű Blender jelenetépítés, Q1–Q7 QA és Cycles renderelés: **`RENDER_BLOCKED`** (GitHub Actions vagy Blender 4.3.2 környezetben futtatandó).

@@ -1,4 +1,4 @@
 owner	count	status	notes
 Claude	20	RESERVED	Felhasználó képernyőképe szerinti négy handkey ág
 Codex	NA	RESERVED	Aktív ágak teljes leltára szükséges
-Gemini	12	CODE_READY_RENDER_BLOCKED	Batch 01 engedelyezve (2026-12-01): 12 ID (concentration-curl, db-shrug, db-front-raise, db-triceps-kickback, cross-body-hammer-curl, single-arm-db-ohp, reverse-crunch, russian-twist, single-leg-glute-bridge, superman-hold, hollow-hold, farmer-carry). CLAUDE-EXECUTION 8 pilot ID-val 0 utkozes; Claude 20 / Codex NA tavoli aglista ebben a snapshotban nem elerheto; Blender hianyaban csak kod + statikus QA.
+Gemini	140	CODE_READY_RENDER_BLOCKED	Teljes 140 ID kodolva (2026-12-01): 12 Batch 01 (megorzott) + 120 uj PRIMARY_GEMINI (Batch 02-10) + 8 elkulonitett ALTERNATIVE_GEMINI_CANDIDATE (pilot/alt/*, Batch 11). Részletes nyilvantartas: docs/design/468/video/pilot/production-status.tsv. GitHub Actions workflow: .github/workflows/render-exercises.yml (alapertelmezett tesztkor: db-shrug,hollow-hold,farmer-carry). Blender hianyaban helyben RENDER_BLOCKED.

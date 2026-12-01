@@ -1,0 +1,86 @@
+{
+  "exercise_id": "leg-extension",
+  "batch": "Batch 08",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Lábnyújtó gép",
+  "en": "Leg Extension",
+  "equipment": "lábnyújtó gép",
+  "movement_pattern": "knee-extension",
+  "template": "machine-knee",
+  "priority": "P1",
+  "variant": "Ülő gépi térdnyújtás",
+  "critical_contact": "Térd tengely, lábszárpárna kontaktus",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=4ZDm5EbiFI8",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.45,
+      -1.95,
+      1.28
+    ],
+    "aim": [
+      0.0,
+      0.05,
+      0.85
+    ],
+    "lens_mm": 40,
+    "view": "oldalról 3/4, térd–görgő–tengely"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "leg_extension",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        9,
+        "start"
+      ],
+      [
+        41,
+        "peak"
+      ],
+      [
+        51,
+        "peak"
+      ],
+      [
+        89,
+        "start"
+      ],
+      [
+        96,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_knee": 60.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "exercise_id": "lying-barbell-triceps-extension",
+  "batch": "Batch 02",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Fekvő tricepsznyújtás rúddal",
+  "en": "Lying Barbell Triceps Extension",
+  "equipment": "rúd/EZ-rúd + pad",
+  "movement_pattern": "elbow-extension",
+  "template": "extension-lying",
+  "priority": "P1",
+  "variant": "Hanyatt padon, rúd/EZ-rúd homlok vagy fej mögé; EZ javasolt, jóváhagyandó",
+  "critical_contact": "Felkar stabil, rúd nem metszi fejet",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=d_KZxkY_0cM",
+    "status": "URL=MEGVAN (közvetlen YouTube-link); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.68
+  },
+  "camera": {
+    "location": [
+      2.15,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "oldalról 3/4, fej, pad, könyök"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "mode": "lying_ez",
+    "elbow_top_deg": 162.0,
+    "elbow_bottom_deg": 58.0,
+    "phases": [
+      [
+        1,
+        "top"
+      ],
+      [
+        9,
+        "top"
+      ],
+      [
+        41,
+        "bottom"
+      ],
+      [
+        51,
+        "bottom"
+      ],
+      [
+        89,
+        "top"
+      ],
+      [
+        96,
+        "top"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow": 85.0
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}

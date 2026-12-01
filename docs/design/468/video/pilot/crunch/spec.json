@@ -1,0 +1,85 @@
+{
+  "exercise_id": "crunch",
+  "batch": "Batch 07",
+  "candidate_role": "PRIMARY_GEMINI",
+  "hu": "Hasprés",
+  "en": "Crunch",
+  "equipment": "testsúly",
+  "movement_pattern": "core-flexion",
+  "template": "core-floor",
+  "priority": "P2",
+  "variant": "Hanyatt, csak lapocka emelkedik, nem felülés",
+  "critical_contact": "Medence talajon, nyak nem húzott",
+  "reference": {
+    "url": "https://www.muscleandstrength.com/exercises/ab-crunch",
+    "status": "URL=MEGVAN (referenciaoldal; közvetlen klip nincs azonosítva); lejátszás=NEM_ELLENŐRZÖTT; láttam=NEM; változat=NEM_IGAZOLT; időbélyeg=NA; AI_jog=NEM_IGAZOLT"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 84,
+    "duration_s": 3.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.47
+  },
+  "camera": {
+    "location": [
+      2.25,
+      -1.95,
+      0.65
+    ],
+    "aim": [
+      0.0,
+      -0.15,
+      0.42
+    ],
+    "lens_mm": 44,
+    "view": "talajközeli oldalról 3/4, egész test"
+  },
+  "params": {
+    "fps": 24,
+    "frames": 84,
+    "mode": "crunch",
+    "phases": [
+      [
+        1,
+        "start"
+      ],
+      [
+        8,
+        "start"
+      ],
+      [
+        36,
+        "peak"
+      ],
+      [
+        44,
+        "peak"
+      ],
+      [
+        76,
+        "start"
+      ],
+      [
+        84,
+        "start"
+      ]
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01
+  },
+  "status": {
+    "code": "CODE_READY",
+    "static_qa": "PASS",
+    "render": "RENDER_BLOCKED",
+    "runtime_qa": "RENDER_BLOCKED"
+  }
+}
