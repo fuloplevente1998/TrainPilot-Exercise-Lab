@@ -1,0 +1,847 @@
+{
+  "catalog": "app/src/main/resources/native-catalog-main-7473.json",
+  "catalogRevision": "2d8d9153b424a4cdec0d8faccdb7b912df5cc886",
+  "status": "generated_for_review",
+  "exercises": {
+    "db-squat": {
+      "file": "stills/db-squat.webp",
+      "hu": "Guggolás 2 kézisúlyzóval",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "a053afdb9ad764d9c000be6ba042f68f340a1930070c2f6fd3ea08fbe8c42006"
+    },
+    "db-floor-press": {
+      "file": "stills/db-floor-press.webp",
+      "hu": "Földön fekve nyomás",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "a79d9ef4a5c1b2188cff9728d919b66d7bc123e38adb0c28dec79d4806473cc9"
+    },
+    "one-arm-row": {
+      "file": "stills/one-arm-row.webp",
+      "hu": "Egykezes evezés",
+      "equipment": "1 kézisúlyzó + támasz",
+      "sha256": "67ee061a9d2d6496098d0c880afd38f055804f6857e3313a786a655f67984f3d"
+    },
+    "rdl": {
+      "file": "stills/rdl.webp",
+      "hu": "Román felhúzás – kétkezes rúddal",
+      "equipment": "kétkezes rúd",
+      "sha256": "7925b8f9da861221731faca5dec881b715be92364f19bc3e599bbe784afd0482"
+    },
+    "db-curl": {
+      "file": "stills/db-curl.webp",
+      "hu": "Bicepszezés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "6d7d7208d71ca1c921c93bb0f1cd30c64a5c9891cbb00f0c40f2692385bf87cb"
+    },
+    "reverse-lunge": {
+      "file": "stills/reverse-lunge.webp",
+      "hu": "Hátralépős kitörés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "49b733e6261e5d57af4b0f0f51ac9b7c7010717991b890766e9ea2a5f4ff53c4"
+    },
+    "db-ohp": {
+      "file": "stills/db-ohp.webp",
+      "hu": "Fej fölé nyomás",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "d1c1121fe229e8d89753b7be976d5b562e4e4f5cbef5afd13826b58012049492"
+    },
+    "barbell-row": {
+      "file": "stills/barbell-row.webp",
+      "hu": "Döntött törzsű evezés – kétkezes rúddal",
+      "equipment": "kétkezes rúd",
+      "sha256": "2f979dc30e71cff05f9db41a0fa24fe913e123969770c158aeff737217971bc0"
+    },
+    "pushup": {
+      "file": "stills/pushup.webp",
+      "hu": "Fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "c3de0429d4fe9674d0ddb06958d8504c48bd02512e8c4220a02c7996e57347be"
+    },
+    "oh-triceps": {
+      "file": "stills/oh-triceps.webp",
+      "hu": "Tricepsz fej fölött",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "09717212bd6a5a46f6e1eba4e758592aefc2d386845cfb18cc8d701c30bed5e0"
+    },
+    "crunch": {
+      "file": "stills/crunch.webp",
+      "hu": "Hasprés",
+      "equipment": "testsúly",
+      "sha256": "99c1b2c6332ae3f22f6fdd3d5efd47bcf94691eef90d4e1462ad09129adc462c"
+    },
+    "plank": {
+      "file": "stills/plank.webp",
+      "hu": "Plank (alkartámasz)",
+      "equipment": "testsúly",
+      "sha256": "bed98716858d3e9878e51cb86abe9db679ac763797ede78ffd884fe1658e5b5e"
+    },
+    "goblet-squat": {
+      "file": "stills/goblet-squat.webp",
+      "hu": "Goblet guggolás",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "8c5f814edd4c092ee2c463f12ee60854ea05e31a054d6eebc205e85bb15239f0"
+    },
+    "bulgarian-split-squat": {
+      "file": "stills/bulgarian-split-squat.webp",
+      "hu": "Bolgár guggolás",
+      "equipment": "2 kézisúlyzó + támasz",
+      "sha256": "b3c8e067c42b407dda2e492fd0f8a543224c0f39a81e21cf3254e7777c492bc6"
+    },
+    "db-pullover": {
+      "file": "stills/db-pullover.webp",
+      "hu": "Kézisúlyzós pullover",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "ad2e14258c7c80e4b52efb6221e91c40d32eb60583b34a7a230db457a59730c9"
+    },
+    "lateral-raise": {
+      "file": "stills/lateral-raise.webp",
+      "hu": "Oldalemelés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "5829e55d8ace3f415856fbf517e50e00d342fab5aa525d2f508b8c4b4f6d3279"
+    },
+    "hammer-curl": {
+      "file": "stills/hammer-curl.webp",
+      "hu": "Kalapács bicepszezés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "14f45dad41d7eab59c9b22c9a6c4da63a4ec8cce01a26ac58ccbb8826bae4879"
+    },
+    "close-pushup": {
+      "file": "stills/close-pushup.webp",
+      "hu": "Szűk fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "914edf46a8e2d40c372dc8b2a952c72d9f7c77cb21cd35882ed494b4ce9e5672"
+    },
+    "leg-press": {
+      "file": "stills/leg-press.webp",
+      "hu": "Lábtoló gép",
+      "equipment": "lábtoló gép",
+      "sha256": "01647ba7350d2e0c2c2732f3b91d0415c21349cc485ac5e0d2048fb3ceeda5b5"
+    },
+    "machine-chest-press": {
+      "file": "stills/machine-chest-press.webp",
+      "hu": "Mellnyomó gép",
+      "equipment": "mellnyomó gép",
+      "sha256": "f513bb9372e6029845efb1dc5e7fb5516c9cca93d369b749c180ffdbd33a24ad"
+    },
+    "lat-pulldown": {
+      "file": "stills/lat-pulldown.webp",
+      "hu": "Lehúzás mellhez",
+      "equipment": "csigás lehúzó",
+      "sha256": "90fbc06b7208d0045985b685b1d420823e5b0acc115a93be65158e9514800b97"
+    },
+    "seated-cable-row": {
+      "file": "stills/seated-cable-row.webp",
+      "hu": "Ülő csigás evezés",
+      "equipment": "csigás gép",
+      "sha256": "46217b3bbff62bbc4579e1c472c97ca4905ed3f589aee7d019b119498e874160"
+    },
+    "leg-curl": {
+      "file": "stills/leg-curl.webp",
+      "hu": "Lábhajlító gép",
+      "equipment": "lábhajlító gép",
+      "sha256": "0de7420d9bd17f721913cbaedba0ab17daf1be81f38b57f1998349d608d92203"
+    },
+    "machine-shoulder-press": {
+      "file": "stills/machine-shoulder-press.webp",
+      "hu": "Vállnyomó gép",
+      "equipment": "vállnyomó gép",
+      "sha256": "ce89c80dcd923c637e72486238c71eba4ea61d4fb21384794d654cfa2842a0aa"
+    },
+    "cable-triceps": {
+      "file": "stills/cable-triceps.webp",
+      "hu": "Csigás tricepsz lenyomás",
+      "equipment": "csiga",
+      "sha256": "f7bea736be920379f3a047ab8cf6d5e62e28b76397f708a7b5a729bd680d31b9"
+    },
+    "cable-curl": {
+      "file": "stills/cable-curl.webp",
+      "hu": "Csigás bicepszezés",
+      "equipment": "csiga",
+      "sha256": "b6b5464aa3450b464efebc44fdf45514a224f8b8cd84df8e60f984799768e1b8"
+    },
+    "bodyweight-squat": {
+      "file": "stills/bodyweight-squat.webp",
+      "hu": "Saját testsúlyos guggolás",
+      "equipment": "testsúly",
+      "sha256": "52b8fc9c0fa294496cd398659897994cc766b2d31d1387f6cfba8c096bf9a516"
+    },
+    "glute-bridge": {
+      "file": "stills/glute-bridge.webp",
+      "hu": "Farizomhíd",
+      "equipment": "testsúly",
+      "sha256": "e4ce75f888263fecf01e7a4b71e7af3823d2f08415ec4107e1ed8e4f68921ce8"
+    },
+    "dead-bug": {
+      "file": "stills/dead-bug.webp",
+      "hu": "Dead bug – ellentétes kar-láb nyújtás",
+      "equipment": "testsúly",
+      "sha256": "b8b8510fb0b89d01279d884ec0b7d3aff50e6c6ed0d0c1b2995b9909e8ed436c"
+    },
+    "bird-dog": {
+      "file": "stills/bird-dog.webp",
+      "hu": "Bird dog – négykézláb kar-láb nyújtás",
+      "equipment": "testsúly",
+      "sha256": "29d293ececc2f64f7f2f65f36bf1a28eeb0dbac36dd89c5e5128b176eeda057b"
+    },
+    "side-plank": {
+      "file": "stills/side-plank.webp",
+      "hu": "Oldalsó plank",
+      "equipment": "testsúly",
+      "sha256": "d8b444988891b991d8ecf1dfeb41c5aea20cda1197a7d05c3129015dd4231925"
+    },
+    "calf-raise": {
+      "file": "stills/calf-raise.webp",
+      "hu": "Álló vádliemelés",
+      "equipment": "testsúly + stabil támasz",
+      "sha256": "a0651b8e992429d1619f9c0a57c4c35e98d597c17e528ff77a4cc970fa0f7a1f"
+    },
+    "db-step-up": {
+      "file": "stills/db-step-up.webp",
+      "hu": "Fellépés kézisúlyzókkal",
+      "equipment": "2 kézisúlyzó + stabil fellépő",
+      "sha256": "5b1e7aee5a3a9c945251203b4e2f4a51671d18e66f8f9285b722417c62be4101"
+    },
+    "db-rdl": {
+      "file": "stills/db-rdl.webp",
+      "hu": "Román felhúzás kézisúlyzókkal",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "496471c5bc4c239e532128b0ba0116ccf697e84bed31d5071b911b8d04001b0b"
+    },
+    "db-bench-press": {
+      "file": "stills/db-bench-press.webp",
+      "hu": "Kézisúlyzós fekvenyomás padon",
+      "equipment": "2 kézisúlyzó + vízszintes pad",
+      "sha256": "f93f3e32216be43701d917be20d2013c27cd5ea36277564c6ad58742635076bf"
+    },
+    "incline-db-press": {
+      "file": "stills/incline-db-press.webp",
+      "hu": "Kézisúlyzós nyomás ferde padon",
+      "equipment": "2 kézisúlyzó + állítható pad",
+      "sha256": "452a98f9aa81e9b9902b1e30ef21ec5c75b50a7378973ab6142f2e20a4c4c96a"
+    },
+    "db-reverse-fly": {
+      "file": "stills/db-reverse-fly.webp",
+      "hu": "Döntött törzsű oldalemelés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "deae39fe152f2cdeb74e2289274c3aa60d97e64e14df290501b7a19484397bcb"
+    },
+    "face-pull": {
+      "file": "stills/face-pull.webp",
+      "hu": "Köteles húzás archoz",
+      "equipment": "csiga + kötél",
+      "sha256": "1e948bfbed11b877a918c508dcb0059a03dc10e993a29c57e4ba194e53ddcc9e"
+    },
+    "leg-extension": {
+      "file": "stills/leg-extension.webp",
+      "hu": "Lábnyújtó gép",
+      "equipment": "lábnyújtó gép",
+      "sha256": "863fcd743dbd6519bcd9e892f8a2b0f33825c7d8c34f854a8827825f53e333c7"
+    },
+    "cable-fly": {
+      "file": "stills/cable-fly.webp",
+      "hu": "Álló csigás tárogatás",
+      "equipment": "kétoldali csiga",
+      "sha256": "b361a1f4cd2551df3e643c8e81b5568d3fd44d0bfacdac71cb15285b06975216"
+    },
+    "incline-pushup": {
+      "file": "stills/incline-pushup.webp",
+      "hu": "Emelt fekvőtámasz",
+      "equipment": "testsúly + stabil pad/támasz",
+      "sha256": "225718f7feea06439680c76e9120f2aac0eb6fac91c68bae127ba84a3ca1709c"
+    },
+    "modified-pushup": {
+      "file": "stills/modified-pushup.webp",
+      "hu": "Térdelős fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "e2aca0a82b6c72565d7175047423c067f76ad1a7bfbce9d5a04e8bc0d4239837"
+    },
+    "decline-pushup": {
+      "file": "stills/decline-pushup.webp",
+      "hu": "Lábemelt fekvőtámasz",
+      "equipment": "testsúly + pad",
+      "sha256": "281d43a3028376bac83e900d92cc6b86a84d524f2e31f7ac0d4474ea30ac80dd"
+    },
+    "pike-pushup": {
+      "file": "stills/pike-pushup.webp",
+      "hu": "Pike fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "451024fda6043bdc9f9effd8432eb8793fc06c316a83f755ccabf422e9566db5"
+    },
+    "plyo-pushup": {
+      "file": "stills/plyo-pushup.webp",
+      "hu": "Robbanékony fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "993dd9542f864695303a32ce88bc9bdf881c3a69cbd8f915b0bd3bc649714653"
+    },
+    "archer-pushup": {
+      "file": "stills/archer-pushup.webp",
+      "hu": "Íjász fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "d50030112c3627b5b6a895ee4ad80832b3dce5dc8225678c2041f93d88f8227c"
+    },
+    "prisoner-squat": {
+      "file": "stills/prisoner-squat.webp",
+      "hu": "Tarkóra tett kézzel guggolás",
+      "equipment": "testsúly",
+      "sha256": "2b2abcf6bf329ebb8895578eddd7cd54d3eb7b5fcc942539210526505a628928"
+    },
+    "single-leg-squat": {
+      "file": "stills/single-leg-squat.webp",
+      "hu": "Egylábas guggolás támasz mellett",
+      "equipment": "testsúly + opcionális stabil támasz",
+      "sha256": "3a172fa83bc90ee21e3335982942bd1ebdfec9a3b60335b134933e12493ed966"
+    },
+    "squat-jump": {
+      "file": "stills/squat-jump.webp",
+      "hu": "Guggolásból felugrás",
+      "equipment": "testsúly",
+      "sha256": "de70311da859c161bee49e8e6b50eebe46aedda3af976306eb32550ec2a966c0"
+    },
+    "lunge-jump": {
+      "file": "stills/lunge-jump.webp",
+      "hu": "Váltott kitörésből felugrás",
+      "equipment": "testsúly",
+      "sha256": "66f697d1031dfaaebcc382fd128c4cfc77c572a8fc5f8df68f754b6df194f7f8"
+    },
+    "jumping-jacks": {
+      "file": "stills/jumping-jacks.webp",
+      "hu": "Terpesz-zár szökdelés",
+      "equipment": "testsúly",
+      "sha256": "f75af0ad925efae3acfc221612a72045b7ef5b27776888f39f6835fd84fdcf95"
+    },
+    "box-jump": {
+      "file": "stills/box-jump.webp",
+      "hu": "Dobozra felugrás",
+      "equipment": "stabil fellépő/doboz",
+      "sha256": "f6835387ead36e3bcb2a767985404691668ac87b03e717da0f34046e683bd693"
+    },
+    "db-front-squat": {
+      "file": "stills/db-front-squat.webp",
+      "hu": "Két kézisúlyzós elöl guggolás",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "fa9c5d0759e4a33fe73f2343c4b641dd10a176755219f24d0450cdd50f8ed7b2"
+    },
+    "single-arm-db-press": {
+      "file": "stills/single-arm-db-press.webp",
+      "hu": "Egykezes kézisúlyzós fekvenyomás",
+      "equipment": "1 kézisúlyzó + pad",
+      "sha256": "65b3f6539556d8657d81e7456e945441b90544cafb1ea2557ec47fc20ecdbbfb"
+    },
+    "single-arm-incline-press": {
+      "file": "stills/single-arm-incline-press.webp",
+      "hu": "Egykezes ferdepados kézisúlyzós nyomás",
+      "equipment": "1 kézisúlyzó + állítható pad",
+      "sha256": "f3285e30485295bd26e5f6d3f0027822b3f9378f8b92c7da98446f68d3e90823"
+    },
+    "single-leg-press": {
+      "file": "stills/single-leg-press.webp",
+      "hu": "Egylábas lábtoló",
+      "equipment": "lábtoló gép",
+      "sha256": "c1c2682957a652c161c491bf6006efed77d57b7d8ba0816eab6288782bfdefd1"
+    },
+    "seated-leg-curl": {
+      "file": "stills/seated-leg-curl.webp",
+      "hu": "Ülő lábhajlítás gépen",
+      "equipment": "ülő lábhajlító gép",
+      "sha256": "c9d9510932736cf9b3dc3fb6680374be11947de8a7b1cd8bc264957d1e72a1dc"
+    },
+    "single-leg-seated-curl": {
+      "file": "stills/single-leg-seated-curl.webp",
+      "hu": "Egylábas ülő lábhajlítás",
+      "equipment": "ülő lábhajlító gép",
+      "sha256": "5fc600cc9d4d719feda3b489f19ccc57ca0ddb4940f4d2e22d9097746eb63fbf"
+    },
+    "leg-press-calf": {
+      "file": "stills/leg-press-calf.webp",
+      "hu": "Vádliemelés lábtoló gépen",
+      "equipment": "lábtoló gép",
+      "sha256": "462620363b8578fbec8577d6933fec8ac71be92c8c0c9c1c903d16d5ba8b9fe7"
+    },
+    "close-grip-bench": {
+      "file": "stills/close-grip-bench.webp",
+      "hu": "Szűk fogású fekvenyomás",
+      "equipment": "kétkezes rúd + pad",
+      "sha256": "c18529c086ddd9762ec323a3bcbcb28d4170288982a07fd30920026e0c8bf9e4"
+    },
+    "pullup": {
+      "file": "stills/pullup.webp",
+      "hu": "Húzódzkodás",
+      "equipment": "húzódzkodórúd",
+      "sha256": "318157404aaa83703b97dd84f6e3dd8433d6f1417ddaa786202882ba179b7e8a"
+    },
+    "chinup": {
+      "file": "stills/chinup.webp",
+      "hu": "Húzódzkodás alsó fogással",
+      "equipment": "húzódzkodórúd",
+      "sha256": "d2140d28396ae55ad7f8a74301acfb1185f03f8da7cb4c119a9e5d973e99b57d"
+    },
+    "negative-pullup": {
+      "file": "stills/negative-pullup.webp",
+      "hu": "Negatív húzódzkodás",
+      "equipment": "húzódzkodórúd",
+      "sha256": "bfe0197425df74bc3ef17987c2ecce642a89358555744e6083a7d91315530df8"
+    },
+    "scapular-pullup": {
+      "file": "stills/scapular-pullup.webp",
+      "hu": "Lapockás húzódzkodás",
+      "equipment": "húzódzkodórúd",
+      "sha256": "6a8fd0f7d38135b1723eaa761cd21aaba9b4339f6090ac2f0bbb0c2c6879183a"
+    },
+    "inverted-row": {
+      "file": "stills/inverted-row.webp",
+      "hu": "Fordított evezés",
+      "equipment": "stabil alacsony rúd / heveder",
+      "sha256": "67af4f8cf16eacf9426cdf802719756f2ec70b7de5e5794100a65ca93b780dad"
+    },
+    "dip": {
+      "file": "stills/dip.webp",
+      "hu": "Tolódzkodás",
+      "equipment": "tolódzkodó korlát",
+      "sha256": "d416212c4b5d4e58218ca8d3a2a29c67cf11c1ac2b8abf2925f98fb9190043e4"
+    },
+    "bench-dip": {
+      "file": "stills/bench-dip.webp",
+      "hu": "Pados tolódzkodás",
+      "equipment": "stabil pad",
+      "sha256": "3470c6fa2049d9fac61f2c69e648b4f139f2859b8a7eb44ccfdaaa3ae1f5992f"
+    },
+    "diamond-pushup": {
+      "file": "stills/diamond-pushup.webp",
+      "hu": "Gyémánt fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "7246f0f5beba6037e49e32137e5ae2f00d49fcd2e448e91e1b718aee9dbc795b"
+    },
+    "pseudo-planche-pushup": {
+      "file": "stills/pseudo-planche-pushup.webp",
+      "hu": "Pseudo planche fekvőtámasz",
+      "equipment": "testsúly",
+      "sha256": "4c7755099d33b45954fe81ec5fcdb740b915dc5207289929f30e5cfe6c32e18d"
+    },
+    "hanging-knee-raise": {
+      "file": "stills/hanging-knee-raise.webp",
+      "hu": "Függésben térdemelés",
+      "equipment": "húzódzkodórúd",
+      "sha256": "5daf09ad2b924908a47df0ad562ce4ea91a5abf6f724d3a2fa4039e3dfe29fec"
+    },
+    "hanging-leg-raise": {
+      "file": "stills/hanging-leg-raise.webp",
+      "hu": "Függésben lábemelés",
+      "equipment": "húzódzkodórúd",
+      "sha256": "802b5352bb336441fad76c2c162cf023c7862d541019224d29490ef6d04bead5"
+    },
+    "hollow-hold": {
+      "file": "stills/hollow-hold.webp",
+      "hu": "Hollow tartás",
+      "equipment": "testsúly",
+      "sha256": "5f205687f60be1f68464a422711aff28edf556d740c3fe953e5131704f945c68"
+    },
+    "superman-hold": {
+      "file": "stills/superman-hold.webp",
+      "hu": "Superman tartás",
+      "equipment": "testsúly",
+      "sha256": "04662758bff72141d547b48acef9e8393785f845ad75fa6c0cadb81e270a3d41"
+    },
+    "mountain-climber": {
+      "file": "stills/mountain-climber.webp",
+      "hu": "Hegymászó",
+      "equipment": "testsúly",
+      "sha256": "c2d8ace95a9cb9362920a3fc91fd747d58df97e28e6a0287cc9c149457dd7af1"
+    },
+    "band-row": {
+      "file": "stills/band-row.webp",
+      "hu": "Gumiszalagos evezés",
+      "equipment": "gumiszalag",
+      "sha256": "87e61287670062bf0838466ea3e64c763c1d83d58fac748f809c4faf69539964"
+    },
+    "band-lat-pulldown": {
+      "file": "stills/band-lat-pulldown.webp",
+      "hu": "Gumiszalagos lehúzás",
+      "equipment": "gumiszalag + magas rögzítés",
+      "sha256": "0a035806fec364470b4ed47c0916ff089d17a874ee0635c0fed461f759bedea1"
+    },
+    "band-chest-press": {
+      "file": "stills/band-chest-press.webp",
+      "hu": "Gumiszalagos mellnyomás",
+      "equipment": "gumiszalag + stabil rögzítés",
+      "sha256": "6ec971f503ecb0870fc3c85e842d8e8c8b4ae6369b792f6a400607c7e59e503e"
+    },
+    "band-overhead-press": {
+      "file": "stills/band-overhead-press.webp",
+      "hu": "Gumiszalagos vállnyomás",
+      "equipment": "gumiszalag",
+      "sha256": "d4d93a46ea9f945f498739ca9ef5574c6c567904b0e02e2ea12abf607bdc29e4"
+    },
+    "band-face-pull": {
+      "file": "stills/band-face-pull.webp",
+      "hu": "Gumiszalagos face pull",
+      "equipment": "gumiszalag + stabil rögzítés",
+      "sha256": "4ed7adc4c94e9454aa3139c5abad36db4d3f970fb73b3a45439ab69e23d1c126"
+    },
+    "band-biceps-curl": {
+      "file": "stills/band-biceps-curl.webp",
+      "hu": "Gumiszalagos bicepszezés",
+      "equipment": "gumiszalag",
+      "sha256": "c4e27cdbb7740a3795d4875ee086e136c9a8b5ece8cf3811d25b2cb416c0bdcc"
+    },
+    "band-triceps-pushdown": {
+      "file": "stills/band-triceps-pushdown.webp",
+      "hu": "Gumiszalagos tricepsz lenyomás",
+      "equipment": "gumiszalag + magas rögzítés",
+      "sha256": "6135269eb80b19aed5d1ddfa3e808e66cf1da75ba67f4fa09de9a075068033ba"
+    },
+    "band-pallof-press": {
+      "file": "stills/band-pallof-press.webp",
+      "hu": "Gumiszalagos Pallof-nyomás",
+      "equipment": "gumiszalag + oldalsó rögzítés",
+      "sha256": "20ab0c64ad83d063e0259f4ce0d64af8152370144e95bea6447a0dae601f2ac3"
+    },
+    "kb-goblet-squat": {
+      "file": "stills/kb-goblet-squat.webp",
+      "hu": "Kettlebell goblet guggolás",
+      "equipment": "kettlebell",
+      "sha256": "f449e3b938456bb58d03b248944dc7418d8b6dc40042719f255b4d2767ff649f"
+    },
+    "kb-deadlift": {
+      "file": "stills/kb-deadlift.webp",
+      "hu": "Kettlebell felhúzás",
+      "equipment": "kettlebell",
+      "sha256": "8c7eabfb9f02ee2af1adb8f8059ce6b72117b8a4fe60df0b73944e912f041a99"
+    },
+    "kb-swing": {
+      "file": "stills/kb-swing.webp",
+      "hu": "Kettlebell swing",
+      "equipment": "kettlebell",
+      "sha256": "5790ed4092061dde26486b8b13f1e53bf03f9d60f55c27aafac8cc600498632b"
+    },
+    "kb-clean": {
+      "file": "stills/kb-clean.webp",
+      "hu": "Kettlebell clean",
+      "equipment": "kettlebell",
+      "sha256": "eb69411cf697d7dfaac51ef493c924edd5443ccc18881d1cb0f9b75124a98635"
+    },
+    "kb-press": {
+      "file": "stills/kb-press.webp",
+      "hu": "Egykezes kettlebell vállnyomás",
+      "equipment": "kettlebell",
+      "sha256": "80f5dcaf18f5265c95740f6fc2277f910b2e3fa1ff70ddaeeb169730e4a46aae"
+    },
+    "kb-row": {
+      "file": "stills/kb-row.webp",
+      "hu": "Egykezes kettlebell evezés",
+      "equipment": "kettlebell",
+      "sha256": "743f6da559c4d3cb9cac32a216d4a18dfe8747ad7d22b9b47f1cb0916f3fec2d"
+    },
+    "kb-reverse-lunge": {
+      "file": "stills/kb-reverse-lunge.webp",
+      "hu": "Kettlebelles hátralépős kitörés",
+      "equipment": "kettlebell",
+      "sha256": "4e2cb7b8c7b069082e5e0db6d7eb2e74696c38528c4719f5a13d46fd56fe1d30"
+    },
+    "kb-halo": {
+      "file": "stills/kb-halo.webp",
+      "hu": "Kettlebell halo",
+      "equipment": "kettlebell",
+      "sha256": "40669a1c73db33d02f7d67580a6c11e358c439ff18dd7a8710a26e1edf9f51a8"
+    },
+    "barbell-back-squat": {
+      "file": "stills/barbell-back-squat.webp",
+      "hu": "Guggolás rúddal",
+      "equipment": "kétkezes rúd + biztonságos állvány",
+      "sha256": "3de11bed8defbf72d26db96407e2304a8424c03a1ef05520165da637b495d3a3"
+    },
+    "conventional-deadlift": {
+      "file": "stills/conventional-deadlift.webp",
+      "hu": "Hagyományos felhúzás",
+      "equipment": "kétkezes rúd",
+      "sha256": "b8cb79a4c4128db0b15c87be56c7f7331bdb1f2dfa0e4c59c2346a895496c6c1"
+    },
+    "bench-press": {
+      "file": "stills/bench-press.webp",
+      "hu": "Fekvenyomás rúddal",
+      "equipment": "kétkezes rúd + pad",
+      "sha256": "eaa206a70c76e8395d789a165d04e22874300f3ba0c14e7726e641e508bc1313"
+    },
+    "incline-bench-press": {
+      "file": "stills/incline-bench-press.webp",
+      "hu": "Ferdepados fekvenyomás rúddal",
+      "equipment": "kétkezes rúd + ferde pad",
+      "sha256": "37bc6149af8593f2482b836f6814d16e671c6b177188ae3d9b47a29ba341cce7"
+    },
+    "barbell-overhead-press": {
+      "file": "stills/barbell-overhead-press.webp",
+      "hu": "Álló vállból nyomás rúddal",
+      "equipment": "kétkezes rúd",
+      "sha256": "b66fff1d5573528189e657242ca6e60e125cc7da77ea9ab747642f6549126b09"
+    },
+    "assisted-pullup-machine": {
+      "file": "stills/assisted-pullup-machine.webp",
+      "hu": "Rásegítéses húzódzkodás gépen",
+      "equipment": "rásegítéses húzódzkodó gép",
+      "sha256": "593d8c65ae2ca5ff0f4c1836d06f635b9d6aaa942049e0147c52b6727dff5b6a"
+    },
+    "pec-deck": {
+      "file": "stills/pec-deck.webp",
+      "hu": "Tárogatás pec-deck gépen",
+      "equipment": "pec-deck gép",
+      "sha256": "fb92ad1e369c96195bb0432b846f565fc4101e7c9881663df3e798f82478016d"
+    },
+    "cable-lateral-raise": {
+      "file": "stills/cable-lateral-raise.webp",
+      "hu": "Csigás oldalemelés",
+      "equipment": "alsó csiga",
+      "sha256": "f3f1ee21ea15e56113786ac041d8c4ef15575332b0ecfd35b1434864afa3470a"
+    },
+    "hack-squat": {
+      "file": "stills/hack-squat.webp",
+      "hu": "Hack guggolás gépen",
+      "equipment": "hack guggoló gép",
+      "sha256": "2af2ed579038936b801fdfc3df97d46d04ffdddd8a39fd641a039e68042a6211"
+    },
+    "standing-calf-raise": {
+      "file": "stills/standing-calf-raise.webp",
+      "hu": "Álló vádliemelés gépen",
+      "equipment": "álló vádligép",
+      "sha256": "bdae86b4d53f0bcccf60b64f0b9a32e4b7a387837d0daf4f132821eede3bd748"
+    },
+    "running": {
+      "file": "stills/running.webp",
+      "hu": "Futás",
+      "equipment": "Futócipő",
+      "sha256": "c894ff3a308f9a7f0e4e9ec1c654963fc432400e1ed8594b6ce86c105a5a5819"
+    },
+    "jogging": {
+      "file": "stills/jogging.webp",
+      "hu": "Kocogás",
+      "equipment": "Futócipő",
+      "sha256": "e945ff835f9a928affedee146660b6bae915f230e853d70fbb0d697c7a96a506"
+    },
+    "inline-skating": {
+      "file": "stills/inline-skating.webp",
+      "hu": "Görkorcsolyázás / görkori",
+      "equipment": "Görkorcsolya",
+      "sha256": "64fa575be4bbead3618365ed789ddaa58858361782f3e7e42425b7a3df7a59af"
+    },
+    "cycling": {
+      "file": "stills/cycling.webp",
+      "hu": "Kerékpározás / bicikli",
+      "equipment": "Kerékpár",
+      "sha256": "739f0ae99b9d2f2907729fcc14ffca4fd3bad8c9390f6a04e34b9b99416ea8bf"
+    },
+    "walking": {
+      "file": "stills/walking.webp",
+      "hu": "Séta / gyaloglás",
+      "equipment": "Gyaloglócipő",
+      "sha256": "680fea4d00e01813cb9859945b4dc126a52185fbc6d3712c5ce41eec4223ad78"
+    },
+    "hiking": {
+      "file": "stills/hiking.webp",
+      "hu": "Túrázás",
+      "equipment": "Túracipő",
+      "sha256": "6f19a333255667a4e660d5644ad81a906306f76402168fe88374ea7e431c0c7a"
+    },
+    "barbell-floor-press": {
+      "file": "stills/barbell-floor-press.webp",
+      "hu": "Földön fekvenyomás – kétkezes rúddal",
+      "equipment": "kétkezes rúd + biztonságos tartó/segítő",
+      "sha256": "da8f5772d15415d6d6fc1799eb46b133a538a52d152699650fb5b97d870a7374"
+    },
+    "barbell-curl": {
+      "file": "stills/barbell-curl.webp",
+      "hu": "Bicepszhajlítás – kétkezes rúddal",
+      "equipment": "kétkezes rúd",
+      "sha256": "7dede1c5127850d22bc9a770c5066131a7dcebe046b985ab82dc5a074b47eff3"
+    },
+    "barbell-front-squat": {
+      "file": "stills/barbell-front-squat.webp",
+      "hu": "Elölguggolás – kétkezes rúddal",
+      "equipment": "kétkezes rúd + biztonságos állvány",
+      "sha256": "ec68c3554d10e3918deb0148222ba67d39afeff1193a8fcff0b88bd1dde10048"
+    },
+    "barbell-hip-thrust": {
+      "file": "stills/barbell-hip-thrust.webp",
+      "hu": "Csípőemelés – kétkezes rúddal",
+      "equipment": "kétkezes rúd + stabil pad",
+      "sha256": "59c3b16ec4f563ad903aec66b3d65593cd3b7b8d5905bbf7bbf4dc4d7874d4da"
+    },
+    "lying-barbell-triceps-extension": {
+      "file": "stills/lying-barbell-triceps-extension.webp",
+      "hu": "Fekvő tricepsznyújtás rúddal",
+      "equipment": "rúd/EZ-rúd + pad",
+      "sha256": "bf23f1e2b8036b146a79e2b71cbf77ff24c155891be9862ee61bfd70a6832c93"
+    },
+    "sumo-deadlift": {
+      "file": "stills/sumo-deadlift.webp",
+      "hu": "Szumó felhúzás – kétkezes rúddal",
+      "equipment": "kétkezes rúd",
+      "sha256": "716d79f97166f5e9b2989379ef36867fce00125685932b4511de4ec1a53c7759"
+    },
+    "barbell-good-morning": {
+      "file": "stills/barbell-good-morning.webp",
+      "hu": "Jó reggelt gyakorlat – rúddal",
+      "equipment": "kétkezes rúd + biztonságos állvány",
+      "sha256": "eca5fffc9905f8d86a2d2243dadb768b375a8f31b7fb66ec58e5a673a5420ea3"
+    },
+    "single-arm-db-ohp": {
+      "file": "stills/single-arm-db-ohp.webp",
+      "hu": "Egykezes vállból nyomás",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "2757bdaf030b59e5e86e89704993d141f10a136274e69de633c7d2b47f824c17"
+    },
+    "db-chest-fly": {
+      "file": "stills/db-chest-fly.webp",
+      "hu": "Kézisúlyzós tárogatás padon",
+      "equipment": "2 kézisúlyzó + pad",
+      "sha256": "819a6ceea4f74ff38b5b013299dad05d2b75e6d19edf8f530645741b7fcd9b1a"
+    },
+    "chest-supported-db-row": {
+      "file": "stills/chest-supported-db-row.webp",
+      "hu": "Mellkason támasztott evezés",
+      "equipment": "2 kézisúlyzó + ferde pad",
+      "sha256": "ab8597b3834095ef21387b3dbc9eef7935ecbe98a99bef3cf6e5bd94819c7564"
+    },
+    "concentration-curl": {
+      "file": "stills/concentration-curl.webp",
+      "hu": "Koncentrált bicepszhajlítás",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "c71d66fefc5ade6f847f61ecea9b8da78cfafc668af564cfff4636496ebb032f"
+    },
+    "db-triceps-kickback": {
+      "file": "stills/db-triceps-kickback.webp",
+      "hu": "Tricepsznyújtás hátrafelé",
+      "equipment": "1 kézisúlyzó + támasz",
+      "sha256": "f7aa0630ba5937aee71781c5b146d87663dacdda45a2105e5625df33c835e058"
+    },
+    "walking-lunge": {
+      "file": "stills/walking-lunge.webp",
+      "hu": "Sétáló kitörés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "fe155e9c2544459f7ce79140c1dafe6638b49f99d7ffa06dd5d5c87c99c41558"
+    },
+    "single-leg-db-rdl": {
+      "file": "stills/single-leg-db-rdl.webp",
+      "hu": "Egylábas román felhúzás",
+      "equipment": "1 kézisúlyzó",
+      "sha256": "b468025f24811125b3131be28d8fd0ecadb9a8e1e66a0d01a0b94bb8748069bf"
+    },
+    "single-leg-glute-bridge": {
+      "file": "stills/single-leg-glute-bridge.webp",
+      "hu": "Egylábas csípőemelés",
+      "equipment": "testsúly",
+      "sha256": "3aaa1e2adb4fb63a8ada546c31ddc49747a111c9835e21c8c8dede280f62862f"
+    },
+    "reverse-crunch": {
+      "file": "stills/reverse-crunch.webp",
+      "hu": "Fordított hasprés",
+      "equipment": "testsúly",
+      "sha256": "2b6cc444f2910d774636ad7d5103d6590dd6bbaae8d62be97f0d6084ed32e86d"
+    },
+    "cable-pallof-press": {
+      "file": "stills/cable-pallof-press.webp",
+      "hu": "Pallof-nyomás csigán",
+      "equipment": "csigás gép",
+      "sha256": "4023af2e3b3087d21b8ea0dee2a56e61c7476a8c774392ca184fe73f79ca9a9d"
+    },
+    "seated-calf-raise": {
+      "file": "stills/seated-calf-raise.webp",
+      "hu": "Ülő vádliemelés",
+      "equipment": "ülő vádligép",
+      "sha256": "6db12f4114391379568f7bf173abf84c268595765cbff61bde0ef87ab585fd9e"
+    },
+    "arnold-press": {
+      "file": "stills/arnold-press.webp",
+      "hu": "Arnold-nyomás",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "4b91f8aa31a8ee94ab2170af1d1738aeb24fcafeb5c1271beb1331aa1782227b"
+    },
+    "db-front-raise": {
+      "file": "stills/db-front-raise.webp",
+      "hu": "Előreemelés kézisúlyzóval",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "9940dbce99f0b359abaec9828199a59bdb01b92ea9bbaf535722ce341dd648ee"
+    },
+    "db-shrug": {
+      "file": "stills/db-shrug.webp",
+      "hu": "Vállvonogatás kézisúlyzóval",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "335d2e3547eda49f47dc275d26a44bb2b5f5e90b1fe939c0066225343233e143"
+    },
+    "preacher-curl": {
+      "file": "stills/preacher-curl.webp",
+      "hu": "Scott-pados bicepszhajlítás",
+      "equipment": "Scott-pad + EZ-rúd",
+      "sha256": "dfb770fbb67c8fb44dd2dcea3cc83355273ba45e32b82a9e3937655a312a96e3"
+    },
+    "cross-body-hammer-curl": {
+      "file": "stills/cross-body-hammer-curl.webp",
+      "hu": "Keresztfogású kalapács bicepszhajlítás",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "e3815075820f8692fdfe9bef9f19fc04519ba2e833b15e70bcb2e3abcb397a08"
+    },
+    "t-bar-row": {
+      "file": "stills/t-bar-row.webp",
+      "hu": "T-rudas evezés",
+      "equipment": "T-rúd / landmine",
+      "sha256": "f1632f12f515d1f301edbfa68e9d7a203860b97a60fcd89c97e759d35e49124e"
+    },
+    "pendlay-row": {
+      "file": "stills/pendlay-row.webp",
+      "hu": "Pendlay-evezés",
+      "equipment": "kétkezes rúd",
+      "sha256": "ebce7785267ed1f4e65e3f3778c7280111490b186d37208a6efbb28f8233cdc1"
+    },
+    "stiff-leg-deadlift": {
+      "file": "stills/stiff-leg-deadlift.webp",
+      "hu": "Merevlábas felhúzás",
+      "equipment": "kétkezes rúd",
+      "sha256": "37999430a9f6df8f8cc79d8b6e00616a2b1b15ff5ceae5054a781a40e7c9f648"
+    },
+    "hip-abduction-machine": {
+      "file": "stills/hip-abduction-machine.webp",
+      "hu": "Csípőtávolítás gépen",
+      "equipment": "csípőtávolító gép",
+      "sha256": "9225c86807d5ae9e82ac7d4dc44cef5f0ec4eeb4ff64a8104303e63ca8cb5da8"
+    },
+    "hip-adduction-machine": {
+      "file": "stills/hip-adduction-machine.webp",
+      "hu": "Csípőközelítés gépen",
+      "equipment": "csípőközelítő gép",
+      "sha256": "06f0b140b7da5aebe6512ca7a01d22f886a3079b6b21d6ca7a3805a44dd9a754"
+    },
+    "back-extension-45": {
+      "file": "stills/back-extension-45.webp",
+      "hu": "Hátnyújtás 45 fokos padon",
+      "equipment": "45 fokos hátpad",
+      "sha256": "3f48ad746881e196c6ce7c8e389bade5695a14c9cff4e098aa96dfbad25c43e6"
+    },
+    "russian-twist": {
+      "file": "stills/russian-twist.webp",
+      "hu": "Ülő törzsfordítás",
+      "equipment": "testsúly",
+      "sha256": "9586af69083da1ab53131a1d468bb4c88d21b2d4ece6cb1356c7515f31a88018"
+    },
+    "cable-crunch": {
+      "file": "stills/cable-crunch.webp",
+      "hu": "Hasprés csigán",
+      "equipment": "csigás gép + kötél",
+      "sha256": "e43756643315ab4474dd5b95177b662c92dd112b51dbf6224afd0c262d36deb0"
+    },
+    "farmer-carry": {
+      "file": "stills/farmer-carry.webp",
+      "hu": "Farmer séta",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "56dc24fa96844e02fe3f34f3f6b9aa1e9c260e7232f60ffabe717fb576c0e76c"
+    },
+    "bear-crawl": {
+      "file": "stills/bear-crawl.webp",
+      "hu": "Medvejárás",
+      "equipment": "testsúly",
+      "sha256": "6ec21b8d93300d09f8a2b4fa5e1473cfad91c297c861c48565d5ba2a2ebb793e"
+    },
+    "lateral-lunge": {
+      "file": "stills/lateral-lunge.webp",
+      "hu": "Oldalirányú kitörés",
+      "equipment": "2 kézisúlyzó",
+      "sha256": "475ce1fc90050840c72cf568f90fe681b8d3d0446cbbad6c9292455ef51395d7"
+    }
+  }
+}
