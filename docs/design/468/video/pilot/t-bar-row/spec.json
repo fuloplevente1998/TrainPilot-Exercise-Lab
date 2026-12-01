@@ -1,0 +1,46 @@
+{
+ "exercise_id": "t-bar-row",
+ "variant": "Döntött törzsű, hátul rögzített (landmine) T-rúd, mellkastámasz nélkül; rúd a lábak között; V/dupla semleges markolatú fogantyú közvetlenül a tárcsa előtt; húzás a mellkas alsó része felé, lapockazárás, kontrollált visszaengedés",
+ "params": {
+  "grip_halfwidth": 0.085,
+  "feet_x": 0.26,
+  "knee_out": 0.14,
+  "handle_r": 1.85,
+  "auto_bottom": true,
+  "reach_frac": 0.995,
+  "arm_fwd": -0.06,
+  "hinge_deg": 62,
+  "hip": [
+   0,
+   0,
+   0.98
+  ],
+  "head_up_deg": 22,
+  "plate_r": 2.19,
+  "bar_len": 2.32,
+  "handle_drop": 0.06,
+  "top_rise": 0.15,
+  "thumb_curl_deg": 65,
+  "feet_y": -0.1
+ },
+ "tempo_s": {
+  "bottom_hold": 0.5,
+  "concentric": 1.25,
+  "top_hold": 0.5,
+  "eccentric": 2.0,
+  "bottom_hold_end": 0.25
+ },
+ "camera": "oldalról 3/4, hátsó forgáspont és teljes rúd a képben",
+ "samples": 48,
+ "cam_loc": [
+  2.95,
+  -2.15,
+  1.38
+ ],
+ "cam_aim": [
+  0.0,
+  0.12,
+  0.64
+ ],
+ "lens": 47
+}
