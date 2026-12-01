@@ -1,4 +1,4 @@
-name: AI Studio full 140 fast v2
+name: AI Studio full 140 diagnostic v3
 
 on:
   push:
@@ -14,6 +14,7 @@ permissions:
 
 env:
   PYTHONDONTWRITEBYTECODE: "1"
+  TP_DIAGNOSTIC_RENDER: "1"
   BLENDER_VERSION: "4.3.2"
   BLENDER_URL: "https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz"
   BLENDER_TAR_SHA256: "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6"
@@ -176,7 +177,7 @@ jobs:
               with (out/'ci.log').open('w') as log:
                   rc=subprocess.call(['python3','docs/design/468/video/pilot/batch_render.py','--blender',os.environ['BLENDER_DIR']+'/blender','--scope','single','--ids',eid,'--samples','8','--frames-dir','/tmp/tp468-frames','--no-status-update','--out-report',str(out/'job-result.json'),'--out-md',str(out/'job-result.md')],stdout=log,stderr=subprocess.STDOUT)
               d=pathlib.Path(item['pilot_dir'])/'blender'
-              for fn in ['clip.mp4','poster.webp','qa-geometry.json','qa-biomech.json','ffprobe.json','frame-times.csv','render.log','SHA256SUMS']:
+              for fn in ['clip.mp4','poster.webp','diagnostic-clip.mp4','diagnostic-poster.webp','DIAGNOSTIC_ONLY.txt','qa-geometry.json','qa-biomech.json','ffprobe.json','frame-times.csv','render.log','SHA256SUMS']:
                   if (d/fn).is_file(): shutil.copy2(d/fn,out/fn)
               shutil.rmtree(pathlib.Path('/tmp/tp468-frames')/eid,ignore_errors=True)
               (out/'ci-result.json').write_text(json.dumps({'id':eid,'exit_code':rc,'wall_s':round(time.monotonic()-start,1)}))
