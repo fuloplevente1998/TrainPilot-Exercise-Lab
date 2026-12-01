@@ -6,6 +6,9 @@ on:
     paths: ['.github/workflows/render-full-test.yml']
   workflow_dispatch:
 
+concurrency:
+  group: full-render-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 
@@ -17,6 +20,29 @@ env:
   BLENDER_DIR: "/tmp/blender-4.3.2"
 
 jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+      - name: Download once and verify
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-all-errors --retry-delay 15 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender-4.3.2
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
+      - run: /tmp/blender-4.3.2/blender --version
+      - uses: actions/cache/save@v4
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
   prepare-matrix:
     name: Mátrix előkészítése
     runs-on: ubuntu-24.04
@@ -80,7 +106,7 @@ jobs:
 
   render-exercise:
     name: Render group (${{ matrix.group }})
-    needs: prepare-matrix
+    needs: [prepare-matrix, prepare-blender]
     if: needs.prepare-matrix.outputs.has_items == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -103,21 +129,16 @@ jobs:
 
       - name: Blender 4.3.2 gyorsítótár
         id: cache-blender
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: /tmp/blender-4.3.2
           key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+          fail-on-cache-miss: true
 
       - name: Blender 4.3.2 letöltése, SHA-256 és verzióellenőrzés
         shell: bash
         run: |
-          if [ ! -x "${BLENDER_DIR}/blender" ]; then
-            curl -fSL "${BLENDER_URL}" -o /tmp/blender-4.3.2.tar.xz
-            echo "${BLENDER_TAR_SHA256}  /tmp/blender-4.3.2.tar.xz" | sha256sum -c -
-            mkdir -p "${BLENDER_DIR}"
-            tar -xJf /tmp/blender-4.3.2.tar.xz -C "${BLENDER_DIR}" --strip-components=1
-            rm -f /tmp/blender-4.3.2.tar.xz
-          fi
+          test -x "${BLENDER_DIR}/blender"
           "${BLENDER_DIR}/blender" --version | tee /tmp/blender-ver.txt
           grep -q "Blender ${BLENDER_VERSION}" /tmp/blender-ver.txt
 
