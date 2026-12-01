@@ -1,0 +1,3 @@
+# Exercise Lab – munkarend
+
+Forrás: Native-AI-Studio #468, #481, pin 9efdc7ae6b47c155113e89e1f7d61fd927690d3c. Magyar kommunikáció. Olvasd GEMINI.md és a gyártási terv releváns részét. A CLAUDE-EXECUTION.md történeti referencia, nem új végrehajtási engedély. Saját ág, egy fájl egy író, draft PR. Csak igazoltan kiosztott ID-n dolgozz; assignments.tsv jelenleg zárolt. Közös rig és stabil katalógus-ID változatlan. Nincs Android-módosítás, main merge, fizetős generálás, külső média letöltése vagy teljes gyártás külön engedély nélkül. Q1–Q7 bizonyíték kötelező; Blender hiányában kód-only, render BLOCKED. Ne állíts nem futtatott tesztet sikeresnek. Nyilvános repo: titok, személyes adat és nem igazolt jogú média tilos.
