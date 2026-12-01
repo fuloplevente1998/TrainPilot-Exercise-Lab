@@ -1,0 +1,76 @@
+{
+  "exercise_id": "hollow-hold",
+  "hu": "Hollow tartás",
+  "en": "Hollow Body Hold",
+  "equipment": "testsúly",
+  "movement_pattern": "core-bracing",
+  "template": "hold-floor",
+  "priority": "P2",
+  "static_hold": true,
+  "variant": "Hanyatt statikus hollow, szükség szerint rövidített kar/hajlított térd",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=hK7QTWGRBu0",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 2.0
+  },
+  "camera": {
+    "view": "oldalról 3/4, teljes test és talajkontaktus",
+    "lens_mm": 40,
+    "location": [
+      2.45,
+      -1.65,
+      0.72
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      0.25
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "static_hold": true,
+    "hip_loc": [
+      0.0,
+      0.0,
+      0.125
+    ],
+    "pelvis_tilt_deg": -82.0,
+    "spine_hollow_total_deg": -26.0,
+    "neck_tuck_deg": -14.0,
+    "hand_hold_pos": [
+      0.18,
+      1.06,
+      0.34
+    ],
+    "foot_hold_pos": [
+      0.09,
+      -0.84,
+      0.28
+    ]
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "min_floor_z_m": -0.01,
+    "max_static_limb_drift_m": 0.005,
+    "max_lumbar_floor_z_m": 0.16
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

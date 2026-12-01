@@ -1,0 +1,115 @@
+{
+  "exercise_id": "single-arm-db-ohp",
+  "hu": "Egykezes vállból nyomás",
+  "en": "Single Arm Dumbbell Shoulder Press",
+  "equipment": "1 kézisúlyzó",
+  "movement_pattern": "vertical-push",
+  "template": "press-overhead",
+  "priority": "P1",
+  "variant": "Egykezes állva vagy ülve; álló javasolt, jóváhagyandó",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=PnBREG31c4Q",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN_ALLO"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "elölről 3/4, teljes test, fej fölötti ráhagyás",
+    "lens_mm": 40,
+    "location": [
+      1.85,
+      -3.55,
+      1.38
+    ],
+    "aim": [
+      0.0,
+      0.0,
+      1.18
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "active_side": "R",
+    "free_side": "L",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        37,
+        "peak"
+      ],
+      [
+        47,
+        "peak"
+      ],
+      [
+        87,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.068,
+      "plate_w": 0.042
+    },
+    "hip_loc": [
+      0.0,
+      0.0,
+      0.94
+    ],
+    "feet_x": 0.18,
+    "feet_y": 0.0,
+    "bottom_wrist_offset": [
+      -0.08,
+      -0.1,
+      0.09
+    ],
+    "top_wrist_offset": [
+      0.02,
+      -0.04,
+      0.96
+    ],
+    "free_hand_offset": [
+      0.14,
+      -0.02,
+      -0.42
+    ],
+    "finger_curl_deg": 66.0,
+    "thumb_curl_deg": 38.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_press_rise_m": 0.36,
+    "max_trunk_lateral_lean_deg": 3.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

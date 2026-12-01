@@ -1,0 +1,120 @@
+{
+  "exercise_id": "db-triceps-kickback",
+  "hu": "Tricepsznyújtás hátrafelé",
+  "en": "Dumbbell Triceps Kickback",
+  "equipment": "1 kézisúlyzó + támasz",
+  "movement_pattern": "elbow-extension",
+  "template": "extension-hinge",
+  "priority": "P2",
+  "variant": "Támaszos döntött törzs, egykaros hátranyújtás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=6SS6K3lAwZ8",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "oldalról 3/4 az aktív kar felől",
+    "lens_mm": 42,
+    "location": [
+      -2.35,
+      -1.75,
+      1.15
+    ],
+    "aim": [
+      -0.08,
+      -0.05,
+      0.82
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "active_side": "R",
+    "support_side": "L",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        37,
+        "peak"
+      ],
+      [
+        47,
+        "peak"
+      ],
+      [
+        87,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "bench": {
+      "top_z": 0.48,
+      "len_y": 1.1,
+      "width_x": 0.3,
+      "center_x": 0.28,
+      "center_y": -0.25,
+      "pad_thick": 0.06
+    },
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.064,
+      "plate_w": 0.04
+    },
+    "hip_loc": [
+      -0.02,
+      0.12,
+      0.85
+    ],
+    "hinge_deg": 66.0,
+    "head_up_deg": 24.0,
+    "foot_L": [
+      0.16,
+      -0.18
+    ],
+    "foot_R": [
+      -0.16,
+      0.22
+    ],
+    "elbow_start_deg": 94.0,
+    "elbow_peak_deg": 8.0,
+    "finger_curl_deg": 66.0,
+    "thumb_curl_deg": 38.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_support_hand_drift_m": 0.01,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow_extension_rom_deg": 70.0,
+    "max_upperarm_drift_deg": 6.0,
+    "max_trunk_lean_drift_deg": 3.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

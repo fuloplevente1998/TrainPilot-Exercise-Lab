@@ -1,0 +1,77 @@
+{
+  "exercise_id": "farmer-carry",
+  "hu": "Farmer séta",
+  "en": "Farmer Carry",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "core-bracing",
+  "template": "cycle-gait",
+  "priority": "P1",
+  "variant": "Két súlyzó mellett járás, nem álló tartás",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=Fkzk_RqlYig",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN_VALODI_JARAS"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.25
+  },
+  "camera": {
+    "view": "oldalról 3/4, teljes test és talaj (kamerakövetéssel)",
+    "lens_mm": 42,
+    "location_offset": [
+      2.65,
+      -2.55,
+      1.3
+    ],
+    "aim_offset": [
+      0.0,
+      -0.1,
+      0.94
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "cycles": 2,
+    "frames_per_cycle": 48,
+    "step_length_m": 0.5,
+    "start_y": 1.0,
+    "hip_z_base": 0.925,
+    "hip_bob_m": 0.014,
+    "foot_lift_m": 0.075,
+    "feet_x": 0.15,
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.082,
+      "plate_w": 0.052
+    },
+    "side_clearance_x": 0.085,
+    "clavicle_pack_back_deg": 6.0,
+    "clavicle_pack_down_deg": 4.0,
+    "finger_curl_deg": 68.0,
+    "thumb_curl_deg": 40.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_forward_progress_m": 1.6,
+    "max_stance_foot_slip_m": 0.018,
+    "max_trunk_lateral_sway_deg": 4.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

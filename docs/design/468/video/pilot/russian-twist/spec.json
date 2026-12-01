@@ -1,0 +1,106 @@
+{
+  "exercise_id": "russian-twist",
+  "hu": "Ülő törzsfordítás",
+  "en": "Russian Twist",
+  "equipment": "testsúly",
+  "movement_pattern": "core-flexion",
+  "template": "core-rotation",
+  "priority": "P1",
+  "variant": "Ülő hajlított térd, vállöv váltott forgatása; lábtámasz tisztázandó",
+  "variant_decision": "Saroktámaszos kezdőbarát változat (beginnerSafe=true) a padlón rögzített sarokkal.",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=wkD8rjkodUI",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN_SAROKTAMASZOS"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 108,
+    "duration_s": 4.5,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 0.92
+  },
+  "camera": {
+    "view": "elölről 3/4, medence és vállöv",
+    "lens_mm": 44,
+    "location": [
+      1.55,
+      -2.55,
+      1.08
+    ],
+    "aim": [
+      0.0,
+      -0.1,
+      0.42
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "phases": [
+      [
+        1,
+        0.0
+      ],
+      [
+        7,
+        0.0
+      ],
+      [
+        25,
+        36.0
+      ],
+      [
+        33,
+        36.0
+      ],
+      [
+        53,
+        0.0
+      ],
+      [
+        73,
+        -36.0
+      ],
+      [
+        81,
+        -36.0
+      ],
+      [
+        101,
+        0.0
+      ],
+      [
+        109,
+        0.0
+      ]
+    ],
+    "hip_loc": [
+      0.0,
+      0.0,
+      0.135
+    ],
+    "torso_recline_deg": -40.0,
+    "feet_x": 0.13,
+    "feet_y": -0.66,
+    "heel_pitch_deg": 42.0,
+    "hands_forward_m": 0.32,
+    "hands_down_m": 0.12
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "min_floor_z_m": -0.01,
+    "min_shoulder_twist_deg": 24.0,
+    "max_pelvis_twist_deg": 6.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

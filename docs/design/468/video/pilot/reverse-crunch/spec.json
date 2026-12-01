@@ -1,0 +1,101 @@
+{
+  "exercise_id": "reverse-crunch",
+  "hu": "Fordított hasprés",
+  "en": "Reverse Crunch",
+  "equipment": "testsúly",
+  "movement_pattern": "core-flexion",
+  "template": "core-floor",
+  "priority": "P2",
+  "variant": "Hanyatt hajlított térd, medence felgördítése",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=hyv14e2QDq0",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "talajközeli oldalról 3/4, egész test",
+    "lens_mm": 40,
+    "location": [
+      2.4,
+      -1.35,
+      0.72
+    ],
+    "aim": [
+      0.0,
+      0.05,
+      0.34
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        37,
+        "peak"
+      ],
+      [
+        47,
+        "peak"
+      ],
+      [
+        87,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "hip_start_loc": [
+      0.0,
+      0.0,
+      0.125
+    ],
+    "hip_peak_lift": [
+      0.0,
+      0.09,
+      0.135
+    ],
+    "pelvis_start_deg": -90.0,
+    "pelvis_peak_curl_deg": -122.0,
+    "spine_curl_total_deg": 28.0,
+    "thigh_start_deg": -14.0,
+    "thigh_peak_deg": 18.0,
+    "knee_bend_deg": 92.0,
+    "feet_x": 0.12,
+    "hand_floor_x": 0.34,
+    "hand_floor_y": 0.12
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "min_floor_z_m": -0.01,
+    "min_pelvis_lift_z_m": 0.06,
+    "max_hand_floor_drift_m": 0.015
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "exercise_id": "cross-body-hammer-curl",
+  "hu": "Keresztfogású kalapács bicepszhajlítás",
+  "en": "Cross-Body Hammer Curl",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "elbow-flexion",
+  "template": "curl-free",
+  "priority": "P1",
+  "variant": "Semleges fogás, súly az ellentétes váll felé",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=zC3nLlEvin4",
+    "status": "URL=MEGVAN (kozos URL a hammer-curl-lel); lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN_KERESZTIRANYU"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 120,
+    "duration_s": 5.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.45
+  },
+  "camera": {
+    "view": "elölről 3/4, kéz, könyök és törzs",
+    "lens_mm": 48,
+    "location": [
+      1.75,
+      -3.1,
+      1.32
+    ],
+    "aim": [
+      0.0,
+      -0.05,
+      1.02
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 120,
+    "phases": [
+      [
+        1,
+        "rest"
+      ],
+      [
+        9,
+        "rest"
+      ],
+      [
+        31,
+        "peak_R"
+      ],
+      [
+        39,
+        "peak_R"
+      ],
+      [
+        61,
+        "rest"
+      ],
+      [
+        83,
+        "peak_L"
+      ],
+      [
+        91,
+        "peak_L"
+      ],
+      [
+        113,
+        "rest"
+      ],
+      [
+        121,
+        "rest"
+      ]
+    ],
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.068,
+      "plate_w": 0.042
+    },
+    "hip_loc": [
+      0.0,
+      0.0,
+      0.94
+    ],
+    "feet_x": 0.16,
+    "feet_y": 0.0,
+    "elbow_bottom_deg": 14.0,
+    "elbow_peak_deg": 116.0,
+    "cross_inward_angle_deg": 32.0,
+    "side_clearance_x": 0.075,
+    "finger_curl_deg": 66.0,
+    "thumb_curl_deg": 38.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow_rom_deg": 85.0,
+    "min_cross_body_x_shift_m": 0.14,
+    "max_trunk_lean_drift_deg": 3.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

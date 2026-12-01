@@ -1,4 +1,4 @@
 owner	count	status	notes
 Claude	20	RESERVED	Felhasználó képernyőképe szerinti négy handkey ág
 Codex	NA	RESERVED	Aktív ágak teljes leltára szükséges
-Gemini	12	BLOCKED	Konkrét ID-k kiosztása teljes ütközésaudit után
+Gemini	12	CODE_READY_RENDER_BLOCKED	Batch 01 engedelyezve (2026-12-01): 12 ID (concentration-curl, db-shrug, db-front-raise, db-triceps-kickback, cross-body-hammer-curl, single-arm-db-ohp, reverse-crunch, russian-twist, single-leg-glute-bridge, superman-hold, hollow-hold, farmer-carry). CLAUDE-EXECUTION 8 pilot ID-val 0 utkozes; Claude 20 / Codex NA tavoli aglista ebben a snapshotban nem elerheto; Blender hianyaban csak kod + statikus QA.

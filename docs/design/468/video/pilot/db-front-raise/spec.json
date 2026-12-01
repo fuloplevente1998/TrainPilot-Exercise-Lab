@@ -1,0 +1,103 @@
+{
+  "exercise_id": "db-front-raise",
+  "hu": "Előreemelés kézisúlyzóval",
+  "en": "Dumbbell Front Raise",
+  "equipment": "2 kézisúlyzó",
+  "movement_pattern": "shoulder-isolation",
+  "template": "raise-free",
+  "priority": "P2",
+  "variant": "Két súlyzó előre vállmagasságig; egyidejű javasolt",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=-t7fuZ0KhDA",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "oldalról 3/4, teljes előreemelési pálya",
+    "lens_mm": 45,
+    "location": [
+      2.45,
+      -2.25,
+      1.28
+    ],
+    "aim": [
+      0.0,
+      -0.22,
+      1.05
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        37,
+        "peak"
+      ],
+      [
+        47,
+        "peak"
+      ],
+      [
+        87,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.068,
+      "plate_w": 0.042
+    },
+    "hip_loc": [
+      0.0,
+      0.0,
+      0.94
+    ],
+    "feet_x": 0.16,
+    "feet_y": 0.0,
+    "arm_bottom_pitch_deg": -78.0,
+    "arm_peak_pitch_deg": 2.0,
+    "elbow_bend_deg": 14.0,
+    "arm_width_offset": 0.03,
+    "finger_curl_deg": 66.0,
+    "thumb_curl_deg": 38.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow_flex_deg": 5.0,
+    "max_elbow_flex_deg": 30.0,
+    "max_trunk_lean_drift_deg": 3.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

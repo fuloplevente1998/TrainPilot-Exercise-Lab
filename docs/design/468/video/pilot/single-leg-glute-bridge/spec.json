@@ -1,0 +1,112 @@
+{
+  "exercise_id": "single-leg-glute-bridge",
+  "hu": "Egylábas csípőemelés",
+  "en": "Single Leg Glute Bridge",
+  "equipment": "testsúly",
+  "movement_pattern": "hinge",
+  "template": "bridge",
+  "priority": "P2",
+  "variant": "Hanyatt egy láb talpon, másik elemelve",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=AVAXhy6pl7o",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "talajközeli oldalról 3/4, váll–csípő–talp",
+    "lens_mm": 40,
+    "location": [
+      -2.35,
+      -1.45,
+      0.72
+    ],
+    "aim": [
+      0.0,
+      0.05,
+      0.3
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "support_leg": "L",
+    "raised_leg": "R",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        37,
+        "peak"
+      ],
+      [
+        47,
+        "peak"
+      ],
+      [
+        87,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "hip_start_loc": [
+      0.0,
+      0.0,
+      0.125
+    ],
+    "hip_peak_loc": [
+      0.0,
+      0.04,
+      0.345
+    ],
+    "pelvis_start_deg": -90.0,
+    "pelvis_peak_deg": -108.0,
+    "support_foot_xy": [
+      0.14,
+      -0.44
+    ],
+    "raised_foot_start": [
+      -0.14,
+      -0.78,
+      0.36
+    ],
+    "raised_foot_peak": [
+      -0.14,
+      -0.74,
+      0.62
+    ],
+    "hand_floor_x": 0.34,
+    "hand_floor_y": 0.15
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "min_floor_z_m": -0.01,
+    "min_hip_lift_z_m": 0.16,
+    "max_pelvis_roll_deg": 3.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}

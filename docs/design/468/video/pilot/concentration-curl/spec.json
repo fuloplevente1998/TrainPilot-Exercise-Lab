@@ -1,0 +1,113 @@
+{
+  "exercise_id": "concentration-curl",
+  "hu": "Koncentrált bicepszhajlítás",
+  "en": "Concentration Curl",
+  "equipment": "1 kézisúlyzó",
+  "movement_pattern": "elbow-flexion",
+  "template": "curl-supported",
+  "priority": "P2",
+  "variant": "Ülő egykezes, felkar belső combon",
+  "reference": {
+    "url": "https://www.youtube.com/watch?v=Jvj2wV0vOYU",
+    "status": "URL=MEGVAN; lejatszas=NEM_ELLENORZOTT; valtozat=KATALOGUS_ES_TSV_ALAPJAN"
+  },
+  "output_spec": {
+    "width": 784,
+    "height": 576,
+    "fps": 24,
+    "frames": 96,
+    "duration_s": 4.0,
+    "codec": "h264",
+    "pix_fmt": "yuv420p",
+    "audio": false,
+    "poster_s": 1.67
+  },
+  "camera": {
+    "view": "oldalról 3/4, pad/comb és könyök",
+    "lens_mm": 45,
+    "location": [
+      1.85,
+      -2.35,
+      1.15
+    ],
+    "aim": [
+      0.08,
+      -0.22,
+      0.55
+    ]
+  },
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "active_side": "R",
+    "support_side": "L",
+    "phases": [
+      [
+        1,
+        "bottom"
+      ],
+      [
+        9,
+        "bottom"
+      ],
+      [
+        39,
+        "peak"
+      ],
+      [
+        49,
+        "peak"
+      ],
+      [
+        89,
+        "bottom"
+      ],
+      [
+        97,
+        "bottom"
+      ]
+    ],
+    "bench": {
+      "seat_top_z": 0.45,
+      "seat_len_x": 1.05,
+      "seat_w_y": 0.3,
+      "seat_center_y": 0.1,
+      "pad_thick": 0.06
+    },
+    "dumbbell": {
+      "handle_len": 0.13,
+      "handle_r": 0.015,
+      "plate_r": 0.068,
+      "plate_w": 0.042
+    },
+    "hip_loc": [
+      0.0,
+      -0.02,
+      0.52
+    ],
+    "torso_lean_deg": 30.0,
+    "head_pitch_deg": -14.0,
+    "feet_x": 0.28,
+    "feet_y": -0.34,
+    "elbow_bottom_deg": 18.0,
+    "elbow_peak_deg": 128.0,
+    "finger_curl_deg": 66.0,
+    "thumb_curl_deg": 38.0
+  },
+  "qa_thresholds": {
+    "max_hand_contact_m": 0.02,
+    "max_foot_contact_m": 0.02,
+    "max_upperarm_support_drift_m": 0.02,
+    "max_rigid_rel_change": 0.01,
+    "min_floor_z_m": -0.01,
+    "min_elbow_rom_deg": 95.0,
+    "max_trunk_lean_drift_deg": 3.0,
+    "max_upperarm_drift_deg": 6.0
+  },
+  "status": {
+    "code": "IMPLEMENTED",
+    "static_qa": "PASS",
+    "render": "BLOCKED_NO_BLENDER",
+    "runtime_qa": "BLOCKED_NO_BLENDER"
+  }
+}
