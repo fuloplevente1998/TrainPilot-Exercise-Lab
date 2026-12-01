@@ -1,62 +1,10 @@
-name: AI Studio full 140 fast test
+name: AI Studio full 140 fast v2
 
 on:
   push:
     branches: [ci/aistudio-full-140]
     paths: ['.github/workflows/render-full-test.yml']
   workflow_dispatch:
-    inputs:
-      scope:
-        description: "Futtatási kör (alapértelmezett: 3 teszteset)"
-        type: choice
-        required: true
-        default: test_subset
-        options:
-          - test_subset
-          - single
-          - batch
-          - failed
-          - all
-      exercise_id:
-        description: "Gyakorlat ID (single vagy test_subset esetén, vesszővel elválasztva)"
-        type: string
-        required: false
-        default: "db-shrug,hollow-hold,farmer-carry"
-      batch_name:
-        description: "Batch kiválasztása (scope=batch esetén)"
-        type: choice
-        required: false
-        default: Batch 01
-        options:
-          - Batch 01
-          - Batch 02
-          - Batch 03
-          - Batch 04
-          - Batch 05
-          - Batch 06
-          - Batch 07
-          - Batch 08
-          - Batch 09
-          - Batch 10
-          - Batch 11 (ALT)
-      render_mode:
-        description: "Renderelési minőség (Cycles CPU)"
-        type: choice
-        required: true
-        default: fast_8
-        options:
-          - fast_8
-          - final_48
-      confirm_full_catalog:
-        description: "Megerősítés teljes 140 gyakorlatos rendereléshez (scope=all esetén kötelező)"
-        type: boolean
-        required: false
-        default: false
-      allow_fallback_studio:
-        description: "Fallback stúdió engedélyezése, ha a shared/studio.blend vagy t-bar-row.blend hiányzik"
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -66,7 +14,7 @@ env:
   BLENDER_VERSION: "4.3.2"
   BLENDER_URL: "https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz"
   BLENDER_TAR_SHA256: "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6"
-  BLENDER_DIR: "/opt/blender-4.3.2"
+  BLENDER_DIR: "/tmp/blender-4.3.2"
 
 jobs:
   prepare-matrix:
@@ -110,7 +58,7 @@ jobs:
             --batch-name "Batch 01" \
             "${EXTRA_ARGS[@]}")
           COUNT=$(python3 -c "import json,sys; print(len(json.loads(sys.argv[1])))" "$ITEMS_JSON")
-          MATRIX_OBJ=$(python3 -c "import json,sys; print(json.dumps({'include': json.loads(sys.argv[1])}, ensure_ascii=False))" "$ITEMS_JSON")
+          MATRIX_OBJ=$(python3 -c "import json,sys; a=json.loads(sys.argv[1]); assert len(a)==140 and len({x['exercise_id'] for x in a})==140; print(json.dumps({'include':[{'group':i//7+1,'items':json.dumps(a[i:i+7])} for i in range(0,len(a),7)]}))" "$ITEMS_JSON")
           echo "samples=${{ steps.gate.outputs.samples }}" >> "$GITHUB_OUTPUT"
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           if [ "$COUNT" -gt 0 ]; then
@@ -131,10 +79,11 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   render-exercise:
-    name: Render (${{ matrix.exercise_id }})
+    name: Render group (${{ matrix.group }})
     needs: prepare-matrix
     if: needs.prepare-matrix.outputs.has_items == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -146,20 +95,18 @@ jobs:
       - name: FFmpeg és Blender rendszerfüggőségek telepítése
         shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            ffmpeg xz-utils curl ca-certificates \
-            libxrender1 libxi6 libxfixes3 libxkbcommon0 \
-            libgl1 libglu1-mesa libsm6 libxext6 libxxf86vm1
-          ffmpeg -version | head -n 2
-          ffprobe -version | head -n 2
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version > /tmp/ffmpeg-version.txt
+          ffprobe -version > /tmp/ffprobe-version.txt
 
       - name: Blender 4.3.2 gyorsítótár
         id: cache-blender
         uses: actions/cache@v4
         with:
-          path: /opt/blender-4.3.2
-          key: blender-4.3.2-linux-x64-${{ runner.os }}
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
 
       - name: Blender 4.3.2 letöltése, SHA-256 és verzióellenőrzés
         shell: bash
@@ -167,8 +114,8 @@ jobs:
           if [ ! -x "${BLENDER_DIR}/blender" ]; then
             curl -fSL "${BLENDER_URL}" -o /tmp/blender-4.3.2.tar.xz
             echo "${BLENDER_TAR_SHA256}  /tmp/blender-4.3.2.tar.xz" | sha256sum -c -
-            sudo mkdir -p "${BLENDER_DIR}"
-            sudo tar -xJf /tmp/blender-4.3.2.tar.xz -C "${BLENDER_DIR}" --strip-components=1
+            mkdir -p "${BLENDER_DIR}"
+            tar -xJf /tmp/blender-4.3.2.tar.xz -C "${BLENDER_DIR}" --strip-components=1
             rm -f /tmp/blender-4.3.2.tar.xz
           fi
           "${BLENDER_DIR}/blender" --version | tee /tmp/blender-ver.txt
@@ -192,62 +139,35 @@ jobs:
           fi
           python3 docs/design/468/video/pilot/batch_render.py --verify-assets "${VERIFY_ARGS[@]}"
 
-      - name: Gyakorlat felépítése, QA és Cycles CPU render (${{ matrix.exercise_id }})
-        id: run-ex
-        shell: bash
-        continue-on-error: true
-        run: |
-          FALLBACK_ARG=()
-          if [ "false" = "true" ]; then
-            FALLBACK_ARG+=(--allow-fallback-studio)
-          fi
-          mkdir -p "/tmp/artifact/${{ matrix.exercise_id }}"
-          python3 docs/design/468/video/pilot/batch_render.py \
-            --blender "${BLENDER_DIR}/blender" \
-            --scope single \
-            --ids "${{ matrix.exercise_id }}" \
-            --samples "${{ needs.prepare-matrix.outputs.samples }}" \
-            --frames-dir "/tmp/tp468-frames" \
-            --no-status-update \
-            --out-report "/tmp/artifact/${{ matrix.exercise_id }}/job-result.json" \
-            --out-md "/tmp/artifact/${{ matrix.exercise_id }}/job-result.md" \
-            "${FALLBACK_ARG[@]}"
-
-      - name: Artifact fájlok összegyűjtése (nyers PNG-k nélkül)
-        if: always()
+      - name: Render seven exercises independently
+        env:
+          ITEMS: ${{ matrix.items }}
         shell: bash
         run: |
-          OUT_DIR="/tmp/artifact/${{ matrix.exercise_id }}"
-          EX_BDIR="${{ matrix.pilot_dir }}/blender"
-          FAIL_DIR="docs/design/468/video/pilot/failed/${{ matrix.exercise_id }}"
-          mkdir -p "$OUT_DIR"
-          for fn in clip.mp4 poster.webp qa-geometry.json qa-biomech.json ffprobe.json frame-times.csv render.log SHA256SUMS; do
-            if [ -f "$EX_BDIR/$fn" ]; then
-              cp "$EX_BDIR/$fn" "$OUT_DIR/$fn"
-            fi
-          done
-          if [ -f "$FAIL_DIR/FAILURE_REASON.txt" ]; then
-            cp "$FAIL_DIR/FAILURE_REASON.txt" "$OUT_DIR/FAILURE_REASON.txt"
-          fi
-          # Biztonsági ellenőrzés: nyers PNG képkockák kizárása
-          find "$OUT_DIR" -type f -name '*.png' -delete
-          ls -lh "$OUT_DIR"
-
-      - name: Gyakorlat artifact feltöltése (3 napos megőrzés)
+          python3 - <<'PY'
+          import json,os,pathlib,subprocess,shutil,time
+          failed=False
+          for item in json.loads(os.environ['ITEMS']):
+              eid=item['exercise_id']
+              out=pathlib.Path('/tmp/artifact')/eid
+              out.mkdir(parents=True,exist_ok=True)
+              start=time.monotonic()
+              with (out/'ci.log').open('w') as log:
+                  rc=subprocess.call(['python3','docs/design/468/video/pilot/batch_render.py','--blender',os.environ['BLENDER_DIR']+'/blender','--scope','single','--ids',eid,'--samples','8','--frames-dir','/tmp/tp468-frames','--no-status-update','--out-report',str(out/'job-result.json'),'--out-md',str(out/'job-result.md')],stdout=log,stderr=subprocess.STDOUT)
+              d=pathlib.Path(item['pilot_dir'])/'blender'
+              for fn in ['clip.mp4','poster.webp','qa-geometry.json','qa-biomech.json','ffprobe.json','frame-times.csv','render.log','SHA256SUMS']:
+                  if (d/fn).is_file(): shutil.copy2(d/fn,out/fn)
+              shutil.rmtree(pathlib.Path('/tmp/tp468-frames')/eid,ignore_errors=True)
+              (out/'ci-result.json').write_text(json.dumps({'id':eid,'exit_code':rc,'wall_s':round(time.monotonic()-start,1)}))
+              failed |= rc!=0
+          raise SystemExit(int(failed))
+          PY
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
         with:
-          name: exercise-${{ matrix.exercise_id }}
-          path: /tmp/artifact/${{ matrix.exercise_id }}
+          name: exercise-group-${{ matrix.group }}
+          path: /tmp/artifact/
           retention-days: 7
-          if-no-files-found: warn
-
-      - name: Job státusz érvényesítése
-        if: steps.run-ex.outcome != 'success'
-        shell: bash
-        run: |
-          echo "::error::A(z) ${{ matrix.exercise_id }} gyakorlat QA vagy render lépése sikertelen lett."
-          exit 1
 
   summary-report:
     name: Összesített QA és renderjelentés
@@ -264,7 +184,7 @@ jobs:
         with:
           pattern: exercise-*
           path: /tmp/all-artifacts
-          merge-multiple: false
+          merge-multiple: true
 
       - name: Összesített jelentés és újrafuttatási lista generálása
         id: agg
