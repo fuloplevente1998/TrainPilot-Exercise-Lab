@@ -1,0 +1,85 @@
+name: Gemini ZIP pilot CI
+on:
+  push:
+    branches: [gemini/full-140]
+    paths:
+      - trainpilot-gemini-140-ci-fixed.zip
+      - .github/workflows/gemini-zip-ci.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -oq trainpilot-gemini-140-ci-fixed.zip -d package
+          python3 package/docs/design/468/video/pilot/scripts/validate_all_specs.py
+  pilot:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        id: [db-shrug, hollow-hold]
+    env:
+      ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fuloplevente1998/Native-AI-Studio
+          ref: 9efdc7ae6b47c155113e89e1f7d61fd927690d3c
+          path: source-assets
+          sparse-checkout: docs/design/468/video/pilot/shared
+          persist-credentials: false
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+      - name: Build and QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          unzip -oq trainpilot-gemini-140-ci-fixed.zip -d package
+          P=docs/design/468/video/pilot
+          mkdir -p "package/$P/shared"
+          cp source-assets/"$P"/shared/{character,studio}.blend "package/$P/shared/"
+          cd "package/$P"
+          echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  shared/character.blend' | sha256sum -c -
+          sha256sum shared/studio.blend | tee studio-sha256.txt
+          python3 scripts/batch_build_and_qa.py --blender /tmp/blender/blender --ids "$ID" 2>&1 | tee ci.log
+      - name: Diagnostic render even if QA failed
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          P=package/docs/design/468/video/pilot
+          D="$P/$ID"
+          test -s "$D/$ID.blend"
+          mkdir -p "$D/frames"
+          /tmp/blender/blender -b "$D/$ID.blend" --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.cycles.device='CPU'; s.cycles.samples=8; s.render.resolution_x=784; s.render.resolution_y=576; s.render.resolution_percentage=100; s.render.fps=24; s.render.fps_base=1; s.render.image_settings.file_format='PNG'" -o "$PWD/$D/frames/frame_####" -a
+          ffmpeg -v error -y -framerate 24 -pattern_type glob -i "$D/frames/*.png" -an -c:v libx264 -pix_fmt yuv420p -crf 23 "$D/clip.mp4"
+          ffmpeg -v error -y -i "$D/clip.mp4" -frames:v 1 -c:v libwebp "$D/poster.webp"
+          ffprobe -v error -show_streams -show_format -of json "$D/clip.mp4" > "$D/ffprobe.json"
+          ffmpeg -v error -xerror -i "$D/clip.mp4" -f null -
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gemini-zip-${{ matrix.id }}
+          path: |
+            package/docs/design/468/video/pilot/batch-qa-summary.json
+            package/docs/design/468/video/pilot/*/qa-report.json
+            package/docs/design/468/video/pilot/ci.log
+            package/docs/design/468/video/pilot/studio-sha256.txt
+            package/docs/design/468/video/pilot/*/clip.mp4
+            package/docs/design/468/video/pilot/*/poster.webp
+            package/docs/design/468/video/pilot/*/ffprobe.json
+          retention-days: 3
