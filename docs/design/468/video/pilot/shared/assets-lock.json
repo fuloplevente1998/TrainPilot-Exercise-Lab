@@ -1,0 +1,29 @@
+{
+ "character": {
+  "file": "shared/character.blend",
+  "sha256": "6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e",
+  "built_by": "scripts/tp_character.py",
+  "source": "MakeHuman (makehumancommunity/makehuman) commit a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "license": "CC0 1.0 (LICENSE.md C. szakasz: bundled assets; fájlfejlécek: 'explicitly released as CC0 in september 2020')",
+  "license_file_sha256": "edd99571ca62698f78c943fd4fffb159a413c315fa0d4819d3cec5cadaf8b4f1",
+  "inputs": {
+   "makehuman/data/3dobjs/base.obj": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+   "makehuman/data/rigs/default.mhskel": "99f179bce0aa850b45d4191a1d0d234c5851f881c057439470ded3bddf729a24",
+   "makehuman/data/rigs/default_weights.mhw": "0f3641d651ae3d00ad6b4ccee43142edb109d3bd909d27d9e4139ef1beed8625",
+   "makehuman/data/targets/macrodetails/universal-male-young-averagemuscle-averageweight.target": "4ba5396ddabda448ece15650a566fbebfbb10239256ccb201e8f883429e12249",
+   "makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target": "c171ff9cc95e96273beb3e3b1969a01988c2d4982ebc6fe04bf81cf72ee3b295"
+  },
+  "materials": "saját, procedurális Principled BSDF (bőr, ruha, cipő, haj, szem); nincs külső textúra, márkajel nélkül",
+  "consent": "nem szükséges: szintetikus, nem valós személyről mintázott karakter"
+ },
+ "studio": {
+  "source": "t-bar-row/t-bar-row.blend (korábbi pilot, ugyanez a repó): világ 'Stúdió', 'Stúdiópadló', 3 area-fény",
+  "sha256": "8b1ffced8cacae07b2f6bec12c6db2acb4909d5fdc2cc8367d360778299eea02"
+ },
+ "equipment_reused": ["Talplemez", "Csapágybak", "Csapágybak.001"],
+ "equipment_new": "EQ_* objektumok a build_tbar_scene.py-ból (saját primitívek)",
+ "tools": {
+  "blender": {"version": "4.3.2", "archive": "blender-4.3.2-linux-x64.tar.xz", "sha256": "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6", "license": "GPL (hivatalos build)"},
+  "ffmpeg": {"version": "6.1.1-3ubuntu5", "encoders": ["libx264", "libwebp"]}
+ }
+}
