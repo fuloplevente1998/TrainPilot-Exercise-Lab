@@ -52,7 +52,9 @@ jobs:
           P=docs/design/468/video/pilot
           mkdir -p "package/$P/shared"
           cp source-assets/"$P"/shared/{character,studio}.blend "package/$P/shared/"
+          cp "$P/scripts/tp_studio.py" "package/$P/scripts/tp_studio.py"
           cd "package/$P"
+          export PYTHONPATH="$PWD/scripts:${PYTHONPATH:-}"
           echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  shared/character.blend' | sha256sum -c -
           sha256sum shared/studio.blend | tee studio-sha256.txt
           python3 scripts/batch_build_and_qa.py --blender /tmp/blender/blender --ids "$ID" 2>&1 | tee ci.log
@@ -63,9 +65,10 @@ jobs:
           set -euo pipefail
           P=package/docs/design/468/video/pilot
           D="$P/$ID"
-          test -s "$D/$ID.blend"
+          SCENE=$(find "$D" -type f -name "*.blend" -print -quit)
+          test -n "$SCENE" && test -s "$SCENE"
           mkdir -p "$D/frames"
-          /tmp/blender/blender -b "$D/$ID.blend" --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.cycles.device='CPU'; s.cycles.samples=8; s.render.resolution_x=784; s.render.resolution_y=576; s.render.resolution_percentage=100; s.render.fps=24; s.render.fps_base=1; s.render.image_settings.file_format='PNG'" -o "$PWD/$D/frames/frame_####" -a
+          /tmp/blender/blender -b "$SCENE" --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.cycles.device='CPU'; s.cycles.samples=8; s.render.resolution_x=784; s.render.resolution_y=576; s.render.resolution_percentage=100; s.render.fps=24; s.render.fps_base=1; s.render.image_settings.file_format='PNG'" -o "$PWD/$D/frames/frame_####" -a
           ffmpeg -v error -y -framerate 24 -pattern_type glob -i "$D/frames/*.png" -an -c:v libx264 -pix_fmt yuv420p -crf 23 "$D/clip.mp4"
           ffmpeg -v error -y -i "$D/clip.mp4" -frames:v 1 -c:v libwebp "$D/poster.webp"
           ffprobe -v error -show_streams -show_format -of json "$D/clip.mp4" > "$D/ffprobe.json"
