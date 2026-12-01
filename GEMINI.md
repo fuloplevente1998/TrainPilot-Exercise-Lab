@@ -1,0 +1,3 @@
+# Gemini / AI Studio
+
+Cél: 12 új, ütközésmentes gyakorlat mozgáskódja a meglévő Blender righez. A konkrét ID-k még nincsenek engedélyezve: várj az assignments.tsv feloldására. Addig csak olvasás, függőségleltár és tervezés. Használd a TSV pontos variánsát, a közös karaktert és a meglévő Python mintát. Gyakorlatonként külön mappa, spec.json, reprodukálható Python, kontaktus- és geometriai ellenőrzés, dokumentált start/peak/end. Statikus tartásnál nincs mesterséges ismétlés. A pilot cél 784x576, 24 fps CFR, néma H.264/yuv420p; nem végleges app-spec. Blender nélkül csak kód és statikus ellenőrzés; tényleges render és szakmai QA függő. Közvetlen AI videó külön jóváhagyott kísérlet, csak saját jogtiszta referenciával. Ne építs új karaktert vagy webes appot önállóan.
