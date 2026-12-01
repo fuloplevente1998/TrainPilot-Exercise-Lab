@@ -311,7 +311,7 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
 
     # 1. Jelenet építése
     rc_build, _ = run_cmd(
-        [blender_bin, "-b", str(char_path), "--python", str(d / "build_scene.py"), "--",
+        [blender_bin, "-b", str(char_path), "--python-exit-code", "1", "--python", str(d / "build_scene.py"), "--",
          str(studio_path), str(scene_blend), str(d / "spec.json")],
         log_file=render_log,
     )
@@ -324,8 +324,8 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
         }
 
     # 2. Geometriai QA + Biomechanikai QA
-    rc_qg, _ = run_cmd([blender_bin, "-b", str(scene_blend), "--python", str(d / "qa_geometry.py"), "--", str(qa_geom_json)], log_file=render_log)
-    rc_qb, _ = run_cmd([blender_bin, "-b", str(scene_blend), "--python", str(d / "qa_biomech.py"), "--", str(qa_bio_json)], log_file=render_log)
+    rc_qg, _ = run_cmd([blender_bin, "-b", str(scene_blend), "--python-exit-code", "1", "--python", str(d / "qa_geometry.py"), "--", str(qa_geom_json)], log_file=render_log)
+    rc_qb, _ = run_cmd([blender_bin, "-b", str(scene_blend), "--python-exit-code", "1", "--python", str(d / "qa_biomech.py"), "--", str(qa_bio_json)], log_file=render_log)
     qg_ok = rc_qg == 0 and qa_geom_json.is_file() and json.loads(qa_geom_json.read_text(encoding="utf-8")).get("summary", {}).get("verdict_geometry") == "PASS"
     qb_ok = rc_qb == 0 and qa_bio_json.is_file() and json.loads(qa_bio_json.read_text(encoding="utf-8")).get("summary", {}).get("verdict_biomech_prefilter") == "PASS"
 
@@ -352,10 +352,10 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
     ex_frames.mkdir(parents=True, exist_ok=True)
     expr = (
         "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; "
-        f"s.cycles.device='CPU'; s.cycles.samples={int(samples)}"
+        f"s.cycles.device='CPU'; s.cycles.samples={int(samples)}; s.render.use_persistent_data=True; s.cycles.use_adaptive_sampling=True"
     )
     rc_ren, _ = run_cmd(
-        [blender_bin, "-b", str(scene_blend), "--python-expr", expr, "-o", str(ex_frames / "frame_####"), "-F", "PNG", "-a"],
+        [blender_bin, "-b", str(scene_blend), "--python-exit-code", "1", "--python-expr", expr, "-o", str(ex_frames / "frame_####"), "-F", "PNG", "-a"],
         log_file=render_log,
     )
     if rc_ren != 0:
@@ -370,7 +370,7 @@ def process_exercise(it, blender_bin, char_path, studio_path, samples, frames_ro
     rc_mp4, _ = run_cmd(
         ["ffmpeg", "-v", "error", "-y", "-framerate", "24", "-start_number", "1",
          "-i", str(ex_frames / "frame_%04d.png"), "-an", "-vf", "scale=784:576,setsar=1,fps=24",
-         "-c:v", "libx264", "-preset", "slow", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip_mp4)],
+         "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip_mp4)],
         log_file=render_log,
     )
     rc_webp, _ = run_cmd(
