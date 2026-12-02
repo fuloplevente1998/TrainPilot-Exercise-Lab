@@ -528,7 +528,7 @@ class AthleteRig:
                     if bi in seen:
                         continue
                     seen.add(bi)
-                    g, c = self._bt_faces[bi]
+                    g, c, _bn = self._bt_faces[bi]
                     ok, loc, n, _i = o.closest_point_on_mesh(mi @ c)
                     if not ok:
                         continue
@@ -547,13 +547,13 @@ class AthleteRig:
             for key, ms in groups:
                 dirs = Vector()
                 for m in ms:
-                    tr = self._mesh_tree(m)
-                    if tr is None or not btree.overlap(tr):
+                    tr = self._mesh_tree(m, inflate=0.008)
+                    prs = btree.overlap(tr) if tr is not None else []
+                    if not prs:
                         continue
-                    c = m.matrix_world @ (sum((Vector(v) for v in m.bound_box), Vector()) / 8.0)
-                    loc, nrm, _i, _d = btree.find_nearest(c)
-                    if loc is not None:
-                        dirs += nrm if nrm.dot(c - loc) >= 0 or True else -nrm
+                    # a tényleges átfedési zóna testfelszíni normálisainak átlaga (nem a súly középpontja)
+                    for bi in {p[0] for p in prs}:
+                        dirs += self._bt_faces[bi][2]
                 if dirs.length > 1e-6:
                     hit = True
                     step = dirs.normalized() * 0.015
@@ -563,6 +563,11 @@ class AthleteRig:
                         if len([1 for o in held_grips.values() if o is key[1]]) == 2:
                             step.x = 0.0
                         hpush[key[1]] += step
+            if os.environ.get("TP_DEBUG"):
+                print(f"[SOLVE f={self.scn.frame_current} it={_it}] hit={hit} rbias={tuple(round(x,3) for x in rbias)} "
+                      f"push={ {k: tuple(round(x,3) for x in v) for k, v in push.items()} } "
+                      f"hpush={ {o.name: tuple(round(x,3) for x in v) for o, v in hpush.items()} } "
+                      f"fpush={ {k: tuple(round(x,3) for x in v) for k, v in fpush.items()} } fixed={fixed}")
             if not hit:
                 break
         bpy.context.view_layer.update()
@@ -588,19 +593,26 @@ class AthleteRig:
         bmesh.ops.delete(bm, geom=[bm.verts[i] for i in self.hand_vidx if i < len(bm.verts)], context="VERTS")
         bm.faces.ensure_lookup_table()
         tree = BVHTree.FromBMesh(bm)
-        self._bt_faces = [(self.vgroup.get(fc[lay], "-"), fc.calc_center_median().copy()) for fc in bm.faces]
+        self._bt_faces = [(self.vgroup.get(fc[lay], "-"), fc.calc_center_median().copy(), fc.normal.copy())
+                          for fc in bm.faces]
         bm.free()
         ev.to_mesh_clear()
         return tree
 
     @staticmethod
-    def _mesh_tree(ob):
+    def _mesh_tree(ob, inflate=0.0):
         dg = bpy.context.evaluated_depsgraph_get()
         ev = ob.evaluated_get(dg)
         me = ev.to_mesh()
         bm = bmesh.new()
         bm.from_mesh(me)
         bm.transform(ob.matrix_world)
+        if inflate > 0.0 and bm.verts:
+            c = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+            for v in bm.verts:
+                d = v.co - c
+                if d.length > 1e-9:
+                    v.co = c + d * (1.0 + inflate / d.length)
         tree = BVHTree.FromBMesh(bm) if bm.faces else None
         bm.free()
         ev.to_mesh_clear()
@@ -749,7 +761,7 @@ class AthleteRig:
                     return True
         return False
 
-    def refine_inbetweens(self, passes=3, budget=36):
+    def refine_inbetweens(self, passes=5, budget=40):
         """A sablon kulcskockái közti (interpolált) kockákon is ellenőriz; hiba esetén korrekciós kulcsot tesz."""
         scn = self.scn
         for _p in range(passes):
