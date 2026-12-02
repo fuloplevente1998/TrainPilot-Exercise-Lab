@@ -20,10 +20,34 @@
   "source": "t-bar-row/t-bar-row.blend (korábbi pilot, ugyanez a repó): világ 'Stúdió', 'Stúdiópadló', 3 area-fény",
   "sha256": "8b1ffced8cacae07b2f6bec12c6db2acb4909d5fdc2cc8367d360778299eea02"
  },
- "equipment_reused": ["Talplemez", "Csapágybak", "Csapágybak.001"],
+ "equipment_reused": [
+  "Talplemez",
+  "Csapágybak",
+  "Csapágybak.001"
+ ],
  "equipment_new": "EQ_* objektumok a build_tbar_scene.py-ból (saját primitívek)",
  "tools": {
-  "blender": {"version": "4.3.2", "archive": "blender-4.3.2-linux-x64.tar.xz", "sha256": "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6", "license": "GPL (hivatalos build)"},
-  "ffmpeg": {"version": "6.1.1-3ubuntu5", "encoders": ["libx264", "libwebp"]}
+  "blender": {
+   "version": "4.3.2",
+   "archive": "blender-4.3.2-linux-x64.tar.xz",
+   "sha256": "4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6",
+   "license": "GPL (hivatalos build)"
+  },
+  "ffmpeg": {
+   "version": "6.1.1-3ubuntu5",
+   "encoders": [
+    "libx264",
+    "libwebp"
+   ]
+  }
+ },
+ "character_textured": {
+  "file": "shared/character-textured.blend",
+  "sha256": "af29642bcd999f5ce0ebaf298319860919bc274289e0c72eccbb003b5b358dd4",
+  "bytes": 2137328,
+  "built_by": "scripts/tp_texture_character.py (alap: shared/character.blend sha256 6630a6c9…; Blender 4.3.2) + scripts/prep_textures.py",
+  "sources": "MakeHuman CC0 (base.obj UV, system assets: young_lightskinned_male_diffuse, hair/short02, clothes/shoes06 háló) – részletek: shared/textures/SOURCES.md",
+  "geometry": "TP_Athlete/TP_Body/TP_Eyes változatlan (építéskor ellenőrizve); strict-compare 140/140 JSON azonos a base-szel",
+  "note": "nem bitre determinisztikus újraépítés (a .blend belső mutatói); a rögzített hash ezé a fájlé"
  }
 }
