@@ -291,6 +291,18 @@ else:
                "fail_frame_count": len(fail_f), "fail_frames": fail_f[:12], "w2cv_numpy_maxdiff": round(w2_diff, 6),
                "resolution": [scn.render.resolution_x, scn.render.resolution_y], "lens": cam.data.lens,
                "camera": scn.get("tp_camera", "")})
+# --- Csak diagnosztika (nem kapu): oldalirányú dőlés – a fej és a medence X-eltérése a két boka közepétől. ---
+lat = {"head_mm": 0.0, "pelvis_mm": 0.0, "head_at": "", "pelvis_at": ""}
+pbs = arm.pose.bones
+if all(b in pbs for b in ("head", "root", "lowerleg02.L", "lowerleg02.R")):
+    for f in range(scn.frame_start, scn.frame_end + 1):
+        scn.frame_set(f)
+        mw = arm.matrix_world
+        fx = 0.5 * ((mw @ pbs["lowerleg02.L"].tail).x + (mw @ pbs["lowerleg02.R"].tail).x)
+        for k, b in (("head", "head"), ("pelvis", "root")):
+            dx = abs((mw @ pbs[b].head).x - fx) * 1000.0
+            if dx > lat[k + "_mm"]:
+                lat[k + "_mm"], lat[k + "_at"] = round(dx, 1), f"f{f}"
 checks = {
     "contact": worst_contact <= L["contact_m"],
     "floor": floor_min >= L["floor_m"],
@@ -330,7 +342,7 @@ res = {"frames": scn.frame_end - scn.frame_start + 1, "max_contact_mm": round(wo
        "float_gate": flt if flt["applicable"] else {"applicable": False},
        "checks": checks, "verdict_legacy": "PASS" if legacy else "FAIL",
        "verdict_pre_float": "PASS" if pre_float else "FAIL",
-       "frame_gate": fg, "verdict_pre_frame": "PASS" if pre_frame else "FAIL",
+       "frame_gate": fg, "diag_lateral": lat, "verdict_pre_frame": "PASS" if pre_frame else "FAIL",
        "verdict": "PASS" if all(checks.values()) else "FAIL"}
 json.dump(res, open(OUT, "w"), indent=1)
 print("TP_STRICT", json.dumps(res))
