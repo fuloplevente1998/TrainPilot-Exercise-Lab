@@ -44,55 +44,80 @@ def toe_dir(rig, s):
     return d.normalized() if d.length > 1e-6 else Vector((0.0, -1.0, 0.0))
 
 
-def knee_error(rig, s, direction=None, out_deg=0.0):
-    """Előjeles szög (rad) a csípő–boka tengely körül: a jelenlegi térd és a kívánt irány (lábujj-irány,
-    out_deg fokkal kifelé fordítva) között. Visszaadja (hiba, tengely, csípő)."""
+CHAINS = {"knee": ("upperleg01", "lowerleg01", "lowerleg02"), "elbow": ("upperarm01", "lowerarm01", "lowerarm02")}
+
+
+def joint_error(rig, key, s, direction):
+    """Előjeles szög (rad) a lánc gyökér–vég tengelye körül a jelenlegi középízület (térd/könyök) és a kívánt
+    irány között. Visszaadja (hiba, tengely, gyökér); nyújtott végtagnál (nincs értelmezett irány) tengely = None."""
     import math
     import bpy
-    from mathutils import Matrix, Vector
+    from mathutils import Vector
     bpy.context.view_layer.update()
     pb = rig.arm.pose.bones
-    H = rig.aw @ pb[f"upperleg01.{s}"].head
-    K = rig.aw @ pb[f"lowerleg01.{s}"].head
-    A = rig.aw @ pb[f"lowerleg02.{s}"].tail
+    r, m, t = CHAINS[key]
+    H = rig.aw @ pb[f"{r}.{s}"].head
+    K = rig.aw @ pb[f"{m}.{s}"].head
+    A = rig.aw @ pb[f"{t}.{s}"].tail
     ax = A - H
     if ax.length < 1e-6:
         return 0.0, None, H
     ax.normalize()
-    d = Vector(direction) if direction is not None else toe_dir(rig, s)
-    if abs(out_deg) > 1e-6:
-        sx = 1.0 if s == "L" else -1.0
-        d = Matrix.Rotation(math.radians(sx * out_deg), 3, "Z") @ d
+    d = Vector(direction)
     d = d - ax * d.dot(ax)
     k = (K - H) - ax * (K - H).dot(ax)
-    if d.length < 1e-6 or k.length < 0.02:  # nyújtott láb: a térdirány nem értelmezett
+    if d.length < 1e-6 or k.length < 0.02:
         return 0.0, None, H
     d.normalize()
     k.normalize()
-    ang = math.atan2(k.cross(d).dot(ax), k.dot(d))
-    return ang, ax, H
+    return math.atan2(k.cross(d).dot(ax), k.dot(d)), ax, H
+
+
+def track_pole(rig, key, s, direction, iters=6):
+    """A pólus-célpontot a gyökér–vég tengely körül forgatja, amíg a középízület a kívánt irányba mutat."""
+    import math
+    for _ in range(iters):
+        err, ax, H = joint_error(rig, key, s, direction)
+        if ax is None or abs(err) < math.radians(0.5):
+            break
+        p = rig.pole[f"{key}.{s}"]
+        p.location = _rot_about(p.location.copy(), H, ax, err)
+
+
+def knee_error(rig, s, direction=None, out_deg=0.0):
+    import math
+    from mathutils import Matrix
+    d = direction if direction is not None else toe_dir(rig, s)
+    if abs(out_deg) > 1e-6:
+        sx = 1.0 if s == "L" else -1.0
+        d = Matrix.Rotation(math.radians(sx * out_deg), 3, "Z") @ d
+    return joint_error(rig, "knee", s, d)
 
 
 def track_knees(rig, sides=("L", "R"), direction=None, out_deg=0.0, iters=6):
-    """A térd(ek) pólus-célpontját a csípő–boka tengely körül forgatja, amíg a térd a lábfej irányába mutat.
-    direction: oldalanként megadható vízszintes irány (dict) – alapból a foot_t lábujj-iránya."""
+    """A térd(ek) a lábfej irányába. direction: oldalanként (dict) vagy közös vízszintes irány; alapból a foot_t
+    lábujj-iránya."""
     import math
+    from mathutils import Matrix
     for s in sides:
         dd = direction.get(s) if isinstance(direction, dict) else direction
-        for _ in range(iters):
-            err, ax, H = knee_error(rig, s, dd, out_deg)
-            if ax is None or abs(err) < math.radians(0.5):
-                break
-            p = rig.pole[f"knee.{s}"]
-            p.location = _rot_about(p.location.copy(), H, ax, err)
+        d = dd if dd is not None else toe_dir(rig, s)
+        if abs(out_deg) > 1e-6:
+            sx = 1.0 if s == "L" else -1.0
+            d = Matrix.Rotation(math.radians(sx * out_deg), 3, "Z") @ d
+        track_pole(rig, "knee", s, d, iters)
 
 
-def keyframe_tracked(rig, frame, extra=(), sides=("L", "R"), direction=None, out_deg=0.0):
-    """Kulcskocka a megoldó UTÁN igazított térdpályával (a megoldó medence-eltolása után is a lábfej irányában)."""
+def keyframe_tracked(rig, frame, extra=(), sides=("L", "R"), direction=None, out_deg=0.0, elbows=None):
+    """Kulcskocka a megoldó UTÁN igazított térdpályával (a megoldó medence-eltolása után is a lábfej irányában).
+    elbows: {oldal: kívánt könyökirány} – ha megadott, a könyök pólusa is követve."""
     if frame == rig.scn.frame_end + 1 and frame > rig.scn.frame_start:
         rig.keyframe_all(frame, extra)
         return
-    track_knees(rig, sides, direction, out_deg)
-    rig.solve_frame(extra)
-    track_knees(rig, sides, direction, out_deg)
+    for _ in range(2):
+        track_knees(rig, sides, direction, out_deg)
+        for s, d in (elbows or {}).items():
+            track_pole(rig, "elbow", s, d)
+        if _ == 0:
+            rig.solve_frame(extra)
     rig.keyframe_all(frame, extra, solve=False)

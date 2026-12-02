@@ -31,6 +31,9 @@ BOTTOM = {
     "kb_goblet": (0.16, 0.46, 28.0),
 }
 TURN = {"goblet": 20.0, "kb_goblet": 20.0}
+# Front rack: a rúd 2 cm-rel feljebb a vállövön, mint a régi sablonban (a deltaizmon, nem a mellkas előtt); a
+# rövid vállpont–csukló távolság miatt a kar-IK érzékeny: ez a mért (strict QA PASS) beállítás.
+FR_UP, FR_FWD, FR_EL = 0.02, 0.115, -0.02
 
 
 def _toe(sx, deg):
@@ -101,10 +104,12 @@ def build_squat(rig, props, spec):
             rig.pole[f"knee.{s}"].location = (k.x + toes[s].x * 0.8, k.y + toes[s].y * 0.8, 0.46)
 
         if sub == "single_leg_squat":
-            rig.foot_t["L"].location = (0.12, _lerp(-0.18, -0.52, u), _lerp(0.14, 0.36, u))
+            # szabad láb előre-kifelé nyújtva (nem vetül a terhelt láb elé), térd felfelé
+            rig.foot_t["L"].location = (_lerp(0.16, 0.24, u), _lerp(-0.20, -0.64, u), _lerp(0.16, 0.32, u))
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
-            rig.pole["knee.L"].location = (0.14, -0.45, _lerp(0.48, 0.44, u))
+            rig.pole["knee.L"].location = (0.20, -0.45, _lerp(0.60, 0.70, u))
 
+        elbows = None
         sh_z = hip_z + 0.46 * math.cos(math.radians(pitch))
         sh_y = hip_y - 0.46 * math.sin(math.radians(pitch))
         if bar is not None:
@@ -117,13 +122,14 @@ def build_squat(rig, props, spec):
             right = (aw @ pbn["upperarm01.L"].head - aw @ pbn["upperarm01.R"].head).normalized()
             back = up.cross(right).normalized()
             if sub == "front_squat":
-                # elülső rúdtartás: a rúd a deltoid elején / kulcscsonton, a nyak előtt
-                bp = top - up * 0.07 - back * 0.115
+                # Elülső rúdtartás (front rack): a rúd az elülső deltaizmon, a vállízület fölött és előtte (nem a
+                # mellkas előtt lebegve); ujjak a rúd alatt, tenyér felfelé, könyök előre-fel.
+                bp = top - up * (0.07 - FR_UP) - back * FR_FWD
                 bar.location = (0.0, bp.y, bp.z)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     rig.hand_t[s].location = (sx * 0.24, bp.y, bp.z)
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, bp.y - 0.40, bp.z + 0.04)
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, bp.y - 0.34, bp.z + FR_EL)
             else:
                 bp = top - up * 0.05 + back * 0.09
                 bar.location = (0.0, bp.y, bp.z)
@@ -175,8 +181,10 @@ def build_squat(rig, props, spec):
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
                 rig.pole[f"elbow.{s}"].location = sh + Vector((sx * 0.30, 0.0, -0.25))
 
-        sides = ("R",) if sub == "single_leg_squat" else ("L", "R")
-        tp_limbs.keyframe_tracked(rig, frame, extra, sides=sides, direction=toes)
+        dirs = dict(toes)
+        if sub == "single_leg_squat":
+            dirs["L"] = Vector((0.15, -0.35, 1.0))  # szabad láb: térd fel-előre
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction=dirs, elbows=elbows)
 
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(1.45, -2.55, 1.25), default_aim=(0.0, 0.05, 0.85), default_lens=42)
