@@ -236,7 +236,7 @@ def build_hold_floor(rig, props, spec):
             breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
             rig.scn.frame_set(f)
             rig.reset_pose()
-            rig.set_root_transform((0.0, 0.02, 0.38 + breath), pitch_deg=86.0)
+            rig.set_root_transform((0.0, 0.08, 0.36 + breath), pitch_deg=93.0)
             rig.pose_spine_and_head(spine_pitch_deg=-2.0, head_pitch_deg=-42.0)
             rig.keyframe_all(f)
 
@@ -932,14 +932,15 @@ def build_curl(rig, props, spec):
                 rig.pole["elbow.R"].location = (-0.34, -0.14, 0.72)
             else:  # preacher curl
                 # Medence az ülés fölött, könyök a Scott-pad felszínén (korábban mindkettő az eszközben).
-                rig.set_root_transform((0.0, 0.34, 0.73), pitch_deg=28.0)
+                rig.set_root_transform((0.0, 0.30, 0.62), pitch_deg=24.0)
                 rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
-                rig.rest_body_on([bpy.data.objects["EQ_Preacher_Seat"]], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
+                rig.rest_body_on([bpy.data.objects["EQ_Preacher_Seat"]], (0.0, 0.0, 1.0))
                 # Könyök a pad alsó-elülső végénél a párna fölött (felkar a párnán); alkar -25° (majdnem nyújtott,
                 # a pad lejtése -48°) és +85° között – korábban 125°-ig, a könyök a padba hajolt.
-                ang = _lerp(math.radians(-22.0), math.radians(85.0), u)
-                hy = -0.19 - 0.23 * math.cos(ang)
-                hz = 0.88 + 0.23 * math.sin(ang)
+                ang = _lerp(math.radians(-25.0), math.radians(85.0), u)
+                fa_l = 0.27
+                hy = -0.24 - fa_l * math.cos(ang)
+                hz = 0.80 + fa_l * math.sin(ang)
                 bar.location = (0.0, hy, hz)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     rig.hand_t[s].location = (sx * 0.19, hy, hz)
@@ -1186,6 +1187,7 @@ def build_squat_and_hinge(rig, props, spec):
         return extra
 
     bar = None
+    goblet_weight = None
     if tpl in ("squat-bar", "hinge-bar"):
         if tpl == "squat-bar" or sub == "good_morning":
             props.build_rack_and_bar(bar_z=1.34, width=1.22, y_pos=0.45, with_safety=True, safety_z=0.78)
@@ -1195,11 +1197,17 @@ def build_squat_and_hinge(rig, props, spec):
         extra.append(bar)
     elif sub == "single_leg_squat":
         props.cylinder("EQ_SupportPost", 0.025, 1.35, axis="Z", loc=(-0.44, -0.18, 0.675), mat_key="steel")
-    elif sub in ("goblet", "kb_goblet", "kb_deadlift"):
-        if "kb" in sub:
-            extra.append(props.build_kettlebell("EQ_Kettlebell.C", parent=rig.hand_rot["L"]))
-        else:
-            extra.append(props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"]))
+    elif sub == "goblet":
+        goblet_weight = props.build_dumbbell("EQ_Dumbbell.C")
+        # A felső fej középpontja a két kézzel körbefogott súly forgáspontja.
+        head_center = bpy.data.objects["EQ_Dumbbell.C_Head.B"].location.y
+        for part in goblet_weight.children:
+            part.location.y -= head_center
+        goblet_weight.rotation_euler.x = math.pi / 2
+        rig.hold(goblet_weight, ("L", "R"))
+        extra.append(goblet_weight)
+    elif sub in ("kb_goblet", "kb_deadlift"):
+        extra.append(props.build_kettlebell("EQ_Kettlebell.C", parent=rig.hand_rot["L"]))
     elif sub in ("db_squat", "db_front_squat", "db_rdl"):
         for s in ("L", "R"):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
@@ -1208,7 +1216,7 @@ def build_squat_and_hinge(rig, props, spec):
 
     rig.curl_fingers(deg=65.0 if (bar or extra) else 15.0, thumb_deg=50.0)
 
-    stance_x = 0.34 if sub == "sumo" else 0.19
+    stance_x = 0.34 if sub == "sumo" else (0.25 if sub == "goblet" else 0.19)
     for s, sx in (("L", 1.0), ("R", -1.0)):
         if sub == "single_leg_squat" and s == "L":
             continue
@@ -1227,9 +1235,9 @@ def build_squat_and_hinge(rig, props, spec):
         if is_squat:
             # u=0: álló; u=1: mély guggolás
             hip_x = _lerp(-0.08, -0.11, u) if sub == "single_leg_squat" else 0.0
-            hip_z = _lerp(0.96, 0.54 if sub == "single_leg_squat" else 0.50, u)
-            hip_y = _lerp(0.0, 0.20, u)
-            pitch = _lerp(3.0, 32.0, u)
+            hip_z = _lerp(0.96, 0.56 if sub == "goblet" else (0.54 if sub == "single_leg_squat" else 0.50), u)
+            hip_y = _lerp(0.0, 0.14 if sub == "goblet" else 0.20, u)
+            pitch = _lerp(3.0, 26.0 if sub == "goblet" else 32.0, u)
         else:
             # Hinge (felhúzás / RDL / good morning): u=0 álló -> u=1 alsó helyzet -> u=0 visszaállás
             if sub in ("conventional", "sumo"):
@@ -1311,13 +1319,17 @@ def build_squat_and_hinge(rig, props, spec):
                     rig.hand_t[s].location = (sx * gx, by, bz)
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
                     rig.pole[f"elbow.{s}"].location = (sx * (gx + 0.06), 0.35, bz + 0.28)
-        elif sub in ("goblet", "kb_goblet"):
+        elif goblet_weight is not None:
+            chest = joint_position(rig, "spine01")
+            grip_center = chest + Vector((0, -0.25, -0.12))
+            goblet_weight.location = grip_center
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                if sub == "goblet":
-                    chest = joint_position(rig, "spine01")
-                    rig.hand_t[s].location = (sx * 0.075, chest.y - 0.25, chest.z - 0.10)
-                else:
-                    rig.hand_t[s].location = (sx * 0.07, sh_y - 0.18, sh_z - 0.14)
+                rig.hand_t[s].location = grip_center + Vector((sx * 0.071, 0, 0))
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0, -0.42, 0.91), (-sx, 0, 0))
+                rig.pole[f"elbow.{s}"].location = grip_center + Vector((sx * 0.20, 0.11, -0.24))
+        elif sub == "kb_goblet":
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.07, sh_y - 0.18, sh_z - 0.14)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86), (-sx, 0.0, 0.0))
                 rig.pole[f"elbow.{s}"].location = (sx * 0.18, sh_y - 0.05, sh_z - 0.34)
         elif sub == "kb_deadlift":
@@ -1408,16 +1420,17 @@ def build_lunge(rig, props, spec):
             rig.pole["knee.R"].location = (-0.18, -0.85, _lerp(0.48, 0.90, u))
 
         elif sub == "bulgarian":
-            hip_y = -0.14
-            hip_z = _lerp(0.93, 0.62, u)
+            hip_y = _lerp(-0.02, -0.13, u)
+            hip_z = _lerp(0.91, 0.60, u)
             rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=10.0)
             rig.pose_spine_and_head()
             rig.foot_t["L"].location = (0.18, -0.42, az)
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
             rig.pole["knee.L"].location = (0.19, -0.85, 0.46)
-            rig.foot_t["R"].location = (-0.18, 0.58, 0.48)
-            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
-            rig.ground_foot("R")  # lábujjon álló láb: boka a talp-padló érintés magasságában
+            # A hátsó láb rüsztje a padon fekszik, a lábujjak hátrafelé néznek.
+            rig.foot_t["R"].location = (-0.09, 0.37, 0.48)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0, 1, -0.15), (0, -0.15, -1))
+            rig.ground_foot("R", surface_z=0.45)
             rig.pole["knee.R"].location = (-0.19, 0.35, _lerp(0.48, 0.22, u))
 
         elif sub == "lateral_lunge":
@@ -1734,7 +1747,8 @@ def build_cable_and_band(rig, props, spec):
         rig.reset_pose()
 
         if seated:
-            rig.set_root_transform((0.0, 0.0, 0.56), pitch_deg=_lerp(4.0, -4.0, u))
+            start_pitch = 10.0 if sub == "seated_row" else 4.0
+            rig.set_root_transform((0.0, 0.0, 0.56), pitch_deg=_lerp(start_pitch, -4.0, u))
             rig.pose_spine_and_head(scap_retract_deg=10.0 * u)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.foot_t[s].location = (sx * 0.18, -0.48, az)
@@ -1749,7 +1763,7 @@ def build_cable_and_band(rig, props, spec):
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
                     rig.pole[f"elbow.{s}"].location = (sx * 0.42, 0.08, hz - 0.14)
             else:  # seated_row
-                hy = _lerp(-0.43, -0.17, u)
+                hy = _lerp(-0.52, -0.17, u)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     rig.hand_t[s].location = (sx * 0.12, hy, 0.89)
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
@@ -1999,10 +2013,10 @@ def build_machines(rig, props, spec):
     if tpl == "machine-knee":
         if sub == "lying_curl":
             # Hason fekvő lábhajlító gép (prone leg curl)
-            # A párna széle a térd előtt véget ér, a csípő és a törzs a padon fekszik.
-            bench = props.build_bench(incline_deg=0.0, center_y=-0.32, bench_h=0.52)
-            pivot_y = 0.34
-            pivot_z = 0.62
+            # A párna vége a térdnél (forgáspont y=0,44), a lábszár hajlításkor nem a párnába ér.
+            props.build_bench(incline_deg=0.0, center_y=-0.22, bench_h=0.52)
+            pivot_y = 0.44
+            pivot_z = 0.52
             pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
             props.cylinder("EQ_LeverArm", 0.022, 0.42, axis="Y", loc=(0.34, 0.21, 0.0), parent=pivot, mat_key="steel")
             props.cylinder("EQ_RollerPad", 0.075, 0.54, axis="X", loc=(0.0, 0.40, 0.0), parent=pivot, mat_key="pad")
@@ -2010,30 +2024,26 @@ def build_machines(rig, props, spec):
 
             rig.curl_fingers(deg=65.0, thumb_deg=50.0)
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                props.cylinder(f"EQ_LegCurlHandle.{s}", 0.018, 0.14, axis="Y",
-                               loc=(sx * 0.215, -0.26, 0.58), parent=bench, mat_key="steel")
-                bracket = props.cylinder(f"EQ_LegCurlBracket.{s}", 0.018, 0.15, axis="X",
-                                         loc=(sx * 0.16, -0.19, 0.52), parent=bench, mat_key="steel")
-                bracket.rotation_euler.rotate_axis("Y", math.radians(-sx * 35.0))
-                rig.hand_t[s].location = (sx * 0.215, -0.58, 0.58)
-                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0, 0, -1), (-sx, 0, 0))
-                rig.pole[f"elbow.{s}"].location = (sx * 0.31, -0.34, 0.68)
-                rig.pole[f"knee.{s}"].location = (sx * 0.16, 0.34, 0.53)
+                rig.hand_t[s].location = (sx * 0.24, -0.62, 0.42)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, -0.42, 0.58)
+                rig.pole[f"knee.{s}"].location = (sx * 0.16, 0.44, 0.48)
 
             for frame, u, _ in _rep_timeline(P):
                 rig.scn.frame_set(frame)
                 rig.reset_pose()
-                rig.set_root_transform((0.0, -0.02, 0.68), pitch_deg=88.0)
-                rig.pose_spine_and_head(spine_pitch_deg=-2.0, head_pitch_deg=-26.0)
-                # Közel nyújtott helyzetből a sarok a farizom felé halad.
-                ang_deg = _lerp(4.0, 85.0, u)
+                rig.set_root_transform((0.0, 0.04, 0.58), pitch_deg=86.0)
+                rig.pose_spine_and_head(spine_pitch_deg=-4.0, head_pitch_deg=-26.0)
+                rig.rest_body_on([bpy.data.objects["EQ_Bench_Pad"]], (0.0, 0.0, 1.0))  # hason a padon, nem benne
+                # u=0: vízszintes (0°); u=1: sarok a farizomhoz hajlítva (-92° X körül)
+                ang_deg = _lerp(4.0, 92.0, u)
                 rot_x = math.radians(-ang_deg)
                 pivot.rotation_euler = (rot_x, 0.0, 0.0)
                 bpy.context.view_layer.update()
 
                 for s, sx in (("L", 1.0), ("R", -1.0)):
-                    # A görgő a boka hátsó oldalán érinti a lábat, vele együtt fordul.
-                    rig.foot_t[s].location = pivot.matrix_world @ Vector((sx * 0.16, 0.39, -0.12))
+                    r_w = pivot.matrix_world @ Vector((sx * 0.16, 0.40, 0.0))
+                    rig.foot_t[s].location = r_w + Vector((0.0, 0.0, 0.075 * math.cos(rot_x)))
                     rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(
                         s, (0.0, -math.sin(rot_x), -math.cos(rot_x)), (0.0, math.cos(rot_x), -math.sin(rot_x))
                     )
@@ -2056,6 +2066,10 @@ def build_machines(rig, props, spec):
                 rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.75, 0.54)
 
             single = sub == "single_seated_curl"
+            if single:
+                # A passzív láb tehermentesen a gép oldalsó fellépőjén pihen.
+                props.box("EQ_IdleFootPad", (0.18, 0.30, 0.055), loc=(-0.37, -0.46, 0.0875), mat_key="steel")
+                props.box("EQ_IdleFootBase", (0.18, 0.27, 0.06), loc=(-0.37, -0.46, 0.03), mat_key="dark")
             for frame, u, _ in _rep_timeline(P):
                 rig.scn.frame_set(frame)
                 rig.reset_pose()
@@ -2076,7 +2090,7 @@ def build_machines(rig, props, spec):
 
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     if single and s == "R":
-                        rig.foot_t[s].location = (sx * 0.32, -0.30, az)
+                        rig.foot_t[s].location = (sx * 0.37, -0.42, 0.115 + az)
                         rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
                     else:
                         # Boka a henger mellett a kar síkjára merőlegesen (henger sugár + lábszár sugár),
@@ -2254,8 +2268,8 @@ def build_machines(rig, props, spec):
             rig.pose_spine_and_head()
             if not is_add:
                 _seat_and_back(rig, frame, seat_hands=True)
-            # Közelítésnél a combpárnák a comb belső oldalán: a zárt helyzet 0,20 m (a két párna ne érjen össze).
-            spread = _lerp(0.46, 0.24, u) if is_add else _lerp(0.14, 0.36, u)
+            # Záráskor a két teljes méretű párna a középvonal két oldalán marad.
+            spread = _lerp(0.56, 0.40, u) if is_add else _lerp(0.14, 0.36, u)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.foot_t[s].location = (sx * spread, -0.44, az)
                 rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
@@ -2270,13 +2284,15 @@ def build_machines(rig, props, spec):
                 # A közelítőgép párnája az adott comb belső oldalán, a térd felé eső szakaszon van.
                 pads[s].location = (sx * (0.045 if is_add else spread + 0.30), -0.37 if is_add else -0.32, seat_z + 0.11)
                 if is_add:
-                    pads[s].rotation_euler.z = math.radians(sx * _lerp(25.0, 9.0, u))
+                    pads[s].rotation_euler.z = math.radians(sx * _lerp(25.0, 4.0, u))
                     rig.hand_t[s].location = (sx * 0.24, seat_center.y + 0.08, seat_z + 0.14)
             bpy.context.view_layer.update()
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 groups = (f"upperleg01.{s}", f"upperleg02.{s}") if is_add else ("upperleg", "lowerleg01")
                 rig.fit_equipment(pads[s], [pads[s]], ((-sx if not is_add else sx), 0.0, 0.0),
                                   gap=0.012 if is_add else 0.004, groups=groups)
+                if is_add:
+                    pads[s].location.x = sx * max(0.052, sx * pads[s].location.x)
             rig.keyframe_all(frame, extra)
 
     rig.smooth_fcurves(extra)
