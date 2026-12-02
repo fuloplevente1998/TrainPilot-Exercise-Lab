@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import tp_rig  # noqa: E402
 import tp_props  # noqa: E402
 import tp_templates  # noqa: E402
+import tp_support  # noqa: E402
 
 
 def main():
@@ -39,6 +40,7 @@ def main():
     builder = tp_templates.TEMPLATE_BUILDERS[tpl]
     extra_objs = builder(rig, props, spec)
     rig.refine_inbetweens()
+    tp_support.declare(scn, spec)  # ülő/fekvő sablon támasz-deklarációja (strict QA lebegés-kapu)
 
     scn.frame_set(1)
     bpy.context.view_layer.update()

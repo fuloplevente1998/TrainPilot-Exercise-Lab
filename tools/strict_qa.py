@@ -18,6 +18,13 @@ Additív kapuk (a fentiek változatlanok, ezek csak szigorítanak):
   szándékolt és a végső kéz/láb CT-célpont eltérése <= 120 mm (kb. egy tenyérhossz: ennél nagyobb eltérésnél
   a kontaktus más helyre kerül, mint amit a gyakorlat előír), a medence-eltolás <= 150 mm (kb. a medence
   mélységének fele + combvastagság: ennél nagyobb eltolásnál a testhelyzet már más gyakorlat). Hiányzó napló = FAIL.
+- no_floating (lebegés): csak ülő/fekvő sablonra, amely scene["tp_support"]-ban deklarálja a támaszt
+  (tp_support.py tábla: felület = EQ_ háló vagy FLOOR, z = 0; csoportok = far/combtő, ill. hát/medence/mellkas).
+  MINDEN deklarált kockán a csoportok legközelebbi testpontja és a támasz felülete <= 40 mm. Indok: a merev
+  bőrháló és a merev párna nem modellezi a 1–3 cm-es lágyrész-/párna-összenyomódást (a sablon 6 mm-es réssel
+  ülteti), a far/hát hálójának csúcstávolsága ~1–2 cm; e fölött a test láthatóan a támasz fölött lebeg
+  (784 px-en ~15 px rés). Deklaráció nélkül a kapu "nem alkalmazható" (float_gate.applicable = false), és
+  nem kerül a checks közé; verdict_pre_float a kapu előtti ítélet.
 """
 import json
 import sys
@@ -29,7 +36,7 @@ from mathutils.bvhtree import BVHTree
 
 OUT = sys.argv[sys.argv.index("--") + 1]
 L = {"contact_m": 0.02, "floor_m": -0.01, "loop_m": 0.005}
-LX = {"grip_m": 0.030, "support_m": 0.040, "dev_limb_mm": 120.0, "dev_pelvis_mm": 150.0}
+LX = {"grip_m": 0.030, "support_m": 0.040, "dev_limb_mm": 120.0, "dev_pelvis_mm": 150.0, "float_m": 0.040}
 scn = bpy.context.scene
 arm = bpy.data.objects["TP_Athlete"]
 body = bpy.data.objects["TP_Body"]
@@ -160,6 +167,56 @@ for f in range(scn.frame_start, scn.frame_end + 1):
 scn.frame_set(scn.frame_end + 1)
 t = tips()
 loop = max(((t[k] - p0[k]).length for k in p0), default=0.0)
+
+# --- Lebegés-kapu (additív): csak deklarált ülő/fekvő sablonra (scene["tp_support"], tp_support.py). ---
+try:
+    SUP = json.loads(scn.get("tp_support", "")) if scn.get("tp_support") else None
+except (ValueError, TypeError):
+    SUP = {"error": "invalid_declaration"}
+flt = {"applicable": SUP is not None}
+if SUP is not None:
+    surf_names = list(SUP.get("surfaces") or [])
+    grp = tuple(SUP.get("groups") or ())
+    surfs = [n_ for n_ in surf_names if n_ == "FLOOR" or bpy.data.objects.get(n_) is not None]
+    sel_v = [v.index for v in body.data.vertices if v.groups and v.index not in hand_v
+             and gname[max(v.groups, key=lambda x: x.weight).group].startswith(grp)] if grp else []
+    fr_rng = SUP.get("frames") or [[scn.frame_start, scn.frame_end]]
+    frames_ = sorted({f for a_, b_ in fr_rng for f in range(int(a_), int(b_) + 1)})
+    gaps, worst_g, worst_f, worst_s = [], -9.0, None, ""
+    if surfs and sel_v and not SUP.get("error"):
+        for f in frames_:
+            scn.frame_set(f)
+            dg = bpy.context.evaluated_depsgraph_get()
+            allp = body_points(dg)
+            pts = [allp[i] for i in sel_v if i < len(allp)]
+            best, best_s = 9.0, ""
+            for n_ in surfs:
+                if n_ == "FLOOR":
+                    d_ = min(p.z for p in pts)  # a stúdiópadló z = 0 (a padló-kapu ugyanezt a síkot használja)
+                else:
+                    o = bpy.data.objects[n_]
+                    tr, _ = mesh(o, dg)
+                    if tr is None:
+                        continue
+                    cs = [o.matrix_world @ Vector(c) for c in o.bound_box]
+                    pad = Vector((0.30,) * 3)
+                    lo = Vector((min(c.x for c in cs), min(c.y for c in cs), min(c.z for c in cs))) - pad
+                    hi = Vector((max(c.x for c in cs), max(c.y for c in cs), max(c.z for c in cs))) + pad
+                    d_ = min_dist(tr, pts, (lo, hi))
+                if d_ < best:
+                    best, best_s = d_, n_
+            gaps.append(round(best * 1000, 1))
+            if best > worst_g:
+                worst_g, worst_f, worst_s = best, f, best_s
+    ok_ = bool(gaps) and worst_g <= LX["float_m"]
+    flt.update({"kind": SUP.get("kind"), "surfaces": surf_names, "found": surfs, "groups": list(grp),
+                "n_vertices": len(sel_v), "frames": len(frames_),
+                "max_gap_mm": round(worst_g * 1000, 1) if gaps else None, "max_gap_at": f"f{worst_f}" if gaps else "",
+                "nearest_at_worst": worst_s, "fail_frames": [frames_[i] for i, g_ in enumerate(gaps) if g_ > LX["float_m"] * 1000],
+                "gap_mm_by_frame": gaps, "error": SUP.get("error") or ("" if gaps else "no_surface_or_group")})
+    flt["fail_frame_count"] = len(flt["fail_frames"])
+    flt["fail_frames"] = flt["fail_frames"][:12]
+    flt["pass"] = ok_
 checks = {
     "contact": worst_contact <= L["contact_m"],
     "floor": floor_min >= L["floor_m"],
@@ -185,13 +242,18 @@ checks["grip_gap"] = grip_worst <= LX["grip_m"]
 checks["support_gap"] = not support_fail
 checks["solver_deviation"] = bool(slog) and dev["hand_mm"] <= LX["dev_limb_mm"] and dev["foot_mm"] <= LX["dev_limb_mm"] \
     and dev["pelvis_mm"] <= LX["dev_pelvis_mm"]
+pre_float = all(checks.values())  # a lebegés-kapu előtti (7 kapus) ítélet változatlanul megmarad
+if flt["applicable"]:
+    checks["no_floating"] = flt["pass"]
 res = {"frames": scn.frame_end - scn.frame_start + 1, "max_contact_mm": round(worst_contact * 1000, 1), "max_contact_at": worst_where,
        "min_floor_mm": round(floor_min * 1000, 1), "overlap": {k: [v[0], len(v)] for k, v in overlap_frames.items()},
        "loop_mm": round(loop * 1000, 1),
        "grip_gap_mm": round(grip_worst * 1000, 1), "grip_gap_at": grip_where, "held": sorted(HELD),
        "support_min_mm": {k: round(v * 1000, 1) for k, v in support_best.items()}, "support_fail": support_fail,
        "solver_log_keys": len(slog) if slog else 0, "solver_dev": dev,
+       "float_gate": flt if flt["applicable"] else {"applicable": False},
        "checks": checks, "verdict_legacy": "PASS" if legacy else "FAIL",
+       "verdict_pre_float": "PASS" if pre_float else "FAIL",
        "verdict": "PASS" if all(checks.values()) else "FAIL"}
 json.dump(res, open(OUT, "w"), indent=1)
 print("TP_STRICT", json.dumps(res))
