@@ -9,6 +9,7 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 from tp_pose_targets import forearm_grip, joint_position
+import tp_support
 
 
 def _rep_timeline(P):
@@ -278,8 +279,10 @@ def build_hold_floor(rig, props, spec):
             breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
             rig.scn.frame_set(f)
             rig.reset_pose()
-            rig.set_root_transform((0.0, 0.0, 0.11 + breath), pitch_deg=-82.0)
-            rig.pose_spine_and_head(spine_pitch_deg=-22.0, head_pitch_deg=-26.0)
+            rig.set_root_transform((0.0, 0.0, 0.11 + breath), pitch_deg=-86.0)
+            # Hanyatt fekvésben a pozitív X-forgatás emeli a vállat/fejet (mint a crunchnál); a korábbi negatív
+            # érték homorú ívbe vitte a törzset, a fej a padlón, a derék ~11 cm-rel a padló fölött volt.
+            rig.pose_spine_and_head(spine_pitch_deg=20.0, head_pitch_deg=12.0)
             rig.keyframe_all(f)
 
     elif sub == "superman_hold":
@@ -330,6 +333,7 @@ def build_core(rig, props, spec):
                 # padlóba fordította, a megoldó ezért ~24 cm-rel megemelte a medencét.
                 curl = _lerp(4.0, 30.0, u)
                 rig.pose_spine_and_head(spine_pitch_deg=curl, head_pitch_deg=8.0)
+                tp_support.settle(rig, spec)  # derék/hát a padlón (a kéz a ténylegesen fekvő fejhez)
                 # Kezek a halántéknál / tarkó mellett
                 head_pos = rig.aw @ rig.arm.pose.bones["head"].head
                 for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -351,7 +355,7 @@ def build_core(rig, props, spec):
                 rig.set_root_transform((0.0, 0.05, _lerp(0.10, 0.17, u)), pitch_deg=_lerp(-88.0, -104.0, u))
                 # A medence felgördül, a hát felső része a padlón marad (korábban a negatív gerinc-hajlítás a vállat a
                 # padlóba vitte, a megoldó ~30 cm-rel emelte a medencét).
-                rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 10.0, u), head_pitch_deg=-15.0)
+                rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 10.0, u), head_pitch_deg=4.0)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     rig.foot_t[s].location = (sx * 0.14, _lerp(-0.48, -0.14, u), _lerp(0.32, 0.62, u))
                     rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.7, 0.7), (0.0, 0.7, 0.7))
@@ -364,7 +368,8 @@ def build_core(rig, props, spec):
                 rig.scn.frame_set(frame)
                 rig.reset_pose()
                 rig.set_root_transform((0.0, 0.05, 0.10), pitch_deg=-88.0)
-                rig.pose_spine_and_head(spine_pitch_deg=-8.0, head_pitch_deg=-14.0)
+                # A fej és a hát a padlón (negatív hajlítás homorú hátat és lógó fejet adott).
+                rig.pose_spine_and_head(spine_pitch_deg=2.0, head_pitch_deg=6.0)
                 # uL > 0: bal kar + jobb láb nyújt; uR > 0: jobb kar + bal láb nyújt
                 for s, sx, u_arm, u_leg in (("L", 1.0, uL, uR), ("R", -1.0, uR, uL)):
                     rig.hand_t[s].location = (
@@ -498,7 +503,7 @@ def build_bridge(rig, props, spec):
             # a korábbi -68° a vállat emelte, a kéz nem érte el a padlót és a medence ~16 cm-t süllyedt.
             pitch = _lerp(-88.0, -114.0, u)
             rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=pitch)
-            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 0.0, u), head_pitch_deg=-14.0)
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 0.0, u), head_pitch_deg=4.0)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.hand_t[s].location = (sx * 0.25, 0.16, 0.035)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
@@ -527,8 +532,11 @@ def build_bench_work(rig, props, spec):
     extra = []
 
     bench_h = 0.08 if on_floor else 0.45
+    flat = incline_deg <= 2.0
     if not on_floor:
-        props.build_bench(incline_deg=incline_deg, center_y=0.14, bench_h=0.45, seat_drop=0.07 if incline_deg > 2.0 else 0.0)
+        # Sík padnál a párna eleje a far előtt (korábban a comb feküdt a pad elején, a medence ~9 cm-rel lebegett).
+        props.build_bench(incline_deg=incline_deg, center_y=0.14 if not flat else 0.40, bench_h=0.45,
+                          seat_drop=0.07 if incline_deg > 2.0 else 0.0)
 
     use_bar = "barbell" in sub or sub in ("close_grip", "lying_ez")
     ez_bar = sub == "lying_ez"
@@ -572,7 +580,12 @@ def build_bench_work(rig, props, spec):
         rig.scn.frame_set(frame)
         rig.reset_pose()
         rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=pitch)
-        rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-12.0, scap_retract_deg=8.0)
+        rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-12.0 if not flat else 2.0, scap_retract_deg=8.0)
+        if flat:
+            # Hát/medence a padon vagy a padlón (a valós testgeometriából), a rúdpálya a pózolt vállhoz.
+            tp_support.settle(rig, spec)
+            _sh = (joint_position(rig, "upperarm01", "L") + joint_position(rig, "upperarm01", "R")) * 0.5
+            sh_y, sh_z = _sh.y, _sh.z
         if not on_floor and incline_deg > 2.0:
             # Hát a döntött háttámlán (a párna normálisa mentén), nem 10 cm-rel fölötte.
             rig.rest_body_on([bpy.data.objects["EQ_Bench_BackPad"]], (0.0, -math.sin(inc_rad), math.cos(inc_rad)))

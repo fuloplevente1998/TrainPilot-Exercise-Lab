@@ -15,6 +15,7 @@ import tp_rig  # noqa: E402
 import tp_props  # noqa: E402
 import tp_templates  # noqa: E402
 import tp_support  # noqa: E402
+import tp_templates_fix  # noqa: E402
 
 
 def main():
@@ -36,8 +37,10 @@ def main():
     scn = bpy.context.scene
     rig = tp_rig.AthleteRig(scn, studio_blend, spec)
     props = tp_props.PropFactory(rig.col["equipment"])
+    tp_support.install_settle(rig, spec)  # deklarált ülő/fekvő támaszra ültetés minden megoldott kulcskockán
 
-    builder = tp_templates.TEMPLATE_BUILDERS[tpl]
+    # Javított (template, subvariant) változat, ha van; különben az eredeti sablon.
+    builder = tp_templates_fix.override(spec) or tp_templates.TEMPLATE_BUILDERS[tpl]
     extra_objs = builder(rig, props, spec)
     rig.refine_inbetweens()
     tp_support.declare(scn, spec)  # ülő/fekvő sablon támasz-deklarációja (strict QA lebegés-kapu)
