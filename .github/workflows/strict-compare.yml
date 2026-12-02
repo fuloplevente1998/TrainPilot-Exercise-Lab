@@ -8,6 +8,9 @@ on:
       variant:
         description: "gemini | aistudio | both"
         default: gemini
+      character:
+        description: "base | textured (texturált közös karakter: shared/character-textured.blend)"
+        default: base
       diag:
         description: "true: átfedés-diagnosztika (tools/overlap_diag.py) is"
         default: "false"
@@ -106,17 +109,24 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
           IDS: ${{ matrix.ids }}
+          CHARACTER: ${{ inputs.character || 'base' }}
           DIAG: ${{ inputs.diag || 'false' }}
         run: |
           set +e; set -uo pipefail
           B=/tmp/blender-4.3.2/blender
           SH="$GITHUB_WORKSPACE/assets/$PILOT/shared"
           echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
+          if [ "${CHARACTER:-base}" = textured ]; then
+            CB="$GITHUB_WORKSPACE/$PILOT/shared/character-textured.blend"
+            echo '59bff3b26b862a457a84ae18d94c0a34dcfa2b15a2b3bab85bf0883ee4aca72d  '"$CB" | sha256sum -c - || exit 1
+          else
+            CB="$SH/character.blend"
+          fi
           OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT" /tmp/scenes
           if [ "$VARIANT" = gemini ]; then
             # A javított Gemini-forrás ennek az ágnak a gemini-src/ fájából (nem a zipből).
             mkdir -p pkg && cp -a gemini-src/docs pkg/
-            mkdir -p "pkg/$PILOT/shared"; cp "$SH"/{character,studio}.blend "pkg/$PILOT/shared/"
+            mkdir -p "pkg/$PILOT/shared"; cp "$CB" "pkg/$PILOT/shared/character.blend"; cp "$SH/studio.blend" "pkg/$PILOT/shared/"
           fi
           IFS=, read -ra items <<< "$IDS"
           for ID in "${items[@]}"; do
@@ -126,7 +136,7 @@ jobs:
               cp "pkg/$PILOT/$ID/$ID.blend" "$S" 2>/dev/null
             else
               D="src/$PILOT/$ID"
-              PYTHONPATH="src/$PILOT/lib" timeout 900 "$B" -b "$SH/character.blend" --python-exit-code 1 --python "$D/build_scene.py" -- "$SH/studio.blend" "$S" "$D/spec.json" > "$OUT/$VARIANT--$ID.build.log" 2>&1
+              PYTHONPATH="src/$PILOT/lib" timeout 900 "$B" -b "$CB" --python-exit-code 1 --python "$D/build_scene.py" -- "$SH/studio.blend" "$S" "$D/spec.json" > "$OUT/$VARIANT--$ID.build.log" 2>&1
             fi
             if [ -s "$S" ]; then
               timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/strict_qa.py -- "$J" > "$OUT/$VARIANT--$ID.qa.log" 2>&1 || true
