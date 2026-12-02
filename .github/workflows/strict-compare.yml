@@ -10,7 +10,7 @@ on:
         default: gemini
       character:
         description: "base | textured (texturált közös karakter: shared/character-textured.blend)"
-        default: base
+        default: textured
       diag:
         description: "true: átfedés-diagnosztika (tools/overlap_diag.py) is"
         default: "false"
@@ -109,7 +109,7 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
           IDS: ${{ matrix.ids }}
-          CHARACTER: ${{ inputs.character || 'base' }}
+          CHARACTER: ${{ inputs.character || 'textured' }}
           DIAG: ${{ inputs.diag || 'false' }}
         run: |
           set +e; set -uo pipefail

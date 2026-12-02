@@ -13,7 +13,7 @@ on:
         default: gemini
       character:
         description: "base | textured (texturált közös karakter: shared/character-textured.blend)"
-        default: base
+        default: textured
 concurrency:
   group: contact-sheets-${{ github.ref }}
   cancel-in-progress: true
@@ -111,7 +111,7 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
           IDS: ${{ matrix.ids }}
-          CHARACTER: ${{ inputs.character || 'base' }}
+          CHARACTER: ${{ inputs.character || 'textured' }}
         run: |
           set +e; set -uo pipefail
           B=/tmp/blender-4.3.2/blender

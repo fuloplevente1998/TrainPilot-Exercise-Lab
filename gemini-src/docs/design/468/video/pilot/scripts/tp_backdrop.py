@@ -8,9 +8,9 @@ Padló: semleges szürke, lágy, enyhén fényes (finom kontaktárnyék és viss
 """
 import bpy
 
-BG_CENTER = (0.46, 0.46, 0.46)   # lineáris, a kép közepe fent
-BG_EDGE = (0.20, 0.20, 0.20)     # a kép széle
-FLOOR = (0.30, 0.30, 0.30)
+BG_CENTER = (0.36, 0.36, 0.36)   # lineáris, a kép közepe fent
+BG_EDGE = (0.17, 0.17, 0.17)     # a kép széle
+FLOOR = (0.20, 0.20, 0.20)
 ENV_GI = (0.45, 0.45, 0.45)
 
 
@@ -67,10 +67,10 @@ def _floor():
     out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None) or nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Base Color"].default_value = (*FLOOR, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.55
+    bsdf.inputs["Roughness"].default_value = 0.7
     for k in ("Specular IOR Level", "Specular"):
         if k in bsdf.inputs:
-            bsdf.inputs[k].default_value = 0.35
+            bsdf.inputs[k].default_value = 0.2
             break
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
