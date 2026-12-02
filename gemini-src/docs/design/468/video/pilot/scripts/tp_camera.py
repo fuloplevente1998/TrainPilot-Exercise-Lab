@@ -22,6 +22,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 FILL = 0.70  # a test kiterjedése a kép szűkebb tengelyén (a cél 60–75 %)
+FILL_MAX = 0.75  # a test kitöltésének felső korlátja
 FILL_MIN = 0.55  # nagy eszköznél ennyiig engedjük a testet kisebbre
 MARGIN = 0.06  # a kép széleitől (a QA-kapu 3 %-ot követel)
 AZ_STEPS = (0.0, 15.0, -15.0, 30.0, -30.0, 45.0, -45.0, 60.0, -60.0)
@@ -173,13 +174,20 @@ def _fit(pr, body, union, R):
     d_b = _solve_dist(pr, body, Tb, R, FILL)
     d_u = _solve_dist(pr, union, Tu, R, 1.0 - 2.0 * MARGIN)
     d = d_b if d_u <= d_b else min(d_u, d_b * FILL / FILL_MIN)
-    cu, vu = _center(pr, union, Tu, R, d)
-    cb, _ = _center(pr, body, Tb, R, d)
-    c = cu
-    for k in range(11):  # eszköz-központú, de a test margója kötelező: szükség esetén a test felé tolva
-        c = cu + (cb - cu) * (k / 10.0)
-        if _inside(pr.ndc(body, c, R), MARGIN):
+    for _ in range(8):
+        cu, vu = _center(pr, union, Tu, R, d)
+        cb, _ = _center(pr, body, Tb, R, d)
+        c = cu
+        for k in range(11):  # eszköz-központú, de a test margója kötelező: szükség esetén a test felé tolva
+            c = cu + (cb - cu) * (k / 10.0)
+            if _inside(pr.ndc(body, c, R), MARGIN):
+                break
+        # Közeli kameránál (mélységben nyúló test) az eszköz-központú eltolás a perspektíva miatt növelheti a
+        # test kitöltését: FILL_MAX fölött a kamera hátrébb lép, és az elhelyezés megismétlődik.
+        e = _ext(pr.ndc(body, c, R))
+        if e <= FILL_MAX:
             break
+        d *= e / FILL
     return c, d, d_b, d_u
 
 
