@@ -1,0 +1,154 @@
+name: Strict QA compare (AI Studio vs Gemini)
+on:
+  push:
+    branches: [ci/strict-compare]
+    paths: ['.github/workflows/strict-compare.yml', 'tools/strict_qa.py']
+  workflow_dispatch:
+concurrency:
+  group: strict-compare-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PILOT: docs/design/468/video/pilot
+  ASSET_REF: 9efdc7ae6b47c155113e89e1f7d61fd927690d3c
+jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+      - name: Download once and verify
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-all-errors --retry-delay 15 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender-4.3.2
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
+      - run: /tmp/blender-4.3.2/blender --version
+      - uses: actions/cache/save@v4
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY'
+          import csv, json, os
+          rows = list(csv.DictReader(open('docs/design/468/video/exercise-video-plan.tsv', encoding='utf-8'), delimiter='\t'))
+          ids = [r['exercise_id'].strip() for r in rows]
+          assert len(ids) == len(set(ids)) == 140
+          inc = [{'variant': v, 'group': i // 7, 'ids': ','.join(ids[i:i + 7])} for v in ('aistudio', 'gemini') for i in range(0, 140, 7)]
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': inc}) + '\n')
+          PY
+  qa:
+    needs: [prepare-blender, matrix]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.variant == 'aistudio' && 'ci/aistudio-full-140' || 'gemini/full-140' }}
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          repository: fuloplevente1998/Native-AI-Studio
+          ref: ${{ env.ASSET_REF }}
+          path: assets
+          sparse-checkout: docs/design/468/video/pilot/shared
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Build and strict QA
+        env:
+          VARIANT: ${{ matrix.variant }}
+          IDS: ${{ matrix.ids }}
+        run: |
+          set -uo pipefail
+          B=/tmp/blender-4.3.2/blender
+          SH="$GITHUB_WORKSPACE/assets/$PILOT/shared"
+          echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
+          OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT" /tmp/scenes
+          if [ "$VARIANT" = gemini ]; then
+            unzip -oq src/trainpilot-gemini-140-ci-fixed.zip -d pkg
+            mkdir -p "pkg/$PILOT/shared"; cp "$SH"/{character,studio}.blend "pkg/$PILOT/shared/"
+            cp "src/$PILOT/scripts/tp_studio.py" "pkg/$PILOT/scripts/tp_studio.py"
+          fi
+          IFS=, read -ra items <<< "$IDS"
+          for ID in "${items[@]}"; do
+            J="$OUT/$VARIANT--$ID.json"; S="/tmp/scenes/$ID.blend"; rm -f "$S"
+            if [ "$VARIANT" = gemini ]; then
+              ( cd "pkg/$PILOT" && PYTHONPATH="$PWD/scripts" timeout 900 python3 scripts/batch_build_and_qa.py --blender "$B" --ids "$ID" > "$OUT/$VARIANT--$ID.build.log" 2>&1 )
+              cp "pkg/$PILOT/$ID/$ID.blend" "$S" 2>/dev/null
+            else
+              D="src/$PILOT/$ID"
+              PYTHONPATH="src/$PILOT/lib" timeout 900 "$B" -b "$SH/character.blend" --python-exit-code 1 --python "$D/build_scene.py" -- "$SH/studio.blend" "$S" "$D/spec.json" > "$OUT/$VARIANT--$ID.build.log" 2>&1
+            fi
+            if [ -s "$S" ]; then
+              timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/strict_qa.py -- "$J" > "$OUT/$VARIANT--$ID.qa.log" 2>&1 || true
+            fi
+            [ -s "$J" ] || printf '{"verdict":"ERROR","reason":"build_or_qa_failed"}\n' > "$J"
+            rm -f "$S"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strict-${{ matrix.variant }}-${{ matrix.group }}
+          path: out/
+          retention-days: 14
+  summary:
+    needs: qa
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: strict-*
+          path: all
+          merge-multiple: true
+      - name: Összesítés
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, collections
+          R = collections.defaultdict(dict)
+          for f in glob.glob('all/*.json'):
+              v, ex = os.path.basename(f)[:-5].split('--', 1)
+              R[ex][v] = json.load(open(f))
+          lines = ['| id | AI Studio | Gemini | jobb |', '|---|---|---|---|']
+          cnt = collections.Counter()
+          for ex in sorted(R):
+              a, g = R[ex].get('aistudio', {}), R[ex].get('gemini', {})
+              fa, fg = a.get('verdict'), g.get('verdict')
+              def d(x): return f"{x.get('verdict')} {x.get('max_contact_mm','-')}mm {len(x.get('overlap',{}))}ov {x.get('min_floor_mm','-')}fl"
+              best = 'mindkettő' if fa == fg == 'PASS' else 'aistudio' if fa == 'PASS' else 'gemini' if fg == 'PASS' else '-'
+              cnt[best] += 1
+              lines.append(f'| {ex} | {d(a)} | {d(g)} | {best} |')
+          head = f'Összesen {len(R)} gyakorlat: {dict(cnt)}\n\n'
+          open('summary.md', 'w').write(head + '\n'.join(lines))
+          open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(head + '\n'.join(lines))
+          json.dump(R, open('summary.json', 'w'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strict-summary
+          path: |
+            summary.md
+            summary.json
