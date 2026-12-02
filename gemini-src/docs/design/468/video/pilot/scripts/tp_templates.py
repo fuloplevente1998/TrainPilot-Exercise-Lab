@@ -1420,17 +1420,16 @@ def build_lunge(rig, props, spec):
             rig.pole["knee.R"].location = (-0.18, -0.85, _lerp(0.48, 0.90, u))
 
         elif sub == "bulgarian":
-            hip_y = _lerp(-0.02, -0.13, u)
-            hip_z = _lerp(0.91, 0.60, u)
+            hip_y = -0.14
+            hip_z = _lerp(0.93, 0.62, u)
             rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=10.0)
             rig.pose_spine_and_head()
             rig.foot_t["L"].location = (0.18, -0.42, az)
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
             rig.pole["knee.L"].location = (0.19, -0.85, 0.46)
-            # A hátsó láb rüsztje a padon fekszik, a lábujjak hátrafelé néznek.
-            rig.foot_t["R"].location = (-0.09, 0.37, 0.48)
-            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0, 1, -0.15), (0, -0.15, -1))
-            rig.ground_foot("R", surface_z=0.45)
+            rig.foot_t["R"].location = (-0.18, 0.58, 0.48)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot("R")  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole["knee.R"].location = (-0.19, 0.35, _lerp(0.48, 0.22, u))
 
         elif sub == "lateral_lunge":
