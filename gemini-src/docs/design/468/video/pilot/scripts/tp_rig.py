@@ -476,8 +476,9 @@ class AthleteRig:
                 return True
             ob = held_grips.get(s)
             objs = [ob] if ob is not None else list(self.hand_rot[s].children)
-            if objs and self._zmin_objs(objs) < 0.03:
-                return True
+            if objs:
+                # Kézben tartott súly: csak akkor rögzített, ha a padlón fekszik (nem egy közeli eszköz miatt).
+                return self._zmin_objs(objs) < 0.03
             return any(self._dist_to_mesh(o, g) < 0.06 for o in eq)
 
         def fixed_foot(s):

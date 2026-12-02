@@ -446,7 +446,8 @@ def build_bridge(rig, props, spec):
 
     bar = None
     if sub == "hip_thrust":
-        props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.44)
+        # A pad széle a lapocka alatt (a felkar ne feküdjön a padon).
+        props.build_bench(incline_deg=0.0, center_y=0.90, bench_h=0.44)
         bar = props.build_barbell("EQ_Barbell", bar_len=2.05, plate_radius=0.19)
         rig.hold(bar)
         extra.append(bar)
@@ -895,8 +896,8 @@ def build_curl(rig, props, spec):
                 rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
                 ang = _lerp(math.radians(38.0), math.radians(125.0), u)
                 fa_l = 0.27
-                hy = -0.28 - fa_l * math.cos(ang)
-                hz = 0.86 + fa_l * math.sin(ang)
+                hy = -0.30 - fa_l * math.cos(ang)
+                hz = 0.90 + fa_l * math.sin(ang)
                 bar.location = (0.0, hy, hz)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
                     rig.hand_t[s].location = (sx * 0.19, hy, hz)
@@ -1530,7 +1531,8 @@ def build_hang_and_dip(rig, props, spec):
                 rig.set_root_transform((0.0, -0.04, hip_z), pitch_deg=14.0)
                 rig.pose_spine_and_head()
                 for s, sx in (("L", 1.0), ("R", -1.0)):
-                    rig.pole[f"elbow.{s}"].location = (sx * 0.32, 0.45, hip_z + 0.34)
+                    # könyök hátra-befelé: az alkar nem dől oldalra a korlát fölé
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.60, hip_z + 0.40)
                     rig.foot_t[s].location = (sx * 0.14, 0.16, hip_z - 0.72)
                     rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.5, -0.86), (0.0, 0.86, -0.5))
                     rig.pole[f"knee.{s}"].location = (sx * 0.15, -0.20, hip_z - 0.42)
