@@ -170,6 +170,16 @@ class AthleteRig:
         c.chain_count = chain
         c.use_tail = True
         c.iterations = 500
+        # A karakter végtagjai 01/02 szegmensre osztottak (felkar/alkar, comb/sípcsont); a "02" szegmens a
+        # "01" folytatása (csavarás/hosszosztás), nem ízület. Rögzítve nem hajlik el: egyenes sípcsont/alkar,
+        # a hajlítás csak a valódi ízületekben (csípő, térd, váll, könyök) keletkezik.
+        cur = pb
+        for _ in range(chain):
+            if cur is None:
+                break
+            if cur.name.startswith(("upperarm02", "lowerarm02", "upperleg02", "lowerleg02")):
+                cur.lock_ik_x = cur.lock_ik_y = cur.lock_ik_z = True
+            cur = cur.parent
         return c
 
     def wrist_euler_for_dirs(self, side, finger_dir, palm_dir):
