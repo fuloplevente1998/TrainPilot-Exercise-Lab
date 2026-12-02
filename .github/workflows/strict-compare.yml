@@ -29,8 +29,13 @@ jobs:
         if: steps.blender-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          curl -fL --retry 5 --retry-all-errors --retry-delay 15 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
-          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          # download.blender.org 403-at adhat a runnernek: hivatalos tükrök, mindegyik ugyanazzal a sha256-tal ellenőrizve.
+          ok=0
+          for base in https://download.blender.org https://ftp.nluug.nl/pub/graphics/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            if curl -fL --retry 2 --retry-delay 10 "$base/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz" -o /tmp/blender.tar.xz \
+               && echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -; then ok=1; break; fi
+          done
+          [ "$ok" = 1 ]
           mkdir -p /tmp/blender-4.3.2
           tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
       - run: /tmp/blender-4.3.2/blender --version
