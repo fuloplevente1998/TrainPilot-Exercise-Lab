@@ -17,6 +17,7 @@ import tp_templates  # noqa: E402
 import tp_support  # noqa: E402
 import tp_templates_fix  # noqa: E402
 import tp_camera  # noqa: E402
+import tp_backdrop  # noqa: E402
 
 
 def main():
@@ -46,6 +47,7 @@ def main():
     rig.refine_inbetweens()
     tp_support.declare(scn, spec)  # ülő/fekvő sablon támasz-deklarációja (strict QA lebegés-kapu)
     tp_camera.auto_frame(rig, spec)  # klipenkénti keretezés: teljes test + eszköz, takarásmentes irány
+    tp_backdrop.apply(scn)  # semleges stúdióháttér (felhasználói döntés)
 
     scn.frame_set(1)
     bpy.context.view_layer.update()
