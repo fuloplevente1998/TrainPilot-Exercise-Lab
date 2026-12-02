@@ -17,6 +17,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(__file__))
 import tp_studio  # noqa: E402
+import tp_limbs  # noqa: E402
 
 
 def signed_angle(u, v, normal):
@@ -107,6 +108,7 @@ class AthleteRig:
         self.foot_t = {}
         self.pole = {}
         self._setup_ik()
+        tp_limbs.configure(self)  # egyenes sípcsont/alkar: a 02 szegmens csak csavarodik
         self._setup_solver()
 
     def empty(self, name, loc=(0.0, 0.0, 0.0), parent=None, size=0.04, display="SPHERE"):

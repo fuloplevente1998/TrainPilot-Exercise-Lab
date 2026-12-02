@@ -392,6 +392,13 @@ OVERRIDES = {
     ("machine-knee", "lying_curl"): build_lying_leg_curl,
     ("machine-hip", "adduction"): build_hip_adduction,
 }
+# Guggolás-család (edzői átnézés 1. csomag): térd a lábfej irányában, párhuzamos mélység – tp_squat.py
+_SQUAT_SUBS = {"squat-free": ("bodyweight_squat", "goblet", "db_squat", "db_front_squat", "kb_goblet",
+                              "prisoner_squat", "single_leg_squat"),
+               "squat-bar": ("back_squat", "front_squat")}
+for _tpl, _subs in _SQUAT_SUBS.items():
+    for _sub in _subs:
+        OVERRIDES[(_tpl, _sub)] = lambda rig, props, spec: __import__("tp_squat").build_squat(rig, props, spec)
 
 
 def override(spec):
