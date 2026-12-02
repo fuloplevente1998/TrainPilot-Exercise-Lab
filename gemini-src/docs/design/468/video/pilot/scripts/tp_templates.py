@@ -503,7 +503,8 @@ def build_bridge(rig, props, spec):
             # a korábbi -68° a vállat emelte, a kéz nem érte el a padlót és a medence ~16 cm-t süllyedt.
             pitch = _lerp(-88.0, -114.0, u)
             rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=pitch)
-            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 0.0, u), head_pitch_deg=4.0)
+            # Csúcson a törzs ~24°-ban lejt a váll felé: a fej biccentése nélkül a tarkó érne le, a hát lebegne.
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 0.0, u), head_pitch_deg=_lerp(4.0, 32.0, u))
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.hand_t[s].location = (sx * 0.25, 0.16, 0.035)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
@@ -2284,14 +2285,16 @@ def build_machines(rig, props, spec):
             rig.reset_pose()
             rig.set_root_transform(seated_hip, pitch_deg=-8.0)
             rig.pose_spine_and_head()
-            if not is_add:
-                _seat_and_back(rig, frame, seat_hands=True)
             # Záráskor a két teljes méretű párna a középvonal két oldalán marad.
             spread = _lerp(0.56, 0.40, u) if is_add else _lerp(0.14, 0.36, u)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.foot_t[s].location = (sx * spread, -0.44, az)
                 rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
                 rig.pole[f"knee.{s}"].location = (sx * (spread + 0.04), -0.58, 0.52)
+            if not is_add:
+                # A lábcélok az ülésre ültetés ELŐTT: az 1. kockán különben a nyugalmi (álló) lábcél húzta le a
+                # combot, és a combról mért ülés-illesztés ~6 cm-rel a párna fölé tette a medencét.
+                _seat_and_back(rig, frame, seat_hands=True)
             seat = bpy.data.objects["EQ_Bench_Seat"]
             if is_add and frame == 1:
                 _seat_and_back(rig, frame, seat_hands=True)

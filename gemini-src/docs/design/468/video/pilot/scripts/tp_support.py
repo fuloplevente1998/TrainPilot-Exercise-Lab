@@ -81,7 +81,7 @@ SETTLE = {
     ("press-bench", "single_arm_db"), ("fly-bench", None), ("pullover", None), ("extension-lying", None),
     ("press-floor", None), ("core-floor", None), ("hold-floor", "hollow_hold"),
     ("bridge", "glute_bridge"), ("bridge", "single_leg"), ("bridge", "hip_thrust"),
-    ("machine-knee", "leg_extension"), ("machine-hip", "abduction"),
+    ("machine-knee", "leg_extension"),
 }
 SETTLE_GAP = 0.006
 

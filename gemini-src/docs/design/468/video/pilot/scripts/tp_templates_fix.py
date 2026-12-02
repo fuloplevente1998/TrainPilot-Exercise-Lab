@@ -81,7 +81,7 @@ def build_russian_twist(rig, props, spec):
 # Scott-pados bicepszhajlítás: far az ülésen, mellkas a párna felső élén, felkar a párnán, könyök a párna
 # alsó részén; a fogás a könyökből és az alkarhosszból (nem rögzített világpontból).
 # ------------------------------------------------------------------------------
-UPPER_ARM_R = 0.055  # felkar-középvonal a párnafelszín fölött (a felkar sugara ~45–50 mm + rés)
+UPPER_ARM_R = 0.072  # felkar-középvonal a párnafelszín fölött (felkar sugara ~45–50 mm + könyökcsúcs + rés)
 
 
 def build_preacher(rig, props, spec):
@@ -109,7 +109,7 @@ def build_preacher(rig, props, spec):
         rig.rest_body_on([seat], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
         if frame == 1:
             # A párna (és oszlopa) vízszintesen a mellkashoz: a hónalj a párna felső élénél.
-            tot = rig.fit_equipment(pad, [pad], (0.0, 1.0, 0.0), gap=0.012, groups=("breast", "spine"))
+            tot = rig.fit_equipment(pad, [pad], (0.0, 1.0, 0.0), gap=0.02, groups=("breast", "spine"))
             post.location = post.location + tot
             bpy.context.view_layer.update()
         R3 = pad.matrix_world.to_3x3()
@@ -261,6 +261,10 @@ def build_lying_leg_curl(rig, props, spec):
     rig.curl_fingers(deg=70.0, thumb_deg=55.0)
     hand = {}
     K = None
+    # Próba-lábcél (vízszintes lábszár a párna végén túl): az 1. illesztést különben a nyugalmi, álló lábcél
+    # torzítja (lefelé húzza a combot, a test ~5 cm-rel a párna fölé kerül).
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.10, 0.84, bench_h + 0.10)
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)
         rig.reset_pose()
@@ -293,6 +297,7 @@ def build_lying_leg_curl(rig, props, spec):
             rig.hand_t[s].location = hand[s]
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
             rig.pole[f"elbow.{s}"].location = hand[s] + Vector((sx * 0.20, 0.10, 0.20))
+        rig.rest_body_on([pad], (0.0, 0.0, 1.0), groups=LYING_PAD)  # a végső lábcéllal
         rig.keyframe_all(frame, extra)
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.15), default_aim=(0.0, -0.15, 0.72), default_lens=42)
@@ -300,7 +305,7 @@ def build_lying_leg_curl(rig, props, spec):
 
 
 # ------------------------------------------------------------------------------
-# Combközelítő gép: far az ülésen, a comb a csípőből vízszintesen nyílik/zár (40° → 10°), a párna a térd
+# Combközelítő gép: far az ülésen, a comb a csípőből vízszintesen nyílik/zár (40° → 16°), a párna a térd
 # belső oldalán a combbal együtt fordul (illesztve), a láb a combbal együtt mozgó lábtartón.
 # ------------------------------------------------------------------------------
 def build_hip_adduction(rig, props, spec):
@@ -322,8 +327,11 @@ def build_hip_adduction(rig, props, spec):
         rig.reset_pose()
         rig.set_root_transform((0.0, 0.02, 0.50), pitch_deg=-8.0)
         rig.pose_spine_and_head()
+        if frame == 1:
+            for s, sx in (("L", 1.0), ("R", -1.0)):  # próba-lábcél az 1. ültetéshez (nem a nyugalmi álló cél)
+                rig.foot_t[s].location = (sx * 0.34, -0.50, az + 0.035)
         _seat_and_back(rig, frame, seat_hands=True)
-        th = math.radians(_lerp(40.0, 10.0, u))
+        th = math.radians(_lerp(40.0, 16.0, u))
         for s, sx in (("L", 1.0), ("R", -1.0)):
             Hj = joint_position(rig, "upperleg01", s)
             t = Vector((sx * math.sin(th), -math.cos(th), -0.04)).normalized()
@@ -335,9 +343,10 @@ def build_hip_adduction(rig, props, spec):
             rig.pole[f"knee.{s}"].location = K + t * 0.30 + Vector((0.0, 0.0, 0.12))
             rests[s].location = (A.x, A.y - 0.04, A.z - az - 0.019)
             rests[s].rotation_euler = (0.0, 0.0, sx * th)
-            pads[s].location = Hj + t * (thigh * 0.80) + n_in * 0.115 + Vector((0.0, 0.0, 0.02))
+            pads[s].location = Hj + t * (thigh * 0.88) + n_in * 0.11 + Vector((0.0, 0.0, 0.02))
             pads[s].rotation_euler = (0.0, 0.0, sx * th)
         bpy.context.view_layer.update()
+        rig.rest_body_on([bpy.data.objects["EQ_Bench_Seat"]], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)  # a végső lábcéllal
         for s, sx in (("L", 1.0), ("R", -1.0)):
             n_in = Vector((-sx * math.cos(th), -math.sin(th), 0.0))
             rig.fit_equipment(pads[s], [pads[s]], -n_in, gap=0.008, groups=(f"upperleg01.{s}", f"upperleg02.{s}", f"lowerleg01.{s}"))

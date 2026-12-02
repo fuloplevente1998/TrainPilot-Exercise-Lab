@@ -56,7 +56,7 @@ def saddle_mesh(props, name, center, parent):
     ob = props.box(name, (0.15, 0.26, 0.05), loc=center, parent=parent, mat_key="pad", bevel=0.012)
     for v in ob.data.vertices:
         if v.co.y < 0.0:  # elülső (−Y) fél: a sportoló −Y felé néz
-            v.co.x *= 0.34
+            v.co.x *= 0.30
     ob.data.update()
     return ob
 
@@ -80,19 +80,19 @@ def build_fitted_bicycle(props, saddle_top, saddle_y=0.28):
     saddle_mesh(props, "EQ_Bike_Saddle", (0.0, saddle_bot.y + 0.02, saddle_top - 0.025), root)
 
     bar_z = saddle_top + 0.235
-    head_bot = Vector((0.0, -0.50, 0.64))
+    # Az eredeti modellhez hasonlóan felső cső nélküli (átlépős) váz, alacsony elülső csővel: az 1. körben
+    # hozzáadott felső cső a combbal ütközött, ezért ebben a tervben nincs (az eredeti kerékpáron sem volt).
+    head_bot = Vector((0.0, -0.52, 0.46))
     head_top = Vector((0.0, -0.45, bar_z - 0.07))
     tube(props, "EQ_Bike_HeadTube", head_bot, head_top, 0.026, root)
     tube(props, "EQ_Bike_Fork", front_hub, head_bot, 0.016, root)
     tube(props, "EQ_Bike_DownTube", head_bot, CRANK, 0.026, root)
-    tube(props, "EQ_Bike_TopTube", head_top + Vector((0.0, 0.0, -0.04)), seat_top, 0.022, root)
     tube(props, "EQ_Bike_ChainStay", CRANK, rear_hub, 0.012, root)
-    tube(props, "EQ_Bike_SeatStay", seat_top, rear_hub, 0.011, root)
     tube(props, "EQ_Bike_Stem", head_top, Vector((0.0, -0.39, bar_z)), 0.020, root)
     props.cylinder("EQ_Bike_Handlebar", 0.016, 0.44, axis="X", loc=(0.0, -0.39, bar_z), parent=root, mat_key="steel")
 
     crank = props.empty("EQ_Bike_Crank", CRANK, parent=root, size=0.04)
-    torus(props, "EQ_Bike_Chainring", 0.095, 0.006, (-0.07, 0.0, 0.0), crank, "steel")
+    torus(props, "EQ_Bike_Chainring", 0.085, 0.006, (-0.05, 0.0, 0.0), crank, "steel")
     pedals = {}
     for s, sx in (("L", 1.0), ("R", -1.0)):
         arm_y = -CRANK_R if s == "L" else CRANK_R
