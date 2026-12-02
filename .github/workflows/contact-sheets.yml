@@ -1,0 +1,138 @@
+name: Contact sheets (visual form check)
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Vesszős exercise_id lista vagy 'all'"
+        default: all
+      variant:
+        description: "gemini | aistudio | both"
+        default: gemini
+concurrency:
+  group: contact-sheets-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PILOT: docs/design/468/video/pilot
+  ASSET_REF: 9efdc7ae6b47c155113e89e1f7d61fd927690d3c
+jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+      - name: Download once and verify
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          # download.blender.org 403-at adhat a runnernek: hivatalos tükrök, mindegyik ugyanazzal a sha256-tal ellenőrizve.
+          ok=0
+          for base in https://download.blender.org https://ftp.nluug.nl/pub/graphics/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            if curl -fL --retry 2 --retry-delay 10 "$base/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz" -o /tmp/blender.tar.xz \
+               && echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -; then ok=1; break; fi
+          done
+          [ "$ok" = 1 ]
+          mkdir -p /tmp/blender-4.3.2
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
+      - run: /tmp/blender-4.3.2/blender --version
+      - uses: actions/cache/save@v4
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          IDS_IN: ${{ inputs.ids || 'all' }}
+          VARIANT_IN: ${{ inputs.variant || 'gemini' }}
+        run: |
+          python3 - <<'PY'
+          import csv, json, os
+          rows = list(csv.DictReader(open('docs/design/468/video/exercise-video-plan.tsv', encoding='utf-8'), delimiter='\t'))
+          ids = [r['exercise_id'].strip() for r in rows]
+          assert len(ids) == len(set(ids)) == 140
+          want = os.environ['IDS_IN'].strip()
+          if want and want != 'all':
+              sel = [x.strip() for x in want.split(',') if x.strip()]
+              bad = sorted(set(sel) - set(ids))
+              assert not bad, f'ismeretlen id: {bad}'
+              ids = [x for x in ids if x in sel]
+          var = os.environ['VARIANT_IN'].strip() or 'gemini'
+          vs = ('aistudio', 'gemini') if var == 'both' else (var,)
+          assert set(vs) <= {'aistudio', 'gemini'}, var
+          inc = [{'variant': v, 'group': i // 7, 'ids': ','.join(ids[i:i + 7])} for v in vs for i in range(0, len(ids), 7)]
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': inc}) + '\n')
+          PY
+  qa:
+    needs: [prepare-blender, matrix]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        if: matrix.variant == 'aistudio'
+        with:
+          ref: ci/aistudio-full-140
+          path: src
+      - uses: actions/checkout@v4
+        with:
+          repository: fuloplevente1998/Native-AI-Studio
+          ref: ${{ env.ASSET_REF }}
+          path: assets
+          sparse-checkout: docs/design/468/video/pilot/shared
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Build and strict QA
+        env:
+          VARIANT: ${{ matrix.variant }}
+          IDS: ${{ matrix.ids }}
+        run: |
+          set +e; set -uo pipefail
+          B=/tmp/blender-4.3.2/blender
+          SH="$GITHUB_WORKSPACE/assets/$PILOT/shared"
+          echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
+          OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT" /tmp/scenes
+          if [ "$VARIANT" = gemini ]; then
+            # A javított Gemini-forrás ennek az ágnak a gemini-src/ fájából (nem a zipből).
+            mkdir -p pkg && cp -a gemini-src/docs pkg/
+            mkdir -p "pkg/$PILOT/shared"; cp "$SH"/{character,studio}.blend "pkg/$PILOT/shared/"
+          fi
+          IFS=, read -ra items <<< "$IDS"
+          for ID in "${items[@]}"; do
+            J="$OUT/$VARIANT--$ID.json"; S="/tmp/scenes/$ID.blend"; rm -f "$S"
+            if [ "$VARIANT" = gemini ]; then
+              ( cd "pkg/$PILOT" && PYTHONPATH="$PWD/scripts" timeout 900 python3 scripts/batch_build_and_qa.py --blender "$B" --ids "$ID" > "$OUT/$VARIANT--$ID.build.log" 2>&1 )
+              cp "pkg/$PILOT/$ID/$ID.blend" "$S" 2>/dev/null
+            else
+              D="src/$PILOT/$ID"
+              PYTHONPATH="src/$PILOT/lib" timeout 900 "$B" -b "$SH/character.blend" --python-exit-code 1 --python "$D/build_scene.py" -- "$SH/studio.blend" "$S" "$D/spec.json" > "$OUT/$VARIANT--$ID.build.log" 2>&1
+            fi
+            if [ -s "$S" ]; then
+              rm -rf /tmp/fr; timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/contact_sheet.py -- /tmp/fr > "$OUT/$VARIANT--$ID.sheet.log" 2>&1
+              ffmpeg -v error -y -start_number 0 -framerate 1 -i /tmp/fr/fr_%d.png -vf "tile=3x2" -frames:v 1 "$OUT/$VARIANT--$ID.png" 2>>"$OUT/$VARIANT--$ID.sheet.log"
+            fi
+            rm -f "$S"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sheets-${{ matrix.variant }}-${{ matrix.group }}
+          path: out/
+          retention-days: 14
