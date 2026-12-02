@@ -2000,7 +2000,9 @@ def build_machines(rig, props, spec):
                 rig.keyframe_all(frame, extra)
         else:
             # Ülés a comb alatt, háttámla (78°) a medence mögött; korábban a 12°-os háttámla a törzsbe ért.
-            props.build_bench(incline_deg=78.0, center_y=0.40, bench_h=0.46)
+            # Lábnyújtás: alacsonyabb ülés + illesztés (ülés/háttámla/térd-forgáspont); az ülő hajlítás a korábbi
+            # geometriát tartja (az illesztéssel a vádli az ülés alá és a pad lábába ért – régi kapun is bukott).
+            props.build_bench(incline_deg=78.0, center_y=0.40, bench_h=0.46 if sub == "leg_extension" else 0.52)
             pivot_y = -0.34
             pivot_z = 0.52
             pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
@@ -2022,14 +2024,14 @@ def build_machines(rig, props, spec):
                 rig.reset_pose()
                 rig.set_root_transform((0.0, 0.08, 0.56), pitch_deg=-8.0)
                 rig.pose_spine_and_head()
-                _seat_and_back(rig, frame, seat_hands=True)
+                if is_ext:
+                    _seat_and_back(rig, frame, seat_hands=True)
                 # A gép forgáspontja a térdízületnél (csípőízület + combhossz előre), az illesztett testből számolva.
                 if is_ext:
                     hipj = rig.aw @ rig.arm.pose.bones["upperleg01.L"].head
                     thigh = rig.bones["upperleg01.L"].length + rig.bones["upperleg02.L"].length
                     pivot.location = (0.0, hipj.y - thigh * 0.99, hipj.z - 0.02)
-                # Ülő hajlításnál 80° (92°-nál a lábszár/vádli az ülés alá és a pad lábába ért).
-                ang_deg = _lerp(5.0, 68.0, u) if is_ext else _lerp(12.0, 80.0, u)  # ext: a lábfej ne érjen a talplemezig
+                ang_deg = _lerp(5.0, 68.0, u) if is_ext else _lerp(12.0, 92.0, u)  # ext: a lábfej ne érjen a talplemezig  # ext: a lábfej ne érjen a talplemezig
                 rot_x = math.radians(-85.0 + ang_deg) if is_ext else math.radians(ang_deg)
                 pivot.rotation_euler = (rot_x, 0.0, 0.0)
                 bpy.context.view_layer.update()
