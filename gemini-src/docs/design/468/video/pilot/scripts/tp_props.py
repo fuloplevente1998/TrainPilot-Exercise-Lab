@@ -215,7 +215,7 @@ class PropFactory:
             )
         return root
 
-    def build_bench(self, incline_deg=0.0, center_y=0.15, bench_h=0.45):
+    def build_bench(self, incline_deg=0.0, center_y=0.15, bench_h=0.45, seat_drop=0.0):
         """Vízszintes vagy állítható ferdepad (X=0, hossza Y irányú)."""
         root = self.empty("EQ_Bench", (0.0, center_y, 0.0))
         # Első és hátsó láb
@@ -227,7 +227,8 @@ class PropFactory:
             self.box("EQ_Bench_Pad", (0.30, 1.24, 0.065), loc=(0.0, 0.0, bench_h - 0.032), parent=root, mat_key="pad", bevel=0.012)
         else:
             # Ülőpárna elöl (-Y) + dönthető háttámla hátul (+Y)
-            self.box("EQ_Bench_Seat", (0.30, 0.36, 0.065), loc=(0.0, -0.38, bench_h - 0.032), parent=root, mat_key="pad", bevel=0.012)
+            # seat_drop: az ülés a zsanér alatt (ferde padon a fenék az ülésen, a hát a háttámlán egyszerre).
+            self.box("EQ_Bench_Seat", (0.30, 0.36, 0.065), loc=(0.0, -0.38, bench_h - 0.032 - seat_drop), parent=root, mat_key="pad", bevel=0.012)
             hinge = self.empty("EQ_Bench_Hinge", (0.0, -0.18, bench_h - 0.032), parent=root, size=0.03)
             # A háttámla a zsanértól (+Y irányban) felfelé dől; negatív szögnél a padló alá fordult.
             hinge.rotation_euler = (math.radians(incline_deg), 0.0, 0.0)

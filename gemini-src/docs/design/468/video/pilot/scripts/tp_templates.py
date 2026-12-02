@@ -525,7 +525,7 @@ def build_bench_work(rig, props, spec):
 
     bench_h = 0.08 if on_floor else 0.45
     if not on_floor:
-        props.build_bench(incline_deg=incline_deg, center_y=0.14, bench_h=0.45)
+        props.build_bench(incline_deg=incline_deg, center_y=0.14, bench_h=0.45, seat_drop=0.07 if incline_deg > 2.0 else 0.0)
 
     use_bar = "barbell" in sub or sub in ("close_grip", "lying_ez")
     ez_bar = sub == "lying_ez"
@@ -893,15 +893,16 @@ def build_curl(rig, props, spec):
             rig.scn.frame_set(frame)
             rig.reset_pose()
             if sub == "concentration":
-                rig.set_root_transform((0.0, 0.14, 0.52), pitch_deg=26.0)
-                rig.pose_spine_and_head(spine_pitch_deg=8.0, head_pitch_deg=-18.0)
+                # Erősebb előredőlés: a váll a térd fölé kerül, a kar a combon támasztott könyöktől lóg (a kéz elérhető).
+                rig.set_root_transform((0.0, 0.14, 0.52), pitch_deg=38.0)
+                rig.pose_spine_and_head(spine_pitch_deg=10.0, head_pitch_deg=-18.0)
                 ang = _lerp(math.radians(15.0), math.radians(130.0), u)
                 fa_l = 0.27
                 # Alkar a combon támasztott könyöktől lóg: alul a súlyzó a lábszárak között (ott szélesebb a rés).
                 hy = -0.30 - 0.14 * math.sin(ang)
-                hz = 0.63 - 0.29 * math.cos(ang)
+                hz = 0.63 - 0.27 * math.cos(ang)
                 # Súlyzó a két comb között (széles terpesz), nem a bal combban.
-                rig.hand_t["L"].location = (0.06, hy, hz)
+                rig.hand_t["L"].location = (0.0, hy, hz)  # középvonalon a két térd között
                 rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs(
                     "L", (0.0, -math.sin(ang), -math.cos(ang)), (0.0, -math.cos(ang), math.sin(ang))
                 )
@@ -912,8 +913,9 @@ def build_curl(rig, props, spec):
                 rig.pole["elbow.R"].location = (-0.34, -0.14, 0.72)
             else:  # preacher curl
                 # Medence az ülés fölött, könyök a Scott-pad felszínén (korábban mindkettő az eszközben).
-                rig.set_root_transform((0.0, 0.26, 0.62), pitch_deg=24.0)
+                rig.set_root_transform((0.0, 0.30, 0.62), pitch_deg=24.0)
                 rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
+                rig.rest_body_on([bpy.data.objects["EQ_Preacher_Seat"]], (0.0, 0.0, 1.0))  # ülés a Scott-pad ülésén
                 # Könyök a pad alsó-elülső végénél a párna fölött (felkar a párnán); alkar -25° (majdnem nyújtott,
                 # a pad lejtése -48°) és +85° között – korábban 125°-ig, a könyök a padba hajolt.
                 ang = _lerp(math.radians(-25.0), math.radians(85.0), u)
@@ -1929,9 +1931,10 @@ def build_kettlebell_special(rig, props, spec):
 # ==============================================================================
 # 16. EDZŐTERMI GÉPEK: machine-knee, machine-linear, machine-pivot, machine-hip (13)
 # ==============================================================================
-def _seat_and_back(rig, frame):
+def _seat_and_back(rig, frame, seat_hands=False):
     """Ülőgépek: medence az ülésen (függőlegesen illesztve), a pad (ülés+háttámla) az első kockán
-    vízszintesen a háthoz tolva, utána statikus."""
+    vízszintesen a háthoz tolva, utána statikus. seat_hands: a kéz az ülés oldalsó markolatán (az illesztett
+    ülésből számolva, nem rögzített világkoordinátán)."""
     seat, back, bench = (bpy.data.objects.get(n) for n in ("EQ_Bench_Seat", "EQ_Bench_BackPad", "EQ_Bench"))
     if seat is None or back is None:
         return
@@ -1939,6 +1942,10 @@ def _seat_and_back(rig, frame):
     if frame == 1:
         rig.fit_equipment(bench, [back], (0.0, -1.0, 0.0))
         rig.rest_body_on([seat], (0.0, 0.0, 1.0))
+    if seat_hands:
+        c = seat.matrix_world.to_translation()
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.22, c.y - 0.02, c.z + 0.07)
 
 
 def build_machines(rig, props, spec):
@@ -1951,7 +1958,8 @@ def build_machines(rig, props, spec):
     if tpl == "machine-knee":
         if sub == "lying_curl":
             # Hason fekvő lábhajlító gép (prone leg curl)
-            props.build_bench(incline_deg=0.0, center_y=-0.05, bench_h=0.52)
+            # A párna vége a térdnél (forgáspont y=0,44), a lábszár hajlításkor nem a párnába ér.
+            props.build_bench(incline_deg=0.0, center_y=-0.22, bench_h=0.52)
             pivot_y = 0.44
             pivot_z = 0.52
             pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
@@ -2009,7 +2017,11 @@ def build_machines(rig, props, spec):
                 rig.reset_pose()
                 rig.set_root_transform((0.0, 0.08, 0.56), pitch_deg=-8.0)
                 rig.pose_spine_and_head()
-                _seat_and_back(rig, frame)
+                _seat_and_back(rig, frame, seat_hands=True)
+                # A gép forgáspontja a térdízületnél (csípőízület + combhossz előre), az illesztett testből számolva.
+                hipj = rig.aw @ rig.arm.pose.bones["upperleg01.L"].head
+                thigh = rig.bones["upperleg01.L"].length + rig.bones["upperleg02.L"].length
+                pivot.location = (0.0, hipj.y - thigh * 0.99, hipj.z - 0.02)
                 ang_deg = _lerp(5.0, 68.0, u) if is_ext else _lerp(12.0, 92.0, u)  # ext: a lábfej ne érjen a talplemezig
                 rot_x = math.radians(-85.0 + ang_deg) if is_ext else math.radians(ang_deg)
                 pivot.rotation_euler = (rot_x, 0.0, 0.0)
@@ -2179,15 +2191,19 @@ def build_machines(rig, props, spec):
             rig.reset_pose()
             rig.set_root_transform((0.0, 0.02, 0.50), pitch_deg=-8.0)
             rig.pose_spine_and_head()
-            _seat_and_back(rig, frame)
+            _seat_and_back(rig, frame, seat_hands=True)
+            seat_z = bpy.data.objects["EQ_Bench_Seat"].matrix_world.to_translation().z
             # Közelítésnél a combpárnák a comb belső oldalán: a zárt helyzet 0,20 m (a két párna ne érjen össze).
             spread = _lerp(0.36, 0.20, u) if is_add else _lerp(0.14, 0.36, u)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.foot_t[s].location = (sx * spread, -0.44, az)
                 rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
                 rig.pole[f"knee.{s}"].location = (sx * (spread + 0.04), -0.58, 0.52)
-                # Combpárna a comb belső/külső oldalán (comb sugár + párna fél szélessége), nem a combban.
-                pads[s].location = (sx * (spread + (0.09 if not is_add else -0.16)), -0.32, 0.50)
+                # Combmagasságban, oldalirányban a combfelszínre illesztve (kívülről befelé, ill. belülről kifelé).
+                pads[s].location = (sx * (spread + 0.30) if not is_add else sx * 0.045, -0.32, seat_z + 0.11)
+            bpy.context.view_layer.update()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.fit_equipment(pads[s], [pads[s]], ((-sx if not is_add else sx), 0.0, 0.0), gap=0.004)
             rig.keyframe_all(frame, extra)
 
     rig.smooth_fcurves(extra)
