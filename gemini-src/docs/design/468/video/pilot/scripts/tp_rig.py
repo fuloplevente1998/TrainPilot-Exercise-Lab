@@ -422,19 +422,32 @@ class AthleteRig:
         pts = self._body_world(groups)
         off = np.array(offset, dtype=np.float64)
         best = 9.0
+        dg = bpy.context.evaluated_depsgraph_get()
         for ob in objs:
             tr = self._mesh_tree(ob)
             if tr is None:
                 continue
-            cs = np.array([list(ob.matrix_world @ Vector(c)) for c in ob.bound_box]) + off
+            # Konvex párna (doboz/henger): belül = minden lapsík mögött; mélység = a legközelebbi lapsík.
+            ev = ob.evaluated_get(dg)
+            me = ev.to_mesh()
+            mw = ob.matrix_world
+            nm = mw.inverted().transposed().to_3x3()
+            N = np.array([list((nm @ f.normal).normalized()) for f in me.polygons])
+            C = np.array([list(mw @ f.center) for f in me.polygons])
+            ev.to_mesh_clear()
+            cs = np.array([list(mw @ Vector(c)) for c in ob.bound_box]) + off
             lo, hi = cs.min(0) - 0.30, cs.max(0) + 0.30
             sel = pts[np.all((pts >= lo) & (pts <= hi), axis=1)] - off
-            for p in sel:
-                loc, nrm, _i, d = tr.find_nearest(Vector(p))
-                if loc is None:
-                    continue
-                sd = d if (Vector(p) - loc).dot(nrm) >= 0.0 else -d
-                best = min(best, sd)
+            if not len(sel) or not len(N):
+                continue
+            plane = sel @ N.T - (C * N).sum(1)
+            inside = np.all(plane < 0.0, axis=1)
+            if inside.any():
+                best = min(best, float(plane[inside].max(1).min()))
+            for p in sel[~inside]:
+                loc, _n, _i, d = tr.find_nearest(Vector(p))
+                if loc is not None:
+                    best = min(best, d)
         return best
 
     def rest_body_on(self, objs, direction, gap=0.006, groups=None, iters=5):
@@ -472,6 +485,7 @@ class AthleteRig:
         ent = {"src": "refine" if self._refining else "template",
                "pelvis": round((r1 - r0).length * 1000.0, 1),
                "pelvis_v": [round(x * 1000.0) for x in (r1 - r0)],
+               "hand_v": {s: [round(x * 1000.0) for x in (self.hand_rot[s].location - grips[s])] for s in ("L", "R")},
                "hand": {s: round((self.hand_rot[s].location - grips[s]).length * 1000.0, 1) for s in ("L", "R")},
                "foot": {s: round((self.foot_t[s].location - feet_intent[s]).length * 1000.0, 1) for s in ("L", "R")}}
         self.solver_log[str(self.scn.frame_current)] = ent

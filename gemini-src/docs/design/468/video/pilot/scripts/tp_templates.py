@@ -480,10 +480,13 @@ def build_bridge(rig, props, spec):
             pitch = _lerp(-58.0, -88.0, u)
             rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=pitch)
             rig.pose_spine_and_head(spine_pitch_deg=_lerp(-18.0, 0.0, u), head_pitch_deg=-18.0)
-            # Rúd a csípőhajlatban (nem a combon), fogás a vállszélességnél: a kéz elérje a csípőn lévő rudat.
-            bar.location = (0.0, 0.02, hip_z + 0.11)
+            # Rúd a csípőhajlatban: felülről a testfelszínre ültetve (1 cm rés), nem becsült magasságban;
+            # fogás a vállszélességnél a rúdon.
+            bar.location = (0.0, 0.03, hip_z + 0.30)
+            rig.fit_equipment(bar, [bpy.data.objects["EQ_Barbell_Shaft"]], (0.0, 0.0, -1.0), gap=0.01)
+            bz = bar.location.z
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                rig.hand_t[s].location = (sx * 0.26, 0.02, hip_z + 0.11)
+                rig.hand_t[s].location = (sx * 0.26, 0.03, bz)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
                 rig.pole[f"elbow.{s}"].location = (sx * 0.42, 0.24, hip_z + 0.18)
         else:
@@ -894,10 +897,11 @@ def build_curl(rig, props, spec):
                 rig.pose_spine_and_head(spine_pitch_deg=8.0, head_pitch_deg=-18.0)
                 ang = _lerp(math.radians(15.0), math.radians(130.0), u)
                 fa_l = 0.27
+                # Alkar a combon támasztott könyöktől lóg: alul a súlyzó a lábszárak között (ott szélesebb a rés).
                 hy = -0.30 - 0.14 * math.sin(ang)
-                hz = 0.66 - fa_l * math.cos(ang)
+                hz = 0.63 - 0.29 * math.cos(ang)
                 # Súlyzó a két comb között (széles terpesz), nem a bal combban.
-                rig.hand_t["L"].location = (0.0, hy, hz)  # a súlyzófejek (±0,13 m) ne érjenek a bal combba
+                rig.hand_t["L"].location = (0.06, hy, hz)
                 rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs(
                     "L", (0.0, -math.sin(ang), -math.cos(ang)), (0.0, -math.cos(ang), math.sin(ang))
                 )
@@ -908,13 +912,13 @@ def build_curl(rig, props, spec):
                 rig.pole["elbow.R"].location = (-0.34, -0.14, 0.72)
             else:  # preacher curl
                 # Medence az ülés fölött, könyök a Scott-pad felszínén (korábban mindkettő az eszközben).
-                rig.set_root_transform((0.0, 0.28, 0.62), pitch_deg=14.0)
+                rig.set_root_transform((0.0, 0.26, 0.62), pitch_deg=24.0)
                 rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
                 # Könyök a pad alsó-elülső végénél a párna fölött (felkar a párnán); alkar -25° (majdnem nyújtott,
                 # a pad lejtése -48°) és +85° között – korábban 125°-ig, a könyök a padba hajolt.
                 ang = _lerp(math.radians(-25.0), math.radians(85.0), u)
                 fa_l = 0.27
-                hy = -0.36 - fa_l * math.cos(ang)
+                hy = -0.24 - fa_l * math.cos(ang)
                 hz = 0.80 + fa_l * math.sin(ang)
                 bar.location = (0.0, hy, hz)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -922,7 +926,7 @@ def build_curl(rig, props, spec):
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
                         s, (0.0, -math.cos(ang), math.sin(ang)), (0.0, math.sin(ang), math.cos(ang))
                     )
-                    rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.52, 0.64)
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.40, 0.64)
             rig.keyframe_all(frame, extra)
 
     rig.smooth_fcurves(extra)

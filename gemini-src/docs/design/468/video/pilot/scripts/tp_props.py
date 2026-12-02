@@ -252,8 +252,9 @@ class PropFactory:
         self.box("EQ_Preacher_Base", (0.58, 0.96, 0.05), loc=(0.0, 0.05, 0.025), parent=root, mat_key="dark")
         self.box("EQ_Preacher_SeatPost", (0.07, 0.07, 0.46), loc=(0.0, 0.34, 0.25), parent=root, mat_key="dark")
         self.box("EQ_Preacher_Seat", (0.34, 0.32, 0.065), loc=(0.0, 0.34, 0.49), parent=root, mat_key="pad", bevel=0.012)
-        self.box("EQ_Preacher_PadPost", (0.07, 0.07, 0.76), loc=(0.0, -0.22, 0.40), parent=root, mat_key="dark")
-        pad = self.box("EQ_Preacher_Pad", (0.52, 0.34, 0.07), loc=(0.0, -0.22, 0.80), parent=root, mat_key="pad", bevel=0.014)
+        # Párna 12 cm-rel közelebb az üléshez: a hónalj a párna felső végén, a könyök a párnán (a karhossz elérje).
+        self.box("EQ_Preacher_PadPost", (0.07, 0.07, 0.76), loc=(0.0, -0.10, 0.40), parent=root, mat_key="dark")
+        pad = self.box("EQ_Preacher_Pad", (0.52, 0.34, 0.07), loc=(0.0, -0.10, 0.80), parent=root, mat_key="pad", bevel=0.014)
         pad.rotation_euler = (math.radians(48.0), 0.0, 0.0)
         return root
 

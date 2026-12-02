@@ -10,7 +10,7 @@ Additív kapuk (a fentiek változatlanok, ezek csak szigorítanak):
 - grip_gap: kézben tartott eszköz (CT_HandRot.L/R gyermek-hálói, ill. scene["tp_held"] szabad súlyai a
   megnevezett kezekkel) – a tenyér-fogáspont és az eszköz felülete <= 30 mm minden kockán
   (markolat sugár ~15 mm + ~15 mm lágyrész/ujjzárás; e fölött a markolat láthatóan nincs a tenyérben).
-- support_gap: alátámasztó felület (EQ_ háló, neve Pad/Seat/Sled/Saddle/Roller; PedalPad, *Post, *Base nem) – a teljes
+- support_gap: alátámasztó felület (EQ_ háló, neve Pad/Seat/Sled/Saddle/Roller; PedalPad, *Post, *Base, *Tube (vázcső) nem) – a teljes
   test és a felület legkisebb távolsága <= 40 mm legalább egy kockán (a sablon nem kódolja, melyik kockán
   feltételez támaszt, ezért a "legalább egy kocka" a mérhető forma; ~40 mm = párna-összenyomódás + bőrfelszín
   tűrés, efölött a test a párna fölött lebeg, 784 px-en ~15 px rés).
@@ -73,7 +73,7 @@ try:
 except (ValueError, TypeError):
     pass
 SUPPORT = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("EQ_")
-           and any(k in o.name for k in ("Pad", "Seat", "Sled", "Saddle", "Roller")) and not any(k in o.name for k in ("PedalPad", "Post", "Base"))]
+           and any(k in o.name for k in ("Pad", "Seat", "Sled", "Saddle", "Roller")) and not any(k in o.name for k in ("PedalPad", "Post", "Base", "Tube"))]
 
 
 def grip_point(s):
