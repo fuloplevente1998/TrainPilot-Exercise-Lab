@@ -81,7 +81,7 @@ def build_russian_twist(rig, props, spec):
 # Scott-pados bicepszhajlítás: far az ülésen, mellkas a párna felső élén, felkar a párnán, könyök a párna
 # alsó részén; a fogás a könyökből és az alkarhosszból (nem rögzített világpontból).
 # ------------------------------------------------------------------------------
-UPPER_ARM_R = 0.072  # felkar-középvonal a párnafelszín fölött (felkar sugara ~45–50 mm + könyökcsúcs + rés)
+UPPER_ARM_R = 0.085  # felkar-középvonal a párnafelszín fölött (mért: 72 mm-nél a könyök felőli felkar 11 mm-t ért a párnába)
 
 
 def build_preacher(rig, props, spec):
@@ -130,7 +130,7 @@ def build_preacher(rig, props, spec):
             grips[s] = g
             rig.hand_t[s].location = g
             rig.hand_rot[s].rotation_euler = rot
-            rig.pole[f"elbow.{s}"].location = E + t * 0.25 - n * 0.06 + Vector((sx * 0.06, 0.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = E + t * 0.25 - n * 0.06  # a váll–könyök síkjában (nincs oldalra húzás)
         bar.location = (0.0, (grips["L"].y + grips["R"].y) * 0.5, (grips["L"].z + grips["R"].z) * 0.5)
         rig.keyframe_all(frame, extra)
     rig.smooth_fcurves(extra)
