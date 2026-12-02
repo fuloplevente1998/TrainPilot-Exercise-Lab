@@ -72,7 +72,10 @@ def update(ob, p_start, p_end):
     w = max(0.6, min(1.0, math.sqrt(float(ob["tp_l0"]) / dist)))
     ob.location = (p0 + p1) / 2.0
     ob.scale = (w, 1.0, dist)
-    ob.rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(vec.normalized()).to_euler()
+    # A szalag szimmetrikus: a felső félgömbbe eső irányt használjuk, így a +Z-ből mért forgatás sosem
+    # közel 180° (lefelé mutató szalagnál a kulcskockák közt átforduló, a kézről leváló szalag lenne).
+    d = vec.normalized() if vec.z >= 0.0 else -vec.normalized()
+    ob.rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(d).to_euler()
 
 
 def update_all(segs, anchors, hand):
