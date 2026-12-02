@@ -375,7 +375,7 @@ class PropFactory:
         # Vázcsövek
         self.box("EQ_Bike_Base", (0.44, 1.35, 0.04), loc=(0.0, 0.0, 0.02), parent=root, mat_key="dark")
         # Nyereg/váz a valós ülésmagassághoz (a medence nem süllyed a nyeregbe, a comb nem a vázcsőben).
-        seat_post = self.cylinder("EQ_Bike_SeatTube", 0.024, 0.50, axis="Z", loc=(0.0, 0.22, 0.51), parent=root, mat_key="dark")
+        seat_post = self.cylinder("EQ_Bike_SeatTube", 0.024, 0.59, axis="Z", loc=(0.0, 0.23, 0.555), parent=root, mat_key="dark")
         seat_post.rotation_euler = (math.radians(-16.0), 0.0, 0.0)
         head_post = self.cylinder("EQ_Bike_HeadTube", 0.026, 0.64, axis="Z", loc=(0.0, -0.38, 0.62), parent=root, mat_key="dark")
         head_post.rotation_euler = (math.radians(18.0), 0.0, 0.0)
@@ -383,7 +383,7 @@ class PropFactory:
         down_tube.rotation_euler = (math.radians(-48.0), 0.0, 0.0)
 
         # Nyereg és kormány
-        self.box("EQ_Bike_Saddle", (0.16, 0.25, 0.05), loc=(0.0, 0.28, 0.78), parent=root, mat_key="pad", bevel=0.015)
+        self.box("EQ_Bike_Saddle", (0.16, 0.25, 0.05), loc=(0.0, 0.28, 0.87), parent=root, mat_key="pad", bevel=0.015)
         self.cylinder("EQ_Bike_Handlebar", 0.016, 0.44, axis="X", loc=(0.0, -0.46, 0.96), parent=root, mat_key="steel")
 
         # Hajtókar középpont: (0, 0.04, 0.30)
@@ -397,11 +397,11 @@ class PropFactory:
                 0.014,
                 crank_r,
                 axis="Y",
-                loc=(sx * 0.11, arm_y / 2.0, 0.0),
+                loc=(sx * 0.14, arm_y / 2.0, 0.0),
                 parent=crank,
                 mat_key="steel",
             )
-            p = self.empty(f"EQ_Bike_Pedal.{s}", (sx * 0.15, arm_y, 0.0), parent=crank, size=0.03)
+            p = self.empty(f"EQ_Bike_Pedal.{s}", (sx * 0.18, arm_y, 0.0), parent=crank, size=0.03)
             self.box(f"EQ_Bike_PedalPad.{s}", (0.09, 0.11, 0.022), loc=(0.0, 0.0, 0.0), parent=p, mat_key="rubber")
             pedals[s] = p
         return root, crank, pedals
