@@ -399,6 +399,12 @@ _SQUAT_SUBS = {"squat-free": ("bodyweight_squat", "goblet", "db_squat", "db_fron
 for _tpl, _subs in _SQUAT_SUBS.items():
     for _sub in _subs:
         OVERRIDES[(_tpl, _sub)] = lambda rig, props, spec: __import__("tp_squat").build_squat(rig, props, spec)
+# Kitörés/fellépés és láb-plyometria (edzői átnézés 1. csomag) – tp_lunge.py
+for _key in (("lunge-step", "walking_lunge"), ("lunge-step", "reverse_lunge"), ("lunge-step", "kb_reverse_lunge"),
+             ("lunge-step", "lateral_lunge"), ("lunge-supported", "bulgarian"), ("lunge-supported", "step_up")):
+    OVERRIDES[_key] = lambda rig, props, spec: __import__("tp_lunge").build_lunge(rig, props, spec)
+for _key in (("plyometric", "squat_jump"), ("plyometric", "lunge_jump")):
+    OVERRIDES[_key] = lambda rig, props, spec: __import__("tp_lunge").build_leg_plyo(rig, props, spec)
 
 
 def override(spec):
