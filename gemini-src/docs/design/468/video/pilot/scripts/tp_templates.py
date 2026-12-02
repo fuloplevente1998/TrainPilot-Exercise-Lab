@@ -916,12 +916,12 @@ def build_curl(rig, props, spec):
                 # Medence az ülés fölött, könyök a Scott-pad felszínén (korábban mindkettő az eszközben).
                 rig.set_root_transform((0.0, 0.30, 0.62), pitch_deg=24.0)
                 rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
-                rig.rest_body_on([bpy.data.objects["EQ_Preacher_Seat"]], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
+                rig.rest_body_on([bpy.data.objects["EQ_Preacher_Seat"]], (0.0, 0.0, 1.0))
                 # Könyök a pad alsó-elülső végénél a párna fölött (felkar a párnán); alkar -25° (majdnem nyújtott,
                 # a pad lejtése -48°) és +85° között – korábban 125°-ig, a könyök a padba hajolt.
-                ang = _lerp(math.radians(5.0), math.radians(95.0), u)
+                ang = _lerp(math.radians(-25.0), math.radians(85.0), u)
                 fa_l = 0.27
-                hy = -0.20 - fa_l * math.cos(ang)
+                hy = -0.24 - fa_l * math.cos(ang)
                 hz = 0.80 + fa_l * math.sin(ang)
                 bar.location = (0.0, hy, hz)
                 for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -929,7 +929,7 @@ def build_curl(rig, props, spec):
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
                         s, (0.0, -math.cos(ang), math.sin(ang)), (0.0, math.sin(ang), math.cos(ang))
                     )
-                    rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.36, 0.64)
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.40, 0.64)
             rig.keyframe_all(frame, extra)
 
     rig.smooth_fcurves(extra)
@@ -2024,10 +2024,12 @@ def build_machines(rig, props, spec):
                 rig.pose_spine_and_head()
                 _seat_and_back(rig, frame, seat_hands=True)
                 # A gép forgáspontja a térdízületnél (csípőízület + combhossz előre), az illesztett testből számolva.
-                hipj = rig.aw @ rig.arm.pose.bones["upperleg01.L"].head
-                thigh = rig.bones["upperleg01.L"].length + rig.bones["upperleg02.L"].length
-                pivot.location = (0.0, hipj.y - thigh * 0.99, hipj.z - 0.02)
-                ang_deg = _lerp(5.0, 68.0, u) if is_ext else _lerp(12.0, 92.0, u)  # ext: a lábfej ne érjen a talplemezig
+                if is_ext:
+                    hipj = rig.aw @ rig.arm.pose.bones["upperleg01.L"].head
+                    thigh = rig.bones["upperleg01.L"].length + rig.bones["upperleg02.L"].length
+                    pivot.location = (0.0, hipj.y - thigh * 0.99, hipj.z - 0.02)
+                # Ülő hajlításnál 80° (92°-nál a lábszár/vádli az ülés alá és a pad lábába ért).
+                ang_deg = _lerp(5.0, 68.0, u) if is_ext else _lerp(12.0, 80.0, u)  # ext: a lábfej ne érjen a talplemezig
                 rot_x = math.radians(-85.0 + ang_deg) if is_ext else math.radians(ang_deg)
                 pivot.rotation_euler = (rot_x, 0.0, 0.0)
                 bpy.context.view_layer.update()
