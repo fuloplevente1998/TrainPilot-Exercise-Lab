@@ -1,5 +1,8 @@
 name: Contact sheets (visual form check)
 on:
+  push:
+    branches: [ci/contact-sheets]
+    paths: ['.github/workflows/contact-sheets.yml', 'tools/contact_sheet.py']
   workflow_dispatch:
     inputs:
       ids:
