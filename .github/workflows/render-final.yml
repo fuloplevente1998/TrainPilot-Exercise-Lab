@@ -12,8 +12,8 @@ on:
         description: "gemini (egyetlen támogatott)"
         default: gemini
       samples:
-        description: "Cycles minták száma (8 | 32 | 48)"
-        default: "8"
+        description: "Cycles minták száma (alap: 16 – közbenső állapot; 8 | 16 | 32 | 48)"
+        default: "16"
       crf:
         description: "H.264 CRF"
         default: "28"
@@ -111,7 +111,7 @@ jobs:
       - name: Build, render and encode
         env:
           IDS: ${{ matrix.ids }}
-          SAMPLES: ${{ inputs.samples || '8' }}
+          SAMPLES: ${{ inputs.samples || '16' }}
           CRF: ${{ inputs.crf || '28' }}
         run: |
           set +e; set -uo pipefail
@@ -146,6 +146,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: render-${{ inputs.samples || '8' }}-${{ matrix.group }}
+          name: render-${{ inputs.samples || '16' }}-${{ matrix.group }}
           path: out/
           retention-days: 14
