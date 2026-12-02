@@ -102,6 +102,8 @@ jobs:
           path: /tmp/blender-4.3.2
           key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
           fail-on-cache-miss: true
+      - name: Install ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Build and strict QA
         env:
           VARIANT: ${{ matrix.variant }}
