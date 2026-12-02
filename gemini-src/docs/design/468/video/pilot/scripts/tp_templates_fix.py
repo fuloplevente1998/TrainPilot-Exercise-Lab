@@ -101,17 +101,43 @@ def build_preacher(rig, props, spec):
         rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
         rig.pole[f"knee.{s}"].location = (sx * 0.28, -0.42, 0.50)
     up_len = {s: rig.bones[f"upperarm01.{s}"].length + rig.bones[f"upperarm02.{s}"].length for s in ("L", "R")}
-    for frame, u, _ in _rep_timeline(P):
-        rig.scn.frame_set(frame)
+
+    def pose_seated():
         rig.reset_pose()
         rig.set_root_transform((0.0, 0.30, 0.62), pitch_deg=26.0)
         rig.pose_spine_and_head(spine_pitch_deg=6.0, head_pitch_deg=-12.0)
         rig.rest_body_on([seat], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
-        if frame == 1:
-            # A párna (és oszlopa) vízszintesen a mellkashoz: a hónalj a párna felső élénél.
-            tot = rig.fit_equipment(pad, [pad], (0.0, 1.0, 0.0), gap=0.02, groups=("breast", "spine"))
-            post.location = post.location + tot
-            bpy.context.view_layer.update()
+
+    def shoulder_height():
+        R3 = pad.matrix_world.to_3x3()
+        n = (R3 @ Vector((0.0, 0.0, 1.0))).normalized()
+        p0 = pad.matrix_world @ Vector((0.0, 0.0, 0.035))
+        return min(n.dot(joint_position(rig, "upperarm01", s) - p0) for s in ("L", "R")), n
+
+    # Illesztés az 1. kocka előtt: a párna vízszintesen a mellkashoz; ha a váll a párna síkja alatt marad (a
+    # felkar nem fekhet rá, a könyök a párnába hajlik), az ülés feljebb kerül (állítható ülésoszlop, mint a
+    # valós Scott-padon), amíg a vállízület a felkar-rés + 4 cm-rel a párna síkja fölött van.
+    rig.scn.frame_set(1)
+    target = UPPER_ARM_R + 0.04
+    for _it in range(4):
+        pose_seated()
+        tot = rig.fit_equipment(pad, [pad], (0.0, 1.0, 0.0), gap=0.02, groups=("breast", "spine"))
+        post.location = post.location + tot
+        bpy.context.view_layer.update()
+        hs, n = shoulder_height()
+        if hs >= target - 0.005:
+            break
+        seat.location.z += min(0.12, (target - hs) / max(0.3, n.z))
+        bpy.context.view_layer.update()
+    seat_post = bpy.data.objects["EQ_Preacher_SeatPost"]
+    gap_z = (seat.location.z - 0.0325) - (seat_post.location.z + 0.23)
+    if gap_z > 0.004:
+        props.box("EQ_Preacher_SeatPostInner", (0.05, 0.05, gap_z + 0.02),
+                  loc=(0.0, seat.location.y, seat_post.location.z + 0.23 + gap_z / 2.0 - 0.01), mat_key="steel")
+    print(f"[PREACHER] seat_raise={seat.location.z - 0.49:.3f} shoulder_above_pad={hs:.3f}")
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        pose_seated()
         R3 = pad.matrix_world.to_3x3()
         n = (R3 @ Vector((0.0, 0.0, 1.0))).normalized()
         t = (R3 @ Vector((0.0, -1.0, 0.0))).normalized()  # a lejtőn lefelé, a testtől el
@@ -123,7 +149,7 @@ def build_preacher(rig, props, spec):
             S = joint_position(rig, "upperarm01", s)
             hs = n.dot(S - p0)
             # Hajlításkor a könyök feletti tricepsz-felszín a bőrhálón hátrafelé domborodik (mért: ~9 mm a párnában).
-            sphi = max(-0.30, min(0.95, (hs - (UPPER_ARM_R + 0.016 * u)) / up_len[s]))
+            sphi = max(0.0, min(0.95, (hs - (UPPER_ARM_R + 0.016 * u)) / up_len[s]))
             E = S + up_len[s] * (math.sqrt(1.0 - sphi * sphi) * t - sphi * n)
             E.x = sx * 0.19
             d = (math.cos(a) * t + math.sin(a) * n).normalized()
