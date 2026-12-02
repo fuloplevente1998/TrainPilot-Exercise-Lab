@@ -1,0 +1,25 @@
+{
+  "exercise_id": "concentration-curl",
+  "name_hu": "Koncentrált bicepszhajlítás",
+  "name_en": "concentration-curl",
+  "priority": "P2",
+  "template": "curl-supported",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó",
+  "variant_hu": "Ülő egykezes, felkar belső combon",
+  "camera_spec": "oldalról 3/4, pad/comb és könyök",
+  "critical_contact": "Felkar-comb kontaktus végig",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "concentration"
+  }
+}

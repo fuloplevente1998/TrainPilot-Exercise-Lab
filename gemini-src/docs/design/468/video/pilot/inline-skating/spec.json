@@ -1,0 +1,25 @@
+{
+  "exercise_id": "inline-skating",
+  "name_hu": "Görkorcsolyázás / görkori",
+  "name_en": "inline-skating",
+  "priority": "P1",
+  "template": "cycle-skate",
+  "pattern": "conditioning",
+  "measurement_type": "distance",
+  "equipment": "Görkorcsolya",
+  "variant_hu": "Görkorcsolya; egyenes haladás javasolt, technika nyitott",
+  "camera_spec": "elölről 3/4, teljes test, görkorcsolya és talaj",
+  "critical_contact": "Görgők talajon, oldalirányú elrugaszkodás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 48,
+    "subvariant": "inline_skating"
+  }
+}

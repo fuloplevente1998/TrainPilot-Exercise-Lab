@@ -1,0 +1,26 @@
+{
+  "exercise_id": "pseudo-planche-pushup",
+  "name_hu": "Pseudo planche fekvőtámasz",
+  "name_en": "pseudo-planche-pushup",
+  "priority": "P1",
+  "template": "pushup",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Váll enyhén a kéz előtt",
+  "camera_spec": "talajközeli oldalról 3/4, teljes test és támasz",
+  "critical_contact": "Tenyér fix, váll előretolva, törzs feszes",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "pseudo_planche",
+    "hand_x": 0.24
+  }
+}

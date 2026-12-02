@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-front-raise",
+  "name_hu": "Előreemelés kézisúlyzóval",
+  "name_en": "db-front-raise",
+  "priority": "P2",
+  "template": "raise-free",
+  "pattern": "shoulder-isolation",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két súlyzó előre vállmagasságig; egyidejű javasolt",
+  "camera_spec": "oldalról 3/4, teljes előreemelési pálya",
+  "critical_contact": "Könyök enyhén hajlítva, nincs lendítés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "front"
+  }
+}

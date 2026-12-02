@@ -1,0 +1,25 @@
+{
+  "exercise_id": "superman-hold",
+  "name_hu": "Superman tartás",
+  "name_en": "superman-hold",
+  "priority": "P2",
+  "template": "hold-floor",
+  "pattern": "core-stability",
+  "measurement_type": "time",
+  "equipment": "testsúly",
+  "variant_hu": "Hason kis emeléssel statikus kar-láb tartás",
+  "camera_spec": "oldalról 3/4, teljes test és talajkontaktus",
+  "critical_contact": "Has/medence támasz, nyak semleges",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "subvariant": "superman_hold"
+  }
+}

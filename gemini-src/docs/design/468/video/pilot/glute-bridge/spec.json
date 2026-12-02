@@ -1,0 +1,25 @@
+{
+  "exercise_id": "glute-bridge",
+  "name_hu": "Farizomhíd",
+  "name_en": "glute-bridge",
+  "priority": "P2",
+  "template": "bridge",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Hanyatt hajlított térddel kétlábas híd",
+  "camera_spec": "talajközeli oldalról 3/4, váll–csípő–talp",
+  "critical_contact": "Talp és váll talajon, medence emelkedik",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "glute_bridge"
+  }
+}

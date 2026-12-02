@@ -1,0 +1,25 @@
+{
+  "exercise_id": "conventional-deadlift",
+  "name_hu": "Hagyományos felhúzás",
+  "name_en": "conventional-deadlift",
+  "priority": "P2",
+  "template": "hinge-bar",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Hagyományos talajról induló felhúzás",
+  "camera_spec": "oldalról 3/4, teljes test, rúd–láb távolság",
+  "critical_contact": "Rúd közel sípcsonthoz, hát semleges",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "conventional"
+  }
+}

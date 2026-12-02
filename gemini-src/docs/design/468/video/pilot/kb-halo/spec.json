@@ -1,0 +1,25 @@
+{
+  "exercise_id": "kb-halo",
+  "name_hu": "Kettlebell halo",
+  "name_en": "kb-halo",
+  "priority": "P1",
+  "template": "kb-halo",
+  "pattern": "shoulder-isolation",
+  "measurement_type": "reps",
+  "equipment": "kettlebell",
+  "variant_hu": "Kettlebell körbe a fej körül",
+  "camera_spec": "elölről 3/4, fej és teljes súlypálya",
+  "critical_contact": "Két kéz fix, súly nem metszi fejet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "subvariant": "halo"
+  }
+}

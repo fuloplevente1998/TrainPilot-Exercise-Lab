@@ -1,0 +1,25 @@
+{
+  "exercise_id": "hanging-knee-raise",
+  "name_hu": "Függésben térdemelés",
+  "name_en": "hanging-knee-raise",
+  "priority": "P2",
+  "template": "hang",
+  "pattern": "core-flexion",
+  "measurement_type": "reps",
+  "equipment": "húzódzkodórúd",
+  "variant_hu": "Hajlított térd mellkas felé függésben",
+  "camera_spec": "elölről 3/4, teljes test és rúd",
+  "critical_contact": "Kéz fix, medence hátrabillen, nincs lendítés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "hanging_knee"
+  }
+}

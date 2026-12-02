@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cable-lateral-raise",
+  "name_hu": "Csigás oldalemelés",
+  "name_en": "cable-lateral-raise",
+  "priority": "P1",
+  "template": "cable-low",
+  "pattern": "shoulder-isolation",
+  "measurement_type": "reps",
+  "equipment": "alsó csiga",
+  "variant_hu": "Egykaros alsó csigás oldalemelés",
+  "camera_spec": "oldalról 3/4, alsó csiga és fogás",
+  "critical_contact": "Feszes kábel, kéz fogantyún",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "cable_lateral"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "negative-pullup",
+  "name_hu": "Negatív húzódzkodás",
+  "name_en": "negative-pullup",
+  "priority": "P1",
+  "template": "hang",
+  "pattern": "vertical-pull",
+  "measurement_type": "reps",
+  "equipment": "húzódzkodórúd",
+  "variant_hu": "Felső helyzetből 3–5 s leengedés, fellépőről",
+  "camera_spec": "elölről 3/4, teljes test és rúd",
+  "critical_contact": "Rúd fix, nincs hamis visszajátszott felhúzás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "negative"
+  }
+}

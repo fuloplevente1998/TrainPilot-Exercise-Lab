@@ -1,0 +1,25 @@
+{
+  "exercise_id": "goblet-squat",
+  "name_hu": "Goblet guggolás",
+  "name_en": "goblet-squat",
+  "priority": "P2",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó",
+  "variant_hu": "Egy súlyzó mellkas előtt",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Két kéz stabil, térd követi lábfejet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "goblet"
+  }
+}

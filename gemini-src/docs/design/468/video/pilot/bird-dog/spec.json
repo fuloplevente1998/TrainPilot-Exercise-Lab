@@ -1,0 +1,25 @@
+{
+  "exercise_id": "bird-dog",
+  "name_hu": "Bird dog – négykézláb kar-láb nyújtás",
+  "name_en": "bird-dog",
+  "priority": "P2",
+  "template": "core-quadruped",
+  "pattern": "core-stability",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Négykézláb ellentétes kar-láb nyújtás",
+  "camera_spec": "oldalról 3/4, minden végtag",
+  "critical_contact": "Támaszkéz és térd fix, medence vízszintes",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 120,
+    "subvariant": "bird_dog"
+  }
+}

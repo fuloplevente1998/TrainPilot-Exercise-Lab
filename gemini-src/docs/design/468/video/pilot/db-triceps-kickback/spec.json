@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-triceps-kickback",
+  "name_hu": "Tricepsznyújtás hátrafelé",
+  "name_en": "db-triceps-kickback",
+  "priority": "P2",
+  "template": "extension-hinge",
+  "pattern": "elbow-extension",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó + támasz",
+  "variant_hu": "Támaszos döntött törzs, egykaros hátranyújtás",
+  "camera_spec": "oldalról 3/4 az aktív kar felől",
+  "critical_contact": "Támaszkéz fix, felkar törzzsel párhuzamos",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "kickback"
+  }
+}

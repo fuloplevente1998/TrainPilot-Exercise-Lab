@@ -1,0 +1,25 @@
+{
+  "exercise_id": "sumo-deadlift",
+  "name_hu": "Szumó felhúzás – kétkezes rúddal",
+  "name_en": "sumo-deadlift",
+  "priority": "P2",
+  "template": "hinge-bar",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Széles terpesz, fogás lábszárak között",
+  "camera_spec": "oldalról 3/4, teljes test, rúd–láb távolság",
+  "critical_contact": "Rúd sípcsont közelében, térd lábfej irányában",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "sumo"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "barbell-front-squat",
+  "name_hu": "Elölguggolás – kétkezes rúddal",
+  "name_en": "barbell-front-squat",
+  "priority": "P1",
+  "template": "squat-bar",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd + biztonságos állvány",
+  "variant_hu": "Rúd elülső vállakon, magas könyök",
+  "camera_spec": "elölről 3/4, teljes test, rúd és állvány",
+  "critical_contact": "Rúd vállkontaktus, stabil állvány és talp",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "front_squat"
+  }
+}

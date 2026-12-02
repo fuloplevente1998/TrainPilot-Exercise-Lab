@@ -1,0 +1,25 @@
+{
+  "exercise_id": "barbell-back-squat",
+  "name_hu": "Guggolás rúddal",
+  "name_en": "barbell-back-squat",
+  "priority": "P1",
+  "template": "squat-bar",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd + biztonságos állvány",
+  "variant_hu": "Háton tartott rúd, állvány/biztosítókar",
+  "camera_spec": "elölről 3/4, teljes test, rúd és állvány",
+  "critical_contact": "Rúd hátkontaktus, talpak fix",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "back_squat"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "bench-dip",
+  "name_hu": "Pados tolódzkodás",
+  "name_en": "bench-dip",
+  "priority": "P2",
+  "template": "dip",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "stabil pad",
+  "variant_hu": "Kéz padon, könyök hátrafelé",
+  "camera_spec": "oldalról 3/4, kéz, váll és támasz",
+  "critical_contact": "Kéz pad szélén, láb támasz, váll nem túl mély",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "bench_dip"
+  }
+}

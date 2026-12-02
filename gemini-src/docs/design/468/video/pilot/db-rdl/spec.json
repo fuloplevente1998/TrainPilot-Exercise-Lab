@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-rdl",
+  "name_hu": "Román felhúzás kézisúlyzókkal",
+  "name_en": "db-rdl",
+  "priority": "P2",
+  "template": "hinge-free",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két súlyzó láb mellett, enyhén hajlított térd",
+  "camera_spec": "oldalról 3/4, teljes test és súly",
+  "critical_contact": "Súlyzók lábhoz közel, hát semleges",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_rdl"
+  }
+}

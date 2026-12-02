@@ -1,0 +1,25 @@
+{
+  "exercise_id": "band-row",
+  "name_hu": "Gumiszalagos evezés",
+  "name_en": "band-row",
+  "priority": "P1",
+  "template": "band-anchor",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "gumiszalag",
+  "variant_hu": "Stabil rögzítésű szalag, könyök hátra",
+  "camera_spec": "oldalról 3/4, teljes szalag és horgony",
+  "critical_contact": "Rögzítési pont fix, szalag feszes",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "band_row"
+  }
+}

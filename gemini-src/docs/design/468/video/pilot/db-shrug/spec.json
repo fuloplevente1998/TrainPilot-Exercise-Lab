@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-shrug",
+  "name_hu": "Vállvonogatás kézisúlyzóval",
+  "name_en": "db-shrug",
+  "priority": "P2",
+  "template": "shrug",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Nyújtott karral vállöv függőleges emelése",
+  "camera_spec": "elölről 3/4, vállöv és nyújtott kar",
+  "critical_contact": "Könyök nyújtott, vállöv mozog, nincs körzés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "shrug"
+  }
+}

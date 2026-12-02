@@ -1,0 +1,25 @@
+{
+  "exercise_id": "band-biceps-curl",
+  "name_hu": "Gumiszalagos bicepszezés",
+  "name_en": "band-biceps-curl",
+  "priority": "P1",
+  "template": "band-foot",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "gumiszalag",
+  "variant_hu": "Szalagon állva könyökhajlítás",
+  "camera_spec": "elölről 3/4, láb alatti szalag és kéz",
+  "critical_contact": "Talp fix, könyök stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "band_curl"
+  }
+}

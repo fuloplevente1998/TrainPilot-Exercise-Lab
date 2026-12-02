@@ -1,0 +1,25 @@
+{
+  "exercise_id": "hip-abduction-machine",
+  "name_hu": "Csípőtávolítás gépen",
+  "name_en": "hip-abduction-machine",
+  "priority": "P1",
+  "template": "machine-hip",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "csípőtávolító gép",
+  "variant_hu": "Ülve combpárnák széttolása, nem guggolás",
+  "camera_spec": "elölről 3/4, mindkét combpárna és medence",
+  "critical_contact": "Párnák comb külső oldalán, medence fix",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "abduction"
+  }
+}

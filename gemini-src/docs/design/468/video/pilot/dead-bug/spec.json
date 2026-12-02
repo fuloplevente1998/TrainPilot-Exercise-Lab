@@ -1,0 +1,25 @@
+{
+  "exercise_id": "dead-bug",
+  "name_hu": "Dead bug – ellentétes kar-láb nyújtás",
+  "name_en": "dead-bug",
+  "priority": "P2",
+  "template": "core-floor",
+  "pattern": "core-stability",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Hanyatt váltott ellentétes kar-láb nyújtás",
+  "camera_spec": "talajközeli oldalról 3/4, egész test",
+  "critical_contact": "Derék stabil, ellentétes végtagpár",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 120,
+    "subvariant": "dead_bug"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "lateral-raise",
+  "name_hu": "Oldalemelés",
+  "name_en": "lateral-raise",
+  "priority": "P2",
+  "template": "raise-free",
+  "pattern": "shoulder-isolation",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két kar oldalra vállmagasság közeléig",
+  "camera_spec": "elölről 3/4, teljes karpálya",
+  "critical_contact": "Enyhén hajlított könyök, nincs lendítés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "lateral"
+  }
+}

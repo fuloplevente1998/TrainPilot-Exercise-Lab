@@ -1,0 +1,25 @@
+{
+  "exercise_id": "running",
+  "name_hu": "Futás",
+  "name_en": "running",
+  "priority": "P1",
+  "template": "cycle-gait",
+  "pattern": "conditioning",
+  "measurement_type": "distance",
+  "equipment": "Futócipő",
+  "variant_hu": "Futóciklus; katalógus nem ír technikai változatot, sík pálya javasolt",
+  "camera_spec": "oldalról 3/4, teljes test és talaj",
+  "critical_contact": "Lépés, repülési fázis, talajfogás; edzői validálás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 48,
+    "subvariant": "running"
+  }
+}

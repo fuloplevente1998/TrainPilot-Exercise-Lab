@@ -1,0 +1,25 @@
+{
+  "exercise_id": "kb-swing",
+  "name_hu": "Kettlebell swing",
+  "name_en": "kb-swing",
+  "priority": "P1",
+  "template": "kb-ballistic",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "kettlebell",
+  "variant_hu": "Csípőből indított swing; végmagasság jóváhagyandó",
+  "camera_spec": "oldalról 3/4, teljes súlyív és test",
+  "critical_contact": "Csípő indít, fogás és súly íve stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "swing"
+  }
+}

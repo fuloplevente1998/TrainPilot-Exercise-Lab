@@ -1,0 +1,25 @@
+{
+  "exercise_id": "single-leg-glute-bridge",
+  "name_hu": "Egylábas csípőemelés",
+  "name_en": "single-leg-glute-bridge",
+  "priority": "P2",
+  "template": "bridge",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Hanyatt egy láb talpon, másik elemelve",
+  "camera_spec": "talajközeli oldalról 3/4, váll–csípő–talp",
+  "critical_contact": "Egy talp és váll támasz, medence nem billen",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_leg"
+  }
+}

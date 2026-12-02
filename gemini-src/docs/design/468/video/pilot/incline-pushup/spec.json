@@ -1,0 +1,26 @@
+{
+  "exercise_id": "incline-pushup",
+  "name_hu": "Emelt fekvőtámasz",
+  "name_en": "incline-pushup",
+  "priority": "P2",
+  "template": "pushup",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly + stabil pad/támasz",
+  "variant_hu": "Kéz emelt felületen",
+  "camera_spec": "talajközeli oldalról 3/4, teljes test és támasz",
+  "critical_contact": "Tenyér padon, láb talajon",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "incline",
+    "hand_x": 0.24
+  }
+}

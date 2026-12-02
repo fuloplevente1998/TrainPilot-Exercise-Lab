@@ -1,0 +1,25 @@
+{
+  "exercise_id": "assisted-pullup-machine",
+  "name_hu": "Rásegítéses húzódzkodás gépen",
+  "name_en": "assisted-pullup-machine",
+  "priority": "P1",
+  "template": "machine-assisted",
+  "pattern": "vertical-pull",
+  "measurement_type": "reps",
+  "equipment": "rásegítéses húzódzkodó gép",
+  "variant_hu": "Rásegítéses húzódzkodás; térd/lábtámasz tisztázandó",
+  "camera_spec": "elölről 3/4, rúd és rásegítő platform",
+  "critical_contact": "Kéz fix rúdon, mozgó támasz szinkron",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "assisted"
+  }
+}

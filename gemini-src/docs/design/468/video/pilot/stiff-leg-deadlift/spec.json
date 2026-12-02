@@ -1,0 +1,25 @@
+{
+  "exercise_id": "stiff-leg-deadlift",
+  "name_hu": "Merevlábas felhúzás",
+  "name_en": "stiff-leg-deadlift",
+  "priority": "P1",
+  "template": "hinge-bar",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "RDL-nél nyújtottabb térd, nagyobb kontrollált ROM",
+  "camera_spec": "oldalról 3/4, teljes test, rúd–láb távolság",
+  "critical_contact": "Térd nem hátrafeszített, hát semleges",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "stiff_leg"
+  }
+}

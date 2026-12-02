@@ -1,0 +1,25 @@
+{
+  "exercise_id": "kb-deadlift",
+  "name_hu": "Kettlebell felhúzás",
+  "name_en": "kb-deadlift",
+  "priority": "P2",
+  "template": "hinge-free",
+  "pattern": "hinge",
+  "measurement_type": "reps",
+  "equipment": "kettlebell",
+  "variant_hu": "Csípőhajlításból felállás kettlebellel",
+  "camera_spec": "oldalról 3/4, teljes test és súly",
+  "critical_contact": "Fogás fix, hát semleges",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "kb_deadlift"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "calf-raise",
+  "name_hu": "Álló vádliemelés",
+  "name_en": "calf-raise",
+  "priority": "P2",
+  "template": "calf-free",
+  "pattern": "calf",
+  "measurement_type": "reps",
+  "equipment": "testsúly + stabil támasz",
+  "variant_hu": "Állva támasz mellett sarokemelés",
+  "camera_spec": "oldalról 3/4, boka és támasz",
+  "critical_contact": "Előláb fix, bokamozgás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "free"
+  }
+}

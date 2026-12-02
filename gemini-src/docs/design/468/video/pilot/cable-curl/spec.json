@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cable-curl",
+  "name_hu": "Csigás bicepszezés",
+  "name_en": "cable-curl",
+  "priority": "P1",
+  "template": "cable-low",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "csiga",
+  "variant_hu": "Csigás könyökhajlítás, fogantyú tisztázandó",
+  "camera_spec": "oldalról 3/4, alsó csiga és fogás",
+  "critical_contact": "Könyök test mellett, feszes kábel",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "cable_curl"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "exercise_id": "db-pullover",
+  "name_hu": "Kézisúlyzós pullover",
+  "name_en": "db-pullover",
+  "priority": "P2",
+  "template": "pullover",
+  "pattern": "vertical-pull",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó",
+  "variant_hu": "Hanyatt, két kézzel súlyzó fej mögé, vissza mellkas fölé",
+  "camera_spec": "oldalról 3/4, fej mögötti pálya és támasz",
+  "critical_contact": "Két kéz közös fogása, nincs fejkontaktus",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_pullover",
+    "incline_deg": 0.0
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "exercise_id": "db-bench-press",
+  "name_hu": "Kézisúlyzós fekvenyomás padon",
+  "name_en": "db-bench-press",
+  "priority": "P2",
+  "template": "press-bench",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó + vízszintes pad",
+  "variant_hu": "Vízszintes padon két súlyzó mellkas fölé",
+  "camera_spec": "oldalról 3/4, pad, talp és teljes súlypálya",
+  "critical_contact": "Talp és hát támasz, két külön pálya",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_flat",
+    "incline_deg": 0.0
+  }
+}

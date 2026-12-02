@@ -1,0 +1,26 @@
+{
+  "exercise_id": "single-arm-db-press",
+  "name_hu": "Egykezes kézisúlyzós fekvenyomás",
+  "name_en": "single-arm-db-press",
+  "priority": "P2",
+  "template": "press-bench",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó + pad",
+  "variant_hu": "Vízszintes padon egy karral",
+  "camera_spec": "oldalról 3/4, pad, talp és teljes súlypálya",
+  "critical_contact": "Medence és mellkas nem fordul",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_arm_db",
+    "incline_deg": 0.0
+  }
+}

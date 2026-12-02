@@ -1,0 +1,25 @@
+{
+  "exercise_id": "prisoner-squat",
+  "name_hu": "Tarkóra tett kézzel guggolás",
+  "name_en": "prisoner-squat",
+  "priority": "P2",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Kéz fej mögött, mellkas nyitva",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Talp fix, kéz nem húzza nyakat",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "prisoner_squat"
+  }
+}

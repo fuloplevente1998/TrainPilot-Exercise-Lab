@@ -1,0 +1,25 @@
+{
+  "exercise_id": "crunch",
+  "name_hu": "Hasprés",
+  "name_en": "crunch",
+  "priority": "P2",
+  "template": "core-floor",
+  "pattern": "core-flexion",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Hanyatt, csak lapocka emelkedik, nem felülés",
+  "camera_spec": "talajközeli oldalról 3/4, egész test",
+  "critical_contact": "Medence talajon, nyak nem húzott",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "crunch"
+  }
+}

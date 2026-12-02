@@ -1,0 +1,25 @@
+{
+  "exercise_id": "band-face-pull",
+  "name_hu": "Gumiszalagos face pull",
+  "name_en": "band-face-pull",
+  "priority": "P1",
+  "template": "band-anchor",
+  "pattern": "rear-delt",
+  "measurement_type": "reps",
+  "equipment": "gumiszalag + stabil rögzítés",
+  "variant_hu": "Arc magasságában horgony, húzás homlok felé",
+  "camera_spec": "oldalról 3/4, teljes szalag és horgony",
+  "critical_contact": "Szalag nem metszi arcot, könyök magas",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "band_face_pull"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "bear-crawl",
+  "name_hu": "Medvejárás",
+  "name_en": "bear-crawl",
+  "priority": "P1",
+  "template": "cycle-body",
+  "pattern": "conditioning",
+  "measurement_type": "time",
+  "equipment": "testsúly",
+  "variant_hu": "Négykézláb térd elemelve, ellentétes kéz-láb lép",
+  "camera_spec": "elölről 3/4, teljes test és végtagkontaktus",
+  "critical_contact": "Térd nem ér le, hát vízszintes, kéz-láb kontaktus",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 48,
+    "subvariant": "bear_crawl"
+  }
+}

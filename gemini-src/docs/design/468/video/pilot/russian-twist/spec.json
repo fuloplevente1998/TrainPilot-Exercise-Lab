@@ -1,0 +1,25 @@
+{
+  "exercise_id": "russian-twist",
+  "name_hu": "Ülő törzsfordítás",
+  "name_en": "russian-twist",
+  "priority": "P1",
+  "template": "core-rotation",
+  "pattern": "core-flexion",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Ülő hajlított térd, vállöv váltott forgatása; lábtámasz tisztázandó",
+  "camera_spec": "elölről 3/4, medence és vállöv",
+  "critical_contact": "Medence stabil, nem pusztán karlengetés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 120,
+    "subvariant": "russian_twist"
+  }
+}

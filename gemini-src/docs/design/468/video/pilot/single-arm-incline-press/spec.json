@@ -1,0 +1,26 @@
+{
+  "exercise_id": "single-arm-incline-press",
+  "name_hu": "Egykezes ferdepados kézisúlyzós nyomás",
+  "name_en": "single-arm-incline-press",
+  "priority": "P2",
+  "template": "press-bench",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó + állítható pad",
+  "variant_hu": "Ferde padon egy karral",
+  "camera_spec": "oldalról 3/4, pad, talp és teljes súlypálya",
+  "critical_contact": "Támla, törzs nem fordul",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_arm_db_incline",
+    "incline_deg": 32.0
+  }
+}

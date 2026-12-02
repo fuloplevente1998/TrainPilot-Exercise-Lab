@@ -1,0 +1,25 @@
+{
+  "exercise_id": "plank",
+  "name_hu": "Plank (alkartámasz)",
+  "name_en": "plank",
+  "priority": "P0-05",
+  "template": "hold-floor",
+  "pattern": "core-bracing",
+  "measurement_type": "time",
+  "equipment": "testsúly",
+  "variant_hu": "Statikus alkartámasz",
+  "camera_spec": "talajközeli oldalról 3/4, alkar–csípő–lábujj",
+  "critical_contact": "Alkar és lábujj fix; csípő nem esik be",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "subvariant": "plank"
+  }
+}

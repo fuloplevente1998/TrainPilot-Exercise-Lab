@@ -1,0 +1,25 @@
+{
+  "exercise_id": "barbell-curl",
+  "name_hu": "Bicepszhajlítás – kétkezes rúddal",
+  "name_en": "barbell-curl",
+  "priority": "P2",
+  "template": "curl-free",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Álló kétkezes rúdhajlítás",
+  "camera_spec": "elölről 3/4, kéz, könyök és törzs",
+  "critical_contact": "Két kéz fix, könyök törzs mellett",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell"
+  }
+}

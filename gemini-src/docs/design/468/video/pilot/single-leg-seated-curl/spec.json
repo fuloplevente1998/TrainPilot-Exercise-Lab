@@ -1,0 +1,25 @@
+{
+  "exercise_id": "single-leg-seated-curl",
+  "name_hu": "Egylábas ülő lábhajlítás",
+  "name_en": "single-leg-seated-curl",
+  "priority": "P1",
+  "template": "machine-knee",
+  "pattern": "knee-flexion",
+  "measurement_type": "reps",
+  "equipment": "ülő lábhajlító gép",
+  "variant_hu": "Ülő egylábas hajlítás, oldalanként",
+  "camera_spec": "oldalról 3/4, térd–görgő–tengely",
+  "critical_contact": "Csak aktív láb hajlik, medence stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_seated_curl"
+  }
+}

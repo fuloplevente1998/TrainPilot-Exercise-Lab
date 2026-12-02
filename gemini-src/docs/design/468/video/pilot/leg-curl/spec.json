@@ -1,0 +1,25 @@
+{
+  "exercise_id": "leg-curl",
+  "name_hu": "Lábhajlító gép",
+  "name_en": "leg-curl",
+  "priority": "P1",
+  "template": "machine-knee",
+  "pattern": "knee-flexion",
+  "measurement_type": "reps",
+  "equipment": "lábhajlító gép",
+  "variant_hu": "Gépi térdhajlítás; fekvő/álló/ülő nincs rögzítve, tisztázandó",
+  "camera_spec": "oldalról 3/4, térd–görgő–tengely",
+  "critical_contact": "Csípő stabil, térd géptengelyhez igazítva",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "lying_curl"
+  }
+}

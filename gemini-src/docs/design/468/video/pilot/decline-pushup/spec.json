@@ -1,0 +1,26 @@
+{
+  "exercise_id": "decline-pushup",
+  "name_hu": "Lábemelt fekvőtámasz",
+  "name_en": "decline-pushup",
+  "priority": "P2",
+  "template": "pushup",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly + pad",
+  "variant_hu": "Láb emelt padon, kéz talajon",
+  "camera_spec": "talajközeli oldalról 3/4, teljes test és támasz",
+  "critical_contact": "Láb támasz stabil, törzs feszes",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "decline",
+    "hand_x": 0.24
+  }
+}

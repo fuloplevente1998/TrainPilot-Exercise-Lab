@@ -1,0 +1,25 @@
+{
+  "exercise_id": "leg-press",
+  "name_hu": "Lábtoló gép",
+  "name_en": "leg-press",
+  "priority": "P1",
+  "template": "machine-linear",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "lábtoló gép",
+  "variant_hu": "Kétlábas lábtoló, gépkialakítás rögzítendő",
+  "camera_spec": "oldalról 3/4, teljes platform, sín, talp és támla",
+  "critical_contact": "Derék támlán, láb platformon, térd nem zár",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "leg_press"
+  }
+}

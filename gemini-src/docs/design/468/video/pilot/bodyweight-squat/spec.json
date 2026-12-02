@@ -1,0 +1,25 @@
+{
+  "exercise_id": "bodyweight-squat",
+  "name_hu": "Saját testsúlyos guggolás",
+  "name_en": "bodyweight-squat",
+  "priority": "P2",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Eszköz nélküli guggolás",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Talp fix, térd követi lábfejet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "bodyweight_squat"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "leg-press-calf",
+  "name_hu": "Vádliemelés lábtoló gépen",
+  "name_en": "leg-press-calf",
+  "priority": "P1",
+  "template": "machine-linear",
+  "pattern": "calf",
+  "measurement_type": "reps",
+  "equipment": "lábtoló gép",
+  "variant_hu": "Lábtoló platformon bokából, nem térdnyújtás",
+  "camera_spec": "oldalról 3/4, teljes platform, sín, talp és támla",
+  "critical_contact": "Előláb stabil, sarok szabad, térd kontrollált",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "leg_press_calf"
+  }
+}

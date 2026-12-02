@@ -1,0 +1,2369 @@
+"""TrainPilot #468 – Mind az 52 sablon (és 140 gyakorlat) mozgás- és eszközépítője.
+
+Minden sablonfüggvény egységes aláírást követ:
+  build_<family>(rig: AthleteRig, props: PropFactory, spec: dict) -> list[bpy.types.Object]
+és visszaadja az extra kulcskockázott eszköz-objektumok listáját (a görbesimításhoz).
+"""
+import math
+import bpy
+from mathutils import Euler, Matrix, Vector
+
+
+def _rep_timeline(P):
+    """Visszaadja a (frame, phase_u, extra_tag) listát 1 teljes ismétléshez.
+    phase_u: 0.0 = kiinduló helyzet, 1.0 = csúcspont (peak).
+    """
+    frames = int(P.get("frames", 108))
+    if frames == 108:
+        return [
+            (1, 0.0, "start"),
+            (13, 0.0, "start_hold"),
+            (28, 0.5, "concentric_mid"),
+            (43, 1.0, "peak"),
+            (55, 1.0, "peak_hold"),
+            (79, 0.5, "eccentric_mid"),
+            (103, 0.0, "eccentric_end"),
+            (109, 0.0, "loop_end"),
+        ]
+    # Általános skálázás tetszőleges frames értékre
+    f1 = 1
+    f2 = max(2, round(frames * 0.12))
+    f3 = max(f2 + 2, round(frames * 0.40))
+    f4 = max(f3 + 1, round(frames * 0.51))
+    f5 = max(f4 + 2, round(frames * 0.95))
+    return [
+        (f1, 0.0, "start"),
+        (f2, 0.0, "start_hold"),
+        ((f2 + f3) // 2, 0.5, "concentric_mid"),
+        (f3, 1.0, "peak"),
+        (f4, 1.0, "peak_hold"),
+        ((f4 + f5) // 2, 0.5, "eccentric_mid"),
+        (f5, 0.0, "eccentric_end"),
+        (frames + 1, 0.0, "loop_end"),
+    ]
+
+
+def _lerp(a, b, u):
+    return a + (b - a) * u
+
+
+def _lerp_vec(va, vb, u):
+    return Vector(va).lerp(Vector(vb), u)
+
+
+def _side_u(u, side, mode="bilateral"):
+    """Visszaadja az adott oldal (L/R) mozgásfázisát [0..1] bilaterális, egyoldalas vagy váltott módhoz."""
+    if mode == "bilateral":
+        return u
+    if mode == "single_left":
+        return u if side == "L" else 0.0
+    if mode == "single_right":
+        return u if side == "R" else 0.0
+    if mode == "alternating":
+        # Első félidőben L, másodikban R
+        return u if side == "L" else 0.0
+    return u
+
+
+def _alternate_timeline(P):
+    """Kétoldali váltott gyakorlatokhoz (pl. archer pushup, dead bug, bird dog, russian twist)."""
+    frames = int(P.get("frames", 120))
+    q = frames // 4
+    return [
+        (1, 0.0, 0.0),
+        (max(2, q // 2), 0.0, 0.0),
+        (q + 4, 1.0, 0.0),
+        (q + 10, 1.0, 0.0),
+        (2 * q, 0.0, 0.0),
+        (2 * q + 6, 0.0, 0.0),
+        (3 * q + 4, 0.0, 1.0),
+        (3 * q + 10, 0.0, 1.0),
+        (frames - 4, 0.0, 0.0),
+        (frames + 1, 0.0, 0.0),
+    ]
+
+
+# ==============================================================================
+# 1. FEKVŐTÁMASZ CSALÁD: pushup (9 gyakorlat)
+# ==============================================================================
+def build_pushup(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "standard")
+    az = rig.ankle_rest_z
+    hand_half_x = float(P.get("hand_x", 0.24))
+    hand_y = float(P.get("hand_y", -0.58))
+    hand_z = 0.035
+    foot_x = float(P.get("foot_x", 0.13))
+    foot_y = float(P.get("foot_y", 0.72))
+    foot_z = az
+
+    if sub == "incline":
+        props.build_bench(incline_deg=0.0, center_y=-0.62, bench_h=0.45)
+        hand_z = 0.48
+        foot_y = 0.68
+    elif sub == "decline":
+        props.build_bench(incline_deg=0.0, center_y=0.76, bench_h=0.45)
+        foot_z = 0.45 + az
+        foot_y = 0.74
+    elif sub == "modified":
+        # Térdelős fekvőtámasz: térd a padlón z=0.06, boka mögötte
+        foot_y = 0.78
+        foot_z = 0.24
+    elif sub == "pike":
+        hand_y = -0.42
+        foot_y = 0.42
+    elif sub == "diamond":
+        hand_half_x = 0.055
+    elif sub == "close":
+        hand_half_x = 0.13
+    elif sub == "archer":
+        hand_half_x = 0.44
+    elif sub == "pseudo_planche":
+        hand_y = -0.34
+
+    rig.curl_fingers(deg=4.0, thumb_deg=8.0)
+
+    # Tenyér a talajon/padon, ujjak előre (-Y)
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        hx = sx * hand_half_x
+        if sub == "diamond":
+            fdir = (-sx * 0.45, -0.89, 0.0)
+        elif sub == "pseudo_planche":
+            fdir = (sx * 0.35, 0.93, 0.0)
+        elif sub == "archer":
+            fdir = (sx * 0.55, -0.83, 0.0)
+        else:
+            fdir = (0.0, -1.0, 0.0)
+        rig.hand_t[s].location = (hx, hand_y, hand_z)
+        rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, (0.0, 0.0, -1.0))
+
+        rig.foot_t[s].location = (sx * foot_x, foot_y, foot_z)
+        # Fekvőtámaszban a lábujj a talajon van, talp hátrafelé (+Y) néz
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+        rig.pole[f"knee.{s}"].location = (
+            sx * foot_x,
+            0.28 if sub == "modified" else 0.22,
+            0.06 if sub == "modified" else 0.22,
+        )
+
+    if sub == "archer":
+        tl = _alternate_timeline(P)
+        for frame, uL, uR in tl:
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            drop = 0.24 * max(uL, uR)
+            shift_x = 0.18 * (uL - uR)
+            hip_z = 0.48 - drop * 0.55
+            pitch = 83.0 + drop * 28.0
+            rig.set_root_transform((shift_x, 0.14, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(spine_pitch_deg=-4.0, head_pitch_deg=-35.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.pole[f"elbow.{s}"].location = (sx * 0.58, hand_y + 0.24, hand_z + 0.22)
+            rig.keyframe_all(frame)
+    else:
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            if sub == "incline":
+                hip_z = _lerp(0.66, 0.44, u)
+                pitch = _lerp(66.0, 82.0, u)
+                hip_y = _lerp(0.10, 0.06, u)
+            elif sub == "decline":
+                hip_z = _lerp(0.62, 0.34, u)
+                pitch = _lerp(94.0, 106.0, u)
+                hip_y = 0.12
+            elif sub == "modified":
+                hip_z = _lerp(0.42, 0.20, u)
+                pitch = _lerp(72.0, 86.0, u)
+                hip_y = 0.06
+            elif sub == "pike":
+                hip_z = _lerp(0.84, 0.72, u)
+                pitch = _lerp(122.0, 134.0, u)
+                hip_y = _lerp(0.06, -0.04, u)
+            else:
+                hip_z = _lerp(0.48, 0.24, u)
+                pitch = _lerp(82.0, 93.0, u)
+                hip_y = 0.12
+
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(spine_pitch_deg=-3.0, head_pitch_deg=-38.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                flare = 0.22 if sub in ("close", "diamond", "pseudo_planche") else 0.38
+                rig.pole[f"elbow.{s}"].location = (sx * flare, hand_y + 0.35, hand_z + 0.26)
+            rig.keyframe_all(frame)
+
+    rig.smooth_fcurves()
+    rig.setup_camera(
+        default_loc=(2.35, -1.75, 0.85) if sub not in ("diamond", "archer") else (0.95, -2.15, 0.72),
+        default_aim=(0.0, 0.05, 0.36),
+        default_lens=42,
+    )
+    return []
+
+
+# ==============================================================================
+# 2. STATIKUS TALAJTARTÁSOK: hold-floor (4 gyakorlat – mesterséges ismétlés nélkül)
+# ==============================================================================
+def build_hold_floor(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "plank")
+    P.setdefault("frames", 96)
+    rig.scn.frame_end = int(P["frames"])
+    az = rig.ankle_rest_z
+
+    # Finom izometrikus légzés-mikromozgás (nincs hamis rep-ciklus)
+    frames = int(P["frames"])
+    sample_frames = [1, frames // 4, frames // 2, (3 * frames) // 4, frames + 1]
+
+    if sub == "plank":
+        rig.curl_fingers(deg=35.0, thumb_deg=25.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.14, -0.68, 0.045)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
+            rig.foot_t[s].location = (sx * 0.13, 0.74, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.36, 0.04)
+            rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.25, 0.25)
+
+        for f in sample_frames:
+            breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.14, 0.34 + breath), pitch_deg=88.0)
+            rig.pose_spine_and_head(spine_pitch_deg=-2.0, head_pitch_deg=-42.0)
+            rig.keyframe_all(f)
+
+    elif sub == "side_plank":
+        rig.curl_fingers(deg=30.0, thumb_deg=20.0)
+        # Jobb alkaron támaszkodik (roll = -90 fok)
+        rig.hand_t["R"].location = (0.0, -0.58, 0.045)
+        rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (-1.0, 0.0, 0.0), (0.0, 0.0, -1.0))
+        rig.pole["elbow.R"].location = (0.0, -0.28, 0.04)
+
+        rig.hand_t["L"].location = (0.0, 0.08, 0.56)
+        rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs("L", (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
+        rig.pole["elbow.L"].location = (-0.18, 0.05, 0.62)
+
+        for s, z_off in (("R", 0.0), ("L", 0.09)):
+            rig.foot_t[s].location = (0.0, 0.78, az + z_off)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0))
+            rig.pole[f"knee.{s}"].location = (-0.30, 0.32, 0.28 + z_off)
+
+        for f in sample_frames:
+            breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.12, 0.38 + breath), pitch_deg=86.0, roll_deg=-86.0)
+            rig.pose_spine_and_head(head_pitch_deg=-10.0)
+            rig.keyframe_all(f)
+
+    elif sub == "hollow_hold":
+        rig.curl_fingers(deg=12.0, thumb_deg=15.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.16, 0.76, 0.36)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.35), (-sx, 0.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.24, 0.45, 0.22)
+            rig.foot_t[s].location = (sx * 0.12, -0.78, 0.34)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.85, 0.52), (0.0, 0.52, 0.85))
+            rig.pole[f"knee.{s}"].location = (sx * 0.14, -0.35, 0.24)
+
+        for f in sample_frames:
+            breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.0, 0.11 + breath), pitch_deg=-82.0)
+            rig.pose_spine_and_head(spine_pitch_deg=-22.0, head_pitch_deg=-26.0)
+            rig.keyframe_all(f)
+
+    elif sub == "superman_hold":
+        rig.curl_fingers(deg=12.0, thumb_deg=15.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.18, -0.82, 0.32)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.3), (0.0, 0.0, -1.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.26, -0.45, 0.20)
+            rig.foot_t[s].location = (sx * 0.14, 0.82, 0.30)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.3, -0.95), (0.0, 0.95, 0.3))
+            rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.42, 0.14)
+
+        for f in sample_frames:
+            breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.0, 0.11 + breath), pitch_deg=92.0)
+            rig.pose_spine_and_head(spine_pitch_deg=-24.0, head_pitch_deg=-20.0)
+            rig.keyframe_all(f)
+
+    rig.smooth_fcurves()
+    rig.setup_camera(default_loc=(2.35, -1.75, 0.72), default_aim=(0.0, 0.0, 0.26), default_lens=42)
+    return []
+
+
+# ==============================================================================
+# 3. TALAJOS ÉS NÉGYKÉZLÁB TÖRZSGYAKORLATOK: core-floor, core-quadruped, core-rotation (5)
+# ==============================================================================
+def build_core(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "crunch")
+    az = rig.ankle_rest_z
+
+    if tpl == "core-floor":
+        if sub == "crunch":
+            rig.curl_fingers(deg=25.0, thumb_deg=20.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.16, -0.58, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.18, -0.38, 0.56)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.05, 0.10), pitch_deg=-88.0)
+                curl = _lerp(-6.0, -34.0, u)
+                rig.pose_spine_and_head(spine_pitch_deg=curl, head_pitch_deg=-22.0)
+                # Kezek a halántéknál / tarkó mellett
+                head_pos = rig.aw @ rig.arm.pose.bones["head"].head
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.13, head_pos.y + 0.02, head_pos.z + 0.06)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.2), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.36, head_pos.y, head_pos.z - 0.05)
+                rig.keyframe_all(frame)
+
+        elif sub == "reverse_crunch":
+            rig.curl_fingers(deg=8.0, thumb_deg=12.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, 0.18, 0.03)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, 0.22, 0.08)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.05, _lerp(0.10, 0.22, u)), pitch_deg=_lerp(-88.0, -112.0, u))
+                rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, -24.0, u), head_pitch_deg=-15.0)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.foot_t[s].location = (sx * 0.14, _lerp(-0.48, -0.14, u), _lerp(0.32, 0.62, u))
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.7, 0.7), (0.0, 0.7, 0.7))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.16, _lerp(-0.34, 0.02, u), _lerp(0.56, 0.76, u))
+                rig.keyframe_all(frame)
+
+        elif sub == "dead_bug":
+            rig.curl_fingers(deg=12.0, thumb_deg=15.0)
+            for frame, uL, uR in _alternate_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.05, 0.10), pitch_deg=-88.0)
+                rig.pose_spine_and_head(spine_pitch_deg=-8.0, head_pitch_deg=-14.0)
+                # uL > 0: bal kar + jobb láb nyújt; uR > 0: jobb kar + bal láb nyújt
+                for s, sx, u_arm, u_leg in (("L", 1.0, uL, uR), ("R", -1.0, uR, uL)):
+                    rig.hand_t[s].location = (
+                        sx * 0.18,
+                        _lerp(0.36, 0.88, u_arm),
+                        _lerp(0.68, 0.16, u_arm),
+                    )
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
+                        s, (0.0, _lerp(0.0, 1.0, u_arm), _lerp(1.0, 0.0, u_arm)), (-sx, 0.0, 0.0)
+                    )
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.24, 0.42, 0.34)
+                    rig.foot_t[s].location = (
+                        sx * 0.15,
+                        _lerp(-0.46, -0.84, u_leg),
+                        _lerp(0.46, 0.16, u_leg),
+                    )
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.7, 0.7), (0.0, 0.7, 0.7))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.22, _lerp(0.52, 0.22, u_leg))
+                rig.keyframe_all(frame)
+
+    elif tpl == "core-quadruped":  # bird-dog
+        rig.curl_fingers(deg=6.0, thumb_deg=10.0)
+        for frame, uL, uR in _alternate_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.24, 0.56), pitch_deg=88.0)
+            rig.pose_spine_and_head(spine_pitch_deg=-3.0, head_pitch_deg=-35.0)
+            for s, sx, u_arm, u_leg in (("L", 1.0, uL, uR), ("R", -1.0, uR, uL)):
+                # Támaszkodó vs kinyújtott kar
+                rig.hand_t[s].location = (
+                    sx * 0.18,
+                    _lerp(-0.34, -0.88, u_arm),
+                    _lerp(0.035, 0.58, u_arm),
+                )
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
+                    s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0) if u_arm < 0.5 else (-sx, 0.0, 0.0)
+                )
+                rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.15, 0.32)
+
+                # Támaszkodó térd/láb vs hátranyújtott láb
+                rig.foot_t[s].location = (
+                    sx * 0.15,
+                    _lerp(0.62, 0.98, u_leg),
+                    _lerp(az, 0.56, u_leg),
+                )
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.16, _lerp(0.24, 0.62, u_leg), _lerp(0.06, 0.54, u_leg))
+            rig.keyframe_all(frame)
+
+    elif tpl == "core-rotation":  # russian-twist
+        rig.curl_fingers(deg=55.0, thumb_deg=45.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.13, -0.56, 0.22)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.85, 0.52), (0.0, 0.52, 0.85))
+            rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.34, 0.48)
+
+        for frame, uL, uR in _alternate_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.05, 0.14), pitch_deg=-36.0)
+            yaw = 38.0 * (uL - uR)
+            rig.pose_spine_and_head(spine_pitch_deg=-10.0, spine_yaw_deg=yaw, head_yaw_deg=yaw * 0.6)
+            rad = math.radians(yaw)
+            hx = -0.32 * math.sin(rad)
+            hy = -0.36 * math.cos(rad)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (hx + sx * 0.04, hy, 0.42)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (hx + sx * 0.24, hy + 0.16, 0.34)
+            rig.keyframe_all(frame)
+
+    rig.smooth_fcurves()
+    rig.setup_camera(
+        default_loc=(0.85, -2.25, 1.05) if tpl == "core-rotation" else (2.35, -1.75, 0.78),
+        default_aim=(0.0, 0.0, 0.28),
+        default_lens=44,
+    )
+    return []
+
+
+# ==============================================================================
+# 4. CSÍPŐHÍD CSALÁD: bridge (3 gyakorlat)
+# ==============================================================================
+def build_bridge(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "glute_bridge")
+    az = rig.ankle_rest_z
+    extra = []
+
+    bar = None
+    if sub == "hip_thrust":
+        props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.44)
+        bar = props.build_barbell("EQ_Barbell", bar_len=2.05, plate_radius=0.19)
+        extra.append(bar)
+        rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+    else:
+        rig.curl_fingers(deg=8.0, thumb_deg=12.0)
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        if sub == "single_leg" and s == "L":
+            continue
+        rig.foot_t[s].location = (sx * 0.18, -0.56, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.20, -0.44, 0.56)
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        if sub == "hip_thrust":
+            hip_z = _lerp(0.22, 0.46, u)
+            pitch = _lerp(-58.0, -88.0, u)
+            rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-18.0, 0.0, u), head_pitch_deg=-18.0)
+            bar.location = (0.0, -0.04, hip_z + 0.11)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.34, -0.04, hip_z + 0.11)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.42, 0.24, hip_z + 0.18)
+        else:
+            hip_z = _lerp(0.11, 0.34, u)
+            pitch = _lerp(-88.0, -68.0, u)
+            rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(-4.0, 12.0, u), head_pitch_deg=-14.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.25, 0.16, 0.035)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, 0.24, 0.08)
+            if sub == "single_leg":
+                rig.foot_t["L"].location = (0.18, _lerp(-0.56, -0.82, u), _lerp(0.32, 0.64, u))
+                rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -0.7, 0.7), (0.0, 0.7, 0.7))
+                rig.pole["knee.L"].location = (0.19, -0.44, _lerp(0.56, 0.72, u))
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.75, 0.78), default_aim=(0.0, -0.10, 0.32), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 5. PADOS / TALAJOS NYOMÁS, TÁROGATÁS, ÁTHÚZÁS, KOPONYATÖRŐ (12 gyakorlat)
+# ==============================================================================
+def build_bench_work(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "barbell_flat")
+    incline_deg = float(P.get("incline_deg", 32.0 if "incline" in sub else 0.0))
+    on_floor = tpl == "press-floor"
+    az = rig.ankle_rest_z
+    extra = []
+
+    bench_h = 0.08 if on_floor else 0.45
+    if not on_floor:
+        props.build_bench(incline_deg=incline_deg, center_y=0.14, bench_h=0.45)
+
+    use_bar = "barbell" in sub or sub in ("close_grip", "lying_ez")
+    ez_bar = sub == "lying_ez"
+    single_arm = "single_arm" in sub
+    two_hand_single_db = tpl == "pullover"
+
+    bar = None
+    dbs = {}
+    if use_bar:
+        bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.165, ez_bar=ez_bar)
+        extra.append(bar)
+    elif two_hand_single_db:
+        db = props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"], head_radius=0.075, handle_len=0.15)
+        extra.append(db)
+    else:
+        for s in (("L",) if single_arm else ("L", "R")):
+            dbs[s] = props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s])
+            extra.append(dbs[s])
+
+    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+
+    # Lábak a padlón a pad két oldalán
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.24, -0.58 if not on_floor else -0.68, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.26, -0.54, 0.52)
+
+    inc_rad = math.radians(incline_deg)
+    hip_y = -0.14
+    hip_z = 0.11 if on_floor else 0.50
+    pitch = -(90.0 - incline_deg)
+
+    # Váll pozíció becslése a padon
+    sh_y = hip_y + 0.44 * math.cos(inc_rad)
+    sh_z = hip_z + 0.44 * math.sin(inc_rad) + 0.06
+
+    grip_x = 0.22 if sub == "close_grip" else (0.36 if use_bar else 0.30)
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=pitch)
+        rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-12.0, scap_retract_deg=8.0)
+
+        if tpl in ("press-bench", "press-floor"):
+            # u=0: lent a mellkasnál; u=1: kinyomva felfelé
+            z_bot = sh_z + (0.14 if on_floor else 0.16)
+            z_top = sh_z + 0.50
+            y_bot = sh_y - 0.02
+            y_top = sh_y - 0.06
+            cur_z = _lerp(z_bot, z_top, u)
+            cur_y = _lerp(y_bot, y_top, u)
+
+            if bar is not None:
+                bar.location = (0.0, cur_y, cur_z)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                us = 0.0 if (single_arm and s == "R") else u
+                if single_arm and s == "R":
+                    rig.hand_t[s].location = (sx * 0.24, hip_y + 0.05, hip_z + 0.06)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.28, hip_y + 0.15, hip_z + 0.08)
+                else:
+                    gx = _lerp(grip_x, grip_x * (0.72 if not use_bar else 1.0), us)
+                    rig.hand_t[s].location = (sx * gx, cur_y, cur_z)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.44, cur_y - 0.12, sh_z - 0.06)
+
+        elif tpl == "fly-bench":
+            # Tárogatás széles köríven (u=0: nyitott ív oldalt; u=1: zárt mellkas fölött)
+            ang = _lerp(math.radians(72.0), math.radians(10.0), u)
+            arm_l = 0.54
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                hx = sx * (0.14 + arm_l * math.sin(ang))
+                hz = sh_z + arm_l * math.cos(ang)
+                rig.hand_t[s].location = (hx, sh_y - 0.02, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (hx + sx * 0.08, sh_y - 0.06, hz - 0.12)
+
+        elif tpl == "pullover":
+            # Áthúzás fej mögé (u=0: mellkas fölött; u=1: fej mögé leengedve)
+            ang = _lerp(math.radians(5.0), math.radians(78.0), u)
+            arm_l = 0.54
+            hy = sh_y + arm_l * math.sin(ang)
+            hz = sh_z + arm_l * math.cos(ang)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.055, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.22, hy - 0.06, hz - 0.10)
+
+        elif tpl == "extension-lying":
+            # Koponyatörő: felkar enyhén hátradöntve fixen, alkar hajlik homlok/fej mögé (u=0: fenn, u=1: lent)
+            el_y = sh_y + 0.08
+            el_z = sh_z + 0.30
+            hy = _lerp(sh_y + 0.04, sh_y + 0.34, u)
+            hz = _lerp(sh_z + 0.56, sh_z + 0.16, u)
+            if bar is not None:
+                bar.location = (0.0, hy, hz)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.16, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.19, el_y + 0.18, el_z)
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (1.65, -2.25, 1.15) if tpl == "fly-bench" else (2.45, -1.65, 1.18)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.10, 0.62), default_lens=44)
+    return extra
+
+
+# ==============================================================================
+# 6. FEJ FÖLÉ NYOMÁS ÉS FEJ MÖGÖTTI TRICEPSZ (6 gyakorlat)
+# ==============================================================================
+def build_overhead(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "db_ohp")
+    az = rig.ankle_rest_z
+    extra = []
+
+    bar = None
+    if sub == "barbell_ohp":
+        bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.165)
+        extra.append(bar)
+    elif sub == "kb_press":
+        kb = props.build_kettlebell("EQ_Kettlebell.L", parent=rig.hand_rot["L"])
+        extra.append(kb)
+    elif sub == "single_db_ohp":
+        db = props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"])
+        extra.append(db)
+    elif tpl == "extension-overhead":
+        db = props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"], head_radius=0.075, handle_len=0.15)
+        extra.append(db)
+    else:
+        for s in ("L", "R"):
+            extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+
+    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.17, 0.0, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.19, -0.95, 0.50)
+
+    single_arm = sub in ("kb_press", "single_db_ohp")
+    arnold = sub == "arnold"
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=1.0)
+        rig.pose_spine_and_head(spine_pitch_deg=-3.0, head_pitch_deg=4.0)
+
+        if tpl == "press-overhead":
+            hz = _lerp(1.48, 2.02, u)
+            if bar is not None:
+                bar.location = (0.0, -0.14, hz)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if single_arm and s == "R":
+                    rig.hand_t[s].location = (sx * 0.26, -0.02, 0.90)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.25, 1.15)
+                else:
+                    if arnold:
+                        # Arnold press: lent áll előtt tenyér befelé, fent tenyér előre
+                        hx = sx * _lerp(0.14, 0.26, u)
+                        hy = _lerp(-0.22, -0.08, u)
+                        p_dir = (
+                            -sx * math.cos(u * math.pi / 2.0),
+                            -math.sin(u * math.pi / 2.0),
+                            0.0,
+                        )
+                        el_loc = (sx * _lerp(0.16, 0.38, u), _lerp(-0.28, 0.06, u), _lerp(1.22, 1.66, u))
+                    else:
+                        gx = 0.34 if bar is not None else 0.27
+                        hx = sx * _lerp(gx, gx * (0.78 if bar is None else 1.0), u)
+                        hy = _lerp(-0.14, -0.07, u)
+                        p_dir = (0.0, -1.0, 0.0) if sub != "kb_press" else (-sx * 0.6, -0.8, 0.0)
+                        el_loc = (sx * 0.36, -0.12, _lerp(1.22, 1.66, u))
+
+                    rig.hand_t[s].location = (hx, hy, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), p_dir)
+                    rig.pole[f"elbow.{s}"].location = el_loc
+
+        elif tpl == "extension-overhead":
+            # Fej mögötti tricepsznyújtás: u=0 fent, u=1 fej mögött lent
+            hz = _lerp(1.98, 1.54, u)
+            hy = _lerp(-0.02, 0.16, u)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.055, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.16, -0.06, 1.72)
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (2.35, -1.75, 1.38) if tpl == "extension-overhead" else (1.35, -2.55, 1.42)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.0, 1.22), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 7. OLDAL-/ELŐREEMELÉS ÉS VÁLLVONOGATÁS (4 gyakorlat)
+# ==============================================================================
+def build_raise_shrug(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "lateral")
+    az = rig.ankle_rest_z
+    extra = []
+
+    for s in ("L", "R"):
+        extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+
+    rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+    hinge_deg = 52.0 if tpl == "raise-hinge" else 2.0
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.17, 0.0, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.19, -0.95, 0.48)
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.0, 0.94 if hinge_deg > 10 else 0.96), pitch_deg=hinge_deg)
+        rig.pose_spine_and_head(
+            spine_pitch_deg=0.0,
+            head_pitch_deg=-18.0 if hinge_deg > 10 else 0.0,
+            scap_elevate_deg=14.0 * u if tpl == "shrug" else 0.0,
+        )
+
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            if tpl == "raise-free":
+                if sub == "front":
+                    ang = _lerp(math.radians(8.0), math.radians(88.0), u)
+                    hx = sx * 0.22
+                    hy = -0.06 - 0.52 * math.sin(ang)
+                    hz = 1.44 - 0.52 * math.cos(ang)
+                    fdir = (0.0, -math.sin(ang), -math.cos(ang))
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (sx * 0.26, hy + 0.18, hz + 0.05)
+                else:
+                    ang = _lerp(math.radians(10.0), math.radians(84.0), u)
+                    hx = sx * (0.20 + 0.52 * math.sin(ang))
+                    hy = -0.08
+                    hz = 1.44 - 0.52 * math.cos(ang)
+                    fdir = (sx * math.sin(ang), 0.0, -math.cos(ang))
+                    pdir = (-sx * math.cos(ang), 0.0, -math.sin(ang))
+                    el = (hx, 0.12, hz + 0.06)
+            elif tpl == "raise-hinge":
+                ang = _lerp(math.radians(10.0), math.radians(82.0), u)
+                hx = sx * (0.18 + 0.50 * math.sin(ang))
+                hy = -0.34
+                hz = 1.16 - 0.50 * math.cos(ang)
+                fdir = (sx * math.sin(ang), 0.0, -math.cos(ang))
+                pdir = (-sx * math.cos(ang), 0.0, -math.sin(ang))
+                el = (hx, -0.14, hz + 0.08)
+            else:  # shrug
+                hx = sx * 0.25
+                hy = -0.04
+                hz = _lerp(0.88, 0.95, u)
+                fdir = (0.0, 0.0, -1.0)
+                pdir = (-sx, 0.0, 0.0)
+                el = (sx * 0.30, 0.25, 1.18)
+
+            rig.hand_t[s].location = (hx, hy, hz)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
+            rig.pole[f"elbow.{s}"].location = el
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    if tpl == "raise-hinge":
+        cam_loc = (-1.65, 2.25, 1.38)
+    elif sub == "front":
+        cam_loc = (2.35, -1.65, 1.25)
+    else:
+        cam_loc = (1.35, -2.45, 1.28)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.0, 1.05), default_lens=44)
+    return extra
+
+
+# ==============================================================================
+# 8. BICEPSZHAJLÍTÁSOK: curl-free, curl-supported (6 gyakorlat)
+# ==============================================================================
+def build_curl(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "db_curl")
+    az = rig.ankle_rest_z
+    extra = []
+
+    bar = None
+    if sub == "barbell":
+        bar = props.build_barbell("EQ_Barbell", bar_len=1.50, plate_radius=0.13)
+        extra.append(bar)
+    elif sub == "preacher":
+        props.build_preacher_bench()
+        bar = props.build_barbell("EQ_Barbell", bar_len=1.40, plate_radius=0.12, ez_bar=True)
+        extra.append(bar)
+    elif sub == "concentration":
+        props.build_bench(incline_deg=0.0, center_y=0.22, bench_h=0.45)
+        extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
+    else:
+        for s in ("L", "R"):
+            extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+
+    rig.curl_fingers(deg=68.0, thumb_deg=52.0)
+
+    if tpl == "curl-free":
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.16, 0.0, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.18, -0.95, 0.50)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=1.0)
+            rig.pose_spine_and_head()
+
+            # Könyök a törzs mellett: y=-0.03, z=1.14, alkar hossza ~0.27 m
+            ang = _lerp(math.radians(12.0), math.radians(138.0), u)
+            fa_l = 0.27
+            hy = -0.03 - fa_l * math.sin(ang)
+            hz = 1.14 - fa_l * math.cos(ang)
+            if bar is not None:
+                bar.location = (0.0, hy, hz)
+
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if sub == "cross_hammer":
+                    hx = sx * _lerp(0.24, 0.04, u)
+                    fdir = (-sx * 0.35 * u, -math.sin(ang), -math.cos(ang))
+                    pdir = (-sx, 0.0, 0.0)
+                elif sub == "hammer":
+                    hx = sx * 0.24
+                    fdir = (0.0, -math.sin(ang), -math.cos(ang))
+                    pdir = (-sx, 0.0, 0.0)
+                else:
+                    hx = sx * 0.25
+                    fdir = (0.0, -math.sin(ang), -math.cos(ang))
+                    pdir = (0.0, -math.cos(ang), math.sin(ang))
+
+                rig.hand_t[s].location = (hx, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
+                rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.24, 1.14)
+            rig.keyframe_all(frame, extra)
+
+    else:  # curl-supported (concentration, preacher)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.24, -0.36 if sub == "concentration" else -0.22, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.28, -0.42, 0.50)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            if sub == "concentration":
+                rig.set_root_transform((0.0, 0.14, 0.52), pitch_deg=26.0)
+                rig.pose_spine_and_head(spine_pitch_deg=8.0, head_pitch_deg=-18.0)
+                ang = _lerp(math.radians(15.0), math.radians(130.0), u)
+                fa_l = 0.27
+                hy = -0.30 - 0.14 * math.sin(ang)
+                hz = 0.66 - fa_l * math.cos(ang)
+                rig.hand_t["L"].location = (0.18, hy, hz)
+                rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs(
+                    "L", (0.0, -math.sin(ang), -math.cos(ang)), (0.0, -math.cos(ang), math.sin(ang))
+                )
+                rig.pole["elbow.L"].location = (0.20, -0.24, 0.66)
+                # Jobb kéz a jobb combon támaszkodik
+                rig.hand_t["R"].location = (-0.24, -0.32, 0.52)
+                rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole["elbow.R"].location = (-0.34, -0.14, 0.72)
+            else:  # preacher curl
+                rig.set_root_transform((0.0, 0.28, 0.54), pitch_deg=14.0)
+                rig.pose_spine_and_head(spine_pitch_deg=4.0, head_pitch_deg=-10.0)
+                ang = _lerp(math.radians(38.0), math.radians(125.0), u)
+                fa_l = 0.27
+                hy = -0.24 - fa_l * math.cos(ang)
+                hz = 0.76 + fa_l * math.sin(ang)
+                bar.location = (0.0, hy, hz)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.19, hy, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
+                        s, (0.0, -math.cos(ang), math.sin(ang)), (0.0, math.sin(ang), math.cos(ang))
+                    )
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.20, -0.20, 0.72)
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (2.25, -1.65, 1.05) if tpl == "curl-supported" else (1.35, -2.35, 1.18)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, -0.05, 0.98 if tpl == "curl-free" else 0.72), default_lens=44)
+    return extra
+
+
+# ==============================================================================
+# 9. EVEZÉSEK + TRICEPSZ LÓRÚGÁS (8 gyakorlat: row-free, row-supported, row-inverted, row-landmine, extension-hinge)
+# ==============================================================================
+def build_rows_and_kickback(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "barbell_row")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if tpl == "row-landmine":
+        # T-rúd / landmine evezés (P0-01 kompatibilis)
+        r_h = float(P.get("handle_r", 1.85))
+        drop = float(P.get("handle_drop", 0.06))
+        pz = float(P.get("pivot_z", 0.06))
+        bar_len = float(P.get("bar_len", 2.32))
+        plate_r = float(P.get("plate_r", 2.19))
+        gy0 = -0.36
+        gz0 = 0.62
+        s0 = (gz0 + drop - pz) / r_h
+        th0 = math.asin(s0)
+        pivot_y = gy0 + r_h * math.cos(th0)
+        th1 = math.asin((gz0 + float(P.get("top_rise", 0.16)) + drop - pz) / r_h)
+
+        pivot = props.empty("EQ_Pivot", (0.0, pivot_y, pz))
+        bar = props.cylinder("EQ_Bar", 0.0145, bar_len, axis="Y", parent=pivot, mat_key="steel", center_origin=False)
+        sleeve = props.cylinder("EQ_Sleeve", 0.025, 0.28, axis="Y", loc=(0.0, -(bar_len - 0.28), 0.0), parent=pivot, mat_key="steel", center_origin=False)
+        plate = props.cylinder("EQ_Plate", 0.165, 0.045, axis="Y", loc=(0.0, -(plate_r - 0.0225), 0.0), parent=pivot, mat_key="rubber", verts=64, center_origin=False)
+        hinge = props.empty("EQ_HandleHinge", (0.0, -r_h, 0.0), parent=pivot, size=0.04)
+        props.box("EQ_Handle", (0.20, 0.05, 0.016), loc=(0.0, 0.0, -drop), parent=hinge, mat_key="dark")
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            props.cylinder(f"EQ_Grip.{s}", 0.016, 0.13, axis="Y", loc=(sx * 0.085, 0.0, -drop), parent=hinge, mat_key="rubber", verts=20)
+        extra.extend([pivot, hinge])
+
+        rig.curl_fingers(deg=64.0, thumb_deg=60.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.26, -0.10, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.40, -1.10, 0.45)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            th = _lerp(th0, th1, u)
+            pivot.rotation_euler = (-th, 0.0, 0.0)
+            hinge.rotation_euler = (th, 0.0, 0.0)
+            rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=60.0)
+            rig.pose_spine_and_head(head_pitch_deg=-22.0, scap_retract_deg=10.0 * u)
+            bpy.context.view_layer.update()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                g_world = hinge.matrix_world @ Vector((sx * 0.085, 0.0, -drop))
+                rig.hand_t[s].location = g_world + Vector((sx * 0.025, 0.02, 0.08))
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.3, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.85, 1.05)
+            rig.keyframe_all(frame, extra)
+
+    elif tpl == "row-free":
+        bar = None
+        if sub in ("barbell", "pendlay"):
+            bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.215 if sub == "pendlay" else 0.165)
+            extra.append(bar)
+        else:
+            kb = props.build_kettlebell("EQ_Kettlebell.L", parent=rig.hand_rot["L"])
+            extra.append(kb)
+
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.18, 0.0, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.22, -0.95, 0.45)
+
+        pitch = 76.0 if sub == "pendlay" else 54.0
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            hip_y = 0.18 if sub == "pendlay" else 0.14
+            hip_z = 0.72 if sub == "pendlay" else 0.84
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(head_pitch_deg=-24.0, scap_retract_deg=10.0 * u)
+
+            z_bot = 0.29 if sub == "pendlay" else 0.58
+            z_top = 0.64 if sub == "pendlay" else 0.84
+            hy = -0.34
+            hz = _lerp(z_bot, z_top, u)
+            if bar is not None:
+                bar.location = (0.0, hy, hz)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if sub == "kb_row" and s == "R":
+                    rig.hand_t[s].location = (sx * 0.22, -0.26, 0.56)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.28, 0.05, 0.78)
+                else:
+                    gx = 0.32 if bar is not None else 0.20
+                    rig.hand_t[s].location = (sx * gx, hy, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
+                        s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0) if bar is not None else (-sx, 0.0, 0.0)
+                    )
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.34, 0.35, 1.08)
+            rig.keyframe_all(frame, extra)
+
+    elif tpl in ("row-supported", "extension-hinge"):
+        if sub == "chest_supported":
+            props.build_bench(incline_deg=35.0, center_y=-0.10, bench_h=0.45)
+            for s in ("L", "R"):
+                extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.24, 0.42, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.26, 0.14, 0.48)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.12, 0.56), pitch_deg=55.0)
+                rig.pose_spine_and_head(head_pitch_deg=-22.0, scap_retract_deg=10.0 * u)
+                hz = _lerp(0.36, 0.66, u)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.24, -0.34, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.05, 0.96)
+                rig.keyframe_all(frame, extra)
+        else:
+            # Egykezes támaszos evezés vagy tricepsz kickback padon
+            props.build_bench(incline_deg=0.0, center_y=-0.15, bench_h=0.45)
+            extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+
+            rig.foot_t["L"].location = (0.28, 0.16, az)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (0.30, -0.25, 0.48)
+            # Jobb térd a padon, jobb kéz a padon
+            rig.foot_t["R"].location = (-0.08, 0.36, 0.46)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.pole["knee.R"].location = (-0.08, -0.05, 0.48)
+            rig.hand_t["R"].location = (-0.08, -0.46, 0.48)
+            rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+            rig.pole["elbow.R"].location = (-0.14, -0.24, 0.76)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.08, 0.04, 0.86), pitch_deg=76.0)
+                rig.pose_spine_and_head(head_pitch_deg=-26.0, scap_retract_deg=8.0 * u if tpl == "row-supported" else 0.0)
+                if tpl == "extension-hinge":
+                    # Kickback: felkar vízszintesen hátul, alkar hátranyúlik
+                    ang = _lerp(math.radians(8.0), math.radians(86.0), u)
+                    fa_l = 0.27
+                    hy = -0.04 + fa_l * math.sin(ang)
+                    hz = 0.84 - fa_l * math.cos(ang)
+                    rig.hand_t["L"].location = (0.24, hy, hz)
+                    rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs("L", (0.0, math.sin(ang), -math.cos(ang)), (-1.0, 0.0, 0.0))
+                    rig.pole["elbow.L"].location = (0.25, 0.18, 0.92)
+                else:
+                    hz = _lerp(0.42, 0.74, u)
+                    rig.hand_t["L"].location = (0.24, -0.32, hz)
+                    rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs("L", (0.0, 0.0, -1.0), (-1.0, 0.0, 0.0))
+                    rig.pole["elbow.L"].location = (0.28, 0.14, 1.02)
+                rig.keyframe_all(frame, extra)
+
+    elif tpl == "row-inverted":
+        props.build_rack_and_bar(bar_z=0.92, width=1.18, y_pos=-0.24)
+        rig.curl_fingers(deg=68.0, thumb_deg=55.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.28, -0.24, 0.92)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.foot_t[s].location = (sx * 0.14, -1.16, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.5, 0.86), (0.0, 0.86, 0.5))
+            rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.82, 0.34)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            hip_z = _lerp(0.28, 0.54, u)
+            pitch = _lerp(-64.0, -48.0, u)
+            rig.set_root_transform((0.0, -0.46, hip_z), pitch_deg=pitch)
+            rig.pose_spine_and_head(head_pitch_deg=-16.0, scap_retract_deg=10.0 * u)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.pole[f"elbow.{s}"].location = (sx * 0.36, -0.10, hip_z - 0.12)
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.45, -1.75, 1.15), default_aim=(0.0, -0.10, 0.68), default_lens=44)
+    return extra
+
+
+# ==============================================================================
+# 10. GUGGOLÁS ÉS FELHÚZÁS CSALÁD: squat-free, squat-bar, hinge-bar, hinge-free, hinge-supported (18)
+# ==============================================================================
+def build_squat_and_hinge(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "bodyweight_squat")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if tpl == "hinge-supported":  # 45 fokos hátpad
+        props.build_hyperextension_bench(45.0)
+        rig.curl_fingers(deg=15.0, thumb_deg=15.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.15, 0.48, 0.18)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.7, -0.7), (0.0, 0.7, -0.7))
+            rig.pole[f"knee.{s}"].location = (sx * 0.16, 0.18, 0.52)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            # u=0: lent meghajolva; u=1: egyenes 45°-os vonalban
+            pitch = _lerp(96.0, 46.0, u)
+            rig.set_root_transform((0.0, -0.10, 0.82), pitch_deg=pitch)
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(12.0, 0.0, u), head_pitch_deg=-18.0)
+            sh_y = -0.10 - 0.44 * math.sin(math.radians(pitch))
+            sh_z = 0.82 + 0.44 * math.cos(math.radians(pitch))
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (-sx * 0.08, sh_y - 0.12, sh_z - 0.06)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (-sx, 0.0, 0.0), (0.0, 1.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, sh_y - 0.10, sh_z - 0.12)
+            rig.keyframe_all(frame, extra)
+
+        rig.smooth_fcurves(extra)
+        rig.setup_camera(default_loc=(2.35, -1.65, 1.08), default_aim=(0.0, 0.05, 0.68), default_lens=44)
+        return extra
+
+    bar = None
+    if tpl in ("squat-bar", "hinge-bar"):
+        if tpl == "squat-bar" or sub == "good_morning":
+            props.build_rack_and_bar(bar_z=1.34, width=1.22, y_pos=0.45, with_safety=True, safety_z=0.78)
+        pr = 0.215 if sub in ("conventional", "sumo") else 0.19
+        bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=pr)
+        extra.append(bar)
+    elif sub == "single_leg_squat":
+        props.cylinder("EQ_SupportPost", 0.025, 1.35, axis="Z", loc=(-0.44, -0.18, 0.675), mat_key="steel")
+    elif sub in ("goblet", "kb_goblet", "kb_deadlift"):
+        if "kb" in sub:
+            extra.append(props.build_kettlebell("EQ_Kettlebell.C", parent=rig.hand_rot["L"]))
+        else:
+            extra.append(props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"]))
+    elif sub in ("db_squat", "db_front_squat", "db_rdl"):
+        for s in ("L", "R"):
+            extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+    elif sub == "single_leg_rdl":
+        extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
+
+    rig.curl_fingers(deg=65.0 if (bar or extra) else 15.0, thumb_deg=50.0)
+
+    stance_x = 0.34 if sub == "sumo" else 0.19
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        if sub == "single_leg_squat" and s == "L":
+            continue
+        if sub == "single_leg_rdl" and s == "L":
+            continue
+        rig.foot_t[s].location = (sx * stance_x, 0.0, az)
+        toe_dir = (sx * 0.25, -0.97, 0.0) if sub == "sumo" else (sx * 0.10, -0.99, 0.0)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe_dir, (0.0, 0.0, 1.0))
+
+    is_squat = tpl.startswith("squat")
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+
+        hip_x = 0.0
+        if is_squat:
+            # u=0: álló; u=1: mély guggolás
+            hip_x = _lerp(-0.08, -0.11, u) if sub == "single_leg_squat" else 0.0
+            hip_z = _lerp(0.96, 0.54 if sub == "single_leg_squat" else 0.50, u)
+            hip_y = _lerp(0.0, 0.20, u)
+            pitch = _lerp(3.0, 32.0, u)
+        else:
+            # Hinge (felhúzás / RDL / good morning): u=0 álló -> u=1 alsó helyzet -> u=0 visszaállás
+            if sub in ("conventional", "sumo"):
+                hip_z = _lerp(0.96, 0.62, u)
+                hip_y = _lerp(0.0, 0.24, u)
+                pitch = _lerp(3.0, 56.0, u)
+            elif sub == "good_morning":
+                hip_z = _lerp(0.96, 0.84, u)
+                hip_y = _lerp(0.0, 0.22, u)
+                pitch = _lerp(3.0, 64.0, u)
+            elif sub == "kb_deadlift":
+                hip_z = _lerp(0.96, 0.72, u)
+                hip_y = _lerp(0.0, 0.22, u)
+                pitch = _lerp(3.0, 54.0, u)
+            else:  # rdl, stiff_leg, db_rdl, single_leg_rdl
+                hip_z = _lerp(0.96, 0.76, u)
+                hip_y = _lerp(0.0, 0.22, u)
+                pitch = _lerp(3.0, 62.0, u)
+
+        rig.set_root_transform((hip_x, hip_y, hip_z), pitch_deg=pitch)
+        rig.pose_spine_and_head(head_pitch_deg=-pitch * 0.45)
+
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.pole[f"knee.{s}"].location = (hip_x + sx * (stance_x + 0.05), _lerp(-0.95, -0.62, u), _lerp(0.48, 0.44, u))
+
+        if sub == "single_leg_squat":
+            rig.foot_t["L"].location = (0.12, _lerp(-0.18, -0.52, u), _lerp(0.14, 0.36, u))
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (0.14, -0.45, _lerp(0.48, 0.44, u))
+        elif sub == "single_leg_rdl":
+            rig.foot_t["L"].location = (0.16, _lerp(0.05, 0.78, u), _lerp(az, 0.76, u))
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.pole["knee.L"].location = (0.17, _lerp(-0.20, 0.42, u), _lerp(0.48, 0.78, u))
+
+        # Eszköz és kéz elhelyezése
+        sh_z = hip_z + 0.46 * math.cos(math.radians(pitch))
+        sh_y = hip_y - 0.46 * math.sin(math.radians(pitch))
+
+        if bar is not None:
+            if sub in ("back_squat", "good_morning"):
+                bz = sh_z + 0.02
+                by = sh_y + 0.11
+                bar.location = (0.0, by, bz)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.36, by, bz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.42, by + 0.32, bz - 0.22)
+            elif sub == "front_squat":
+                bz = sh_z + 0.02
+                by = sh_y - 0.13
+                bar.location = (0.0, by, bz)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.24, by, bz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, by - 0.34, bz - 0.02)
+            else:
+                # Deadlift / RDL rúd a lábak előtt (arm_reach <= 0.55m)
+                bz = _lerp(0.84, 0.34 if sub in ("conventional", "sumo") else 0.44, u)
+                by = -0.18 if sub in ("conventional", "sumo") else -0.20
+                bar.location = (0.0, by, bz)
+                gx = 0.16 if sub == "sumo" else 0.28
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * gx, by, bz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * (gx + 0.06), 0.35, bz + 0.28)
+        elif sub in ("goblet", "kb_goblet"):
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.07, sh_y - 0.18, sh_z - 0.14)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.18, sh_y - 0.05, sh_z - 0.34)
+        elif sub == "db_front_squat":
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.22, sh_y - 0.12, sh_z + 0.02)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.24, sh_y - 0.30, sh_z - 0.14)
+        elif sub in ("db_squat", "db_rdl", "single_leg_rdl"):
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if sub == "single_leg_rdl" and s == "R":
+                    rig.hand_t[s].location = (sx * 0.24, sh_y, sh_z - 0.22)
+                else:
+                    rig.hand_t[s].location = (sx * 0.24, sh_y - 0.12, sh_z - 0.50)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, sh_y + 0.25, sh_z - 0.24)
+        elif sub == "prisoner_squat":
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.12, sh_y + 0.06, sh_z + 0.22)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.38, sh_y + 0.14, sh_z + 0.12)
+        elif sub == "single_leg_squat":
+            # Jobb kéz a támaszoszlopon, bal kar előre egyensúlyoz
+            rig.hand_t["R"].location = (-0.42, -0.18, _lerp(1.06, 0.82, u))
+            rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, 0.0, 1.0), (1.0, 0.0, 0.0))
+            rig.pole["elbow.R"].location = (-0.34, 0.06, sh_z - 0.14)
+            rig.hand_t["L"].location = (0.14, _lerp(-0.12, sh_y - 0.42, u), _lerp(0.90, sh_z - 0.06, u))
+            rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs("L", (0.0, -1.0, 0.0), (-1.0, 0.0, 0.0))
+            rig.pole["elbow.L"].location = (0.22, 0.15, sh_z - 0.20)
+        else:
+            # Bodyweight squat: kar előre egyensúlyoz
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.20, _lerp(-0.10, sh_y - 0.44, u), _lerp(0.88, sh_z - 0.06, u))
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.15, sh_z - 0.20)
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (1.45, -2.55, 1.25) if is_squat else (2.45, -1.75, 1.18)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.05, 0.85), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 11. KITÖRÉS ÉS FELLÉPÉS CSALÁD: lunge-step, lunge-supported (6 gyakorlat)
+# ==============================================================================
+def build_lunge(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "reverse_lunge")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if sub == "bulgarian":
+        props.build_bench(incline_deg=0.0, center_y=0.68, bench_h=0.45)
+    elif sub == "step_up":
+        props.build_plyo_box(loc=(0.0, -0.52, 0.0), size_xyz=(0.64, 0.50, 0.42))
+
+    if sub == "kb_reverse_lunge":
+        extra.append(props.build_kettlebell("EQ_Kettlebell.C", parent=rig.hand_rot["L"]))
+    else:
+        for s in ("L", "R"):
+            extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+
+    rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+
+        if sub == "step_up":
+            hip_y = _lerp(0.0, -0.50, u)
+            hip_z = _lerp(0.96, 1.38, u)
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=6.0)
+            rig.pose_spine_and_head()
+            rig.foot_t["L"].location = (0.16, -0.48, 0.42 + az)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (0.18, -0.85, _lerp(0.68, 0.90, u))
+            rig.foot_t["R"].location = (-0.16, _lerp(0.0, -0.48, u), _lerp(az, 0.42 + az, u))
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.R"].location = (-0.18, -0.85, _lerp(0.48, 0.90, u))
+
+        elif sub == "bulgarian":
+            hip_z = _lerp(0.94, 0.56, u)
+            rig.set_root_transform((0.0, -0.14, hip_z), pitch_deg=10.0)
+            rig.pose_spine_and_head()
+            rig.foot_t["L"].location = (0.18, -0.42, az)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (0.19, -0.85, 0.46)
+            rig.foot_t["R"].location = (-0.18, 0.58, 0.48)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.pole["knee.R"].location = (-0.19, 0.35, _lerp(0.48, 0.22, u))
+
+        elif sub == "lateral_lunge":
+            hip_x = _lerp(0.0, 0.34, u)
+            hip_z = _lerp(0.96, 0.62, u)
+            rig.set_root_transform((hip_x, 0.06, hip_z), pitch_deg=18.0)
+            rig.pose_spine_and_head()
+            rig.foot_t["L"].location = (_lerp(0.18, 0.56, u), -0.06, az)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (_lerp(0.20, 0.60, u), -0.65, 0.45)
+            rig.foot_t["R"].location = (-0.22, 0.0, az)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.R"].location = (-0.22, -0.55, 0.46)
+
+        else:  # reverse_lunge, kb_reverse_lunge, walking_lunge
+            fwd = sub == "walking_lunge"
+            hip_y = _lerp(0.0, -0.34 if fwd else 0.24, u)
+            hip_z = _lerp(0.96, 0.56, u)
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=8.0)
+            rig.pose_spine_and_head()
+            rig.foot_t["L"].location = (0.17, _lerp(0.0, -0.56 if fwd else 0.0, u), az)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole["knee.L"].location = (0.18, -0.85, 0.46)
+            rig.foot_t["R"].location = (-0.17, _lerp(0.0, 0.0 if fwd else 0.58, u), _lerp(az, az + 0.04, u))
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, -0.6, -0.8) if u > 0.3 else (0.0, -1.0, 0.0), (0.0, 0.8, -0.6) if u > 0.3 else (0.0, 0.0, 1.0))
+            rig.pole["knee.R"].location = (-0.18, _lerp(-0.55, 0.28, u), _lerp(0.46, 0.16, u))
+
+        # Súlyzók a test mellett vagy gobletben
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            if sub == "kb_reverse_lunge":
+                rig.hand_t[s].location = (sx * 0.07, hip_y - 0.18, hip_z + 0.34)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.18, hip_y - 0.04, hip_z + 0.14)
+            else:
+                rig.hand_t[s].location = (sx * 0.24, hip_y - 0.04, hip_z - 0.06)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, hip_y + 0.25, hip_z + 0.24)
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(1.75, -2.55, 1.25), default_aim=(0.0, -0.05, 0.85), default_lens=40)
+    return extra
+
+
+# ==============================================================================
+# 12. VÁDLI CSALÁD: calf-free, machine-calf (3 gyakorlat)
+# ==============================================================================
+def build_calf(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "free")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if tpl == "calf-free":
+        props.build_rack_and_bar(bar_z=1.10, width=0.80, y_pos=-0.42)
+        rig.curl_fingers(deg=62.0, thumb_deg=48.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.22, -0.42, 1.10)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.28, -0.18, 1.16)
+            rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.95, 0.50)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            lift = 0.065 * u
+            rig.set_root_transform((0.0, 0.0, 0.96 + lift), pitch_deg=1.0)
+            rig.pose_spine_and_head()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.15, -0.02 * u, az + lift)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(
+                    s, (0.0, -math.cos(0.42 * u), -math.sin(0.42 * u)), (0.0, -math.sin(0.42 * u), math.cos(0.42 * u))
+                )
+            rig.keyframe_all(frame, extra)
+
+    elif sub == "seated":
+        props.build_bench(incline_deg=0.0, center_y=0.14, bench_h=0.45)
+        knee_pad = props.cylinder("EQ_Calf_KneePad", 0.08, 0.54, axis="X", loc=(0.0, -0.34, 0.58), mat_key="pad")
+        extra.append(knee_pad)
+        rig.curl_fingers(deg=55.0, thumb_deg=45.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.24, -0.34, 0.65)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.30, -0.12, 0.84)
+            rig.pole[f"knee.{s}"].location = (sx * 0.18, -0.58, 0.54)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            lift = 0.055 * u
+            knee_pad.location = (0.0, -0.34, 0.58 + lift)
+            rig.set_root_transform((0.0, 0.10, 0.50), pitch_deg=4.0)
+            rig.pose_spine_and_head()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.16, -0.36, az + lift)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(
+                    s, (0.0, -math.cos(0.38 * u), -math.sin(0.38 * u)), (0.0, -math.sin(0.38 * u), math.cos(0.38 * u))
+                )
+            rig.keyframe_all(frame, extra)
+
+    else:  # standing calf machine
+        props.build_rack_and_bar(bar_z=1.52, width=0.72, y_pos=0.0)
+        pad_l = props.box("EQ_ShoulderPad.L", (0.14, 0.26, 0.08), loc=(0.18, 0.0, 1.50), mat_key="pad")
+        pad_r = props.box("EQ_ShoulderPad.R", (0.14, 0.26, 0.08), loc=(-0.18, 0.0, 1.50), mat_key="pad")
+        extra.extend([pad_l, pad_r])
+        rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.95, 0.50)
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            lift = 0.065 * u
+            pad_l.location = (0.18, 0.0, 1.50 + lift)
+            pad_r.location = (-0.18, 0.0, 1.50 + lift)
+            rig.set_root_transform((0.0, 0.0, 0.96 + lift), pitch_deg=1.0)
+            rig.pose_spine_and_head()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, -0.14, 1.46 + lift)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.12, 1.24 + lift)
+                rig.foot_t[s].location = (sx * 0.15, -0.02 * u, az + lift)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(
+                    s, (0.0, -math.cos(0.42 * u), -math.sin(0.42 * u)), (0.0, -math.sin(0.42 * u), math.cos(0.42 * u))
+                )
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.65, 0.92), default_aim=(0.0, 0.0, 0.65), default_lens=44)
+    return extra
+
+
+# ==============================================================================
+# 13. FÜGGÉS ÉS TOLÓDZKODÁS: hang, dip, machine-assisted (9 gyakorlat)
+# ==============================================================================
+def build_hang_and_dip(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "pullup")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if tpl == "dip":
+        if sub == "bench_dip":
+            props.build_bench(incline_deg=0.0, center_y=0.36, bench_h=0.45)
+            rig.curl_fingers(deg=35.0, thumb_deg=25.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, 0.16, 0.47)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.foot_t[s].location = (sx * 0.14, -0.78, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.4, 0.91), (0.0, 0.91, 0.4))
+                rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.42, 0.30)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                # u=0: fenn nyújtott karral; u=1: lent hajlított könyökkel
+                hip_z = _lerp(0.46, 0.24, u)
+                rig.set_root_transform((0.0, -0.08, hip_z), pitch_deg=12.0)
+                rig.pose_spine_and_head()
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.45, hip_z + 0.22)
+                rig.keyframe_all(frame, extra)
+        else:
+            props.build_dip_station(bar_z=1.22, width=0.58)
+            rig.curl_fingers(deg=68.0, thumb_deg=55.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.29, -0.05, 1.22)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                hip_z = _lerp(0.92, 0.64, u)
+                rig.set_root_transform((0.0, -0.04, hip_z), pitch_deg=14.0)
+                rig.pose_spine_and_head()
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.32, 0.45, hip_z + 0.34)
+                    rig.foot_t[s].location = (sx * 0.14, 0.16, hip_z - 0.72)
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.5, -0.86), (0.0, 0.86, -0.5))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.15, -0.20, hip_z - 0.42)
+                rig.keyframe_all(frame, extra)
+
+    else:  # hang + machine-assisted
+        bar_z = 2.12
+        props.build_rack_and_bar(bar_z=bar_z, width=1.18, y_pos=0.0)
+        knee_plat = None
+        if tpl == "machine-assisted":
+            knee_plat = props.box("EQ_AssistPad", (0.44, 0.32, 0.07), loc=(0.0, 0.12, 0.56), mat_key="pad")
+            extra.append(knee_plat)
+
+        rig.curl_fingers(deg=70.0, thumb_deg=55.0)
+        supinated = sub == "chinup"
+        gx = 0.24 if supinated else 0.38
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * gx, 0.0, bar_z)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(
+                s, (0.0, 0.0, 1.0), (0.0, 1.0, 0.0) if supinated else (0.0, -1.0, 0.0)
+            )
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            if sub == "scapular":
+                hip_z = _lerp(1.12, 1.19, u)
+                rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=2.0)
+                rig.pose_spine_and_head(scap_elevate_deg=-12.0 * u)
+            elif sub in ("hanging_knee", "hanging_leg"):
+                hip_z = 1.12
+                rig.set_root_transform((0.0, 0.02, hip_z), pitch_deg=_lerp(2.0, -16.0, u))
+                rig.pose_spine_and_head(spine_pitch_deg=-16.0 * u)
+            else:
+                # pullup, chinup, negative, assisted: u=0 lent függés, u=1 áll a rúd fölött
+                u_eff = (1.0 - u) if sub == "negative" else u
+                hip_z = _lerp(1.12, 1.52, u_eff)
+                rig.set_root_transform((0.0, 0.04, hip_z), pitch_deg=6.0)
+                rig.pose_spine_and_head(head_pitch_deg=10.0, scap_retract_deg=10.0 * u_eff)
+                if knee_plat is not None:
+                    knee_plat.location = (0.0, 0.14, hip_z - 0.56)
+
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.pole[f"elbow.{s}"].location = (sx * (0.28 if supinated else 0.44), -0.18 if supinated else 0.18, 1.82)
+                if sub == "hanging_knee":
+                    rig.foot_t[s].location = (sx * 0.14, _lerp(0.06, -0.32, u), _lerp(0.28, 0.96, u))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.55, _lerp(0.72, 1.18, u))
+                elif sub == "hanging_leg":
+                    rig.foot_t[s].location = (sx * 0.14, _lerp(0.06, -0.78, u), _lerp(0.28, 1.16, u))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.45, _lerp(0.72, 1.16, u))
+                elif knee_plat is not None:
+                    rig.foot_t[s].location = (sx * 0.14, 0.34, hip_z - 0.50)
+                    rig.pole[f"knee.{s}"].location = (sx * 0.15, -0.05, hip_z - 0.50)
+                else:
+                    rig.foot_t[s].location = (sx * 0.14, 0.14, hip_z - 0.84)
+                    rig.pole[f"knee.{s}"].location = (sx * 0.15, -0.25, hip_z - 0.46)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.6, -0.8), (0.0, 0.8, -0.6))
+
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (2.35, -1.75, 1.15) if tpl == "dip" else (1.45, -2.75, 1.48)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.0, 1.25 if tpl != "dip" else 0.72), default_lens=40)
+    return extra
+
+
+# ==============================================================================
+# 14. CSIGÁS ÉS GUMISZALAGOS CSALÁD: cable-*, band-* (17 gyakorlat)
+# ==============================================================================
+def build_cable_and_band(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "lat_pulldown")
+    az = rig.ankle_rest_z
+    is_band = tpl.startswith("band")
+    extra = []
+
+    # Horgonypontok meghatározása
+    if tpl == "cable-high" or sub in ("band_lat_pulldown", "band_pushdown"):
+        anchors = [(0.0, -0.45, 2.15)]
+    elif sub == "cable_lateral":
+        anchors = [(-0.88, -0.10, 0.25)]
+    elif tpl == "cable-low" or sub == "band_row":
+        anchors = [(0.0, -0.95, 0.45)]
+    elif tpl == "cable-dual":
+        anchors = [(0.88, 0.15, 1.45), (-0.88, 0.15, 1.45)]
+    elif tpl == "cable-side" or sub == "band_pallof":
+        anchors = [(0.92, -0.15, 1.12)]
+    elif tpl == "band-foot":
+        anchors = [(0.16, -0.10, 0.03), (-0.16, -0.10, 0.03)]
+    elif sub == "band_chest_press":
+        anchors = [(0.0, 0.85, 1.15)]
+    else:  # band_face_pull
+        anchors = [(0.0, -0.95, 1.52)]
+
+    handle_obj = None
+    if is_band:
+        _, lines = props.build_band_setup(anchors)
+    else:
+        bar_w = 0.84 if sub == "lat_pulldown" else (0.34 if sub in ("seated_row", "cable_curl") else 0.0)
+        use_rope = ("face" in sub or "crunch" in sub or "triceps" in sub)
+        _, _, lines, handle_obj = props.build_cable_station(anchors, rope_ends=use_rope, bar_width=bar_w)
+        if isinstance(handle_obj, list):
+            extra.extend(handle_obj)
+        elif handle_obj is not None:
+            extra.append(handle_obj)
+    extra.extend(lines)
+
+    seated = sub in ("lat_pulldown", "seated_row")
+    kneeling = sub == "cable_crunch"
+    if seated:
+        props.build_bench(incline_deg=0.0, center_y=0.0, bench_h=0.45)
+
+    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+
+    for frame, u, _ in _rep_timeline(P):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+
+        if seated:
+            rig.set_root_transform((0.0, 0.0, 0.50), pitch_deg=2.0)
+            rig.pose_spine_and_head(scap_retract_deg=10.0 * u)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.18, -0.48, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.20, -0.52, 0.52)
+
+            if sub == "lat_pulldown":
+                hz = _lerp(1.62, 1.08, u)
+                hy = _lerp(-0.22, -0.14, u)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.36, hy, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.42, 0.08, hz - 0.14)
+            else:  # seated_row
+                hy = _lerp(-0.56, -0.16, u)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.09, hy, 0.86)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.24, hy + 0.36, 0.84)
+
+        elif kneeling:
+            rig.set_root_transform((0.0, 0.08, 0.54), pitch_deg=_lerp(12.0, 58.0, u))
+            rig.pose_spine_and_head(spine_pitch_deg=_lerp(4.0, 28.0, u), head_pitch_deg=-24.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.16, 0.44, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.17, 0.04, 0.06)
+                rig.hand_t[s].location = (sx * 0.12, _lerp(-0.18, -0.44, u), _lerp(1.12, 0.72, u))
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.22, _lerp(-0.24, -0.48, u), _lerp(0.92, 0.54, u))
+
+        else:
+            # Álló csigás és gumiszalagos gyakorlatok
+            rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=2.0)
+            rig.pose_spine_and_head(scap_retract_deg=10.0 * u if "face" in sub or "row" in sub else 0.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.18, 0.0, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.20, -0.95, 0.50)
+
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if "face" in sub:
+                    hy = _lerp(-0.56, -0.18, u)
+                    hx = sx * _lerp(0.10, 0.26, u)
+                    hz = _lerp(1.48, 1.54, u)
+                    fdir = (0.0, -1.0, 0.0)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (sx * 0.42, hy + 0.08, 1.50)
+                elif "pushdown" in sub or sub == "cable_triceps":
+                    hz = _lerp(1.22, 0.88, u)
+                    hy = _lerp(-0.24, -0.16, u)
+                    hx = sx * _lerp(0.12, 0.18, u)
+                    fdir = (0.0, -0.6, -0.8)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (sx * 0.22, 0.18, 1.16)
+                elif "pallof" in sub:
+                    hy = _lerp(-0.18, -0.54, u)
+                    hx = sx * 0.05
+                    hz = 1.16
+                    fdir = (0.0, -1.0, 0.0)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (sx * 0.24, hy + 0.24, 1.12)
+                elif sub == "cable_fly":
+                    ang = _lerp(math.radians(65.0), math.radians(10.0), u)
+                    hx = sx * (0.12 + 0.50 * math.sin(ang))
+                    hy = -0.10 - 0.50 * math.cos(ang)
+                    hz = 1.32
+                    fdir = (0.0, -1.0, 0.0)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (hx + sx * 0.08, hy + 0.18, 1.28)
+                elif sub == "cable_curl" or sub == "band_curl":
+                    ang = _lerp(math.radians(14.0), math.radians(134.0), u)
+                    hx = sx * 0.22
+                    hy = -0.06 - 0.27 * math.sin(ang)
+                    hz = 1.14 - 0.27 * math.cos(ang)
+                    fdir = (0.0, -math.sin(ang), -math.cos(ang))
+                    pdir = (0.0, -math.cos(ang), math.sin(ang))
+                    el = (sx * 0.24, 0.24, 1.14)
+                elif sub == "cable_lateral":
+                    us = u if s == "L" else 0.0
+                    ang = _lerp(math.radians(10.0), math.radians(82.0), us)
+                    hx = sx * (0.20 + 0.50 * math.sin(ang))
+                    hy = -0.10
+                    hz = 1.44 - 0.50 * math.cos(ang)
+                    fdir = (sx * math.sin(ang), 0.0, -math.cos(ang))
+                    pdir = (-sx * math.cos(ang), 0.0, -math.sin(ang))
+                    el = (hx, 0.12, hz + 0.06)
+                elif sub == "band_ohp":
+                    hx = sx * 0.26
+                    hy = -0.10
+                    hz = _lerp(1.48, 1.98, u)
+                    fdir = (0.0, 0.0, 1.0)
+                    pdir = (0.0, -1.0, 0.0)
+                    el = (sx * 0.36, -0.08, _lerp(1.22, 1.64, u))
+                elif sub == "band_chest_press":
+                    hx = sx * _lerp(0.28, 0.16, u)
+                    hy = _lerp(-0.18, -0.54, u)
+                    hz = 1.32
+                    fdir = (0.0, -1.0, 0.0)
+                    pdir = (0.0, 0.0, -1.0)
+                    el = (sx * 0.38, hy + 0.26, 1.28)
+                else:  # band_row / band_lat_pulldown
+                    if sub == "band_lat_pulldown":
+                        hz = _lerp(1.86, 1.36, u)
+                        hy = -0.22
+                        hx = sx * 0.28
+                        fdir = (0.0, 0.0, 1.0)
+                        pdir = (-sx, 0.0, 0.0)
+                        el = (sx * 0.34, 0.06, hz - 0.14)
+                    else:
+                        hy = _lerp(-0.54, -0.16, u)
+                        hx = sx * 0.18
+                        hz = 1.12
+                        fdir = (0.0, -1.0, 0.0)
+                        pdir = (-sx, 0.0, 0.0)
+                        el = (sx * 0.28, hy + 0.34, 1.10)
+
+                rig.hand_t[s].location = (hx, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
+                rig.pole[f"elbow.{s}"].location = el
+
+        # Kábelek / gumiszalagok és fogantyúk frissítése minden kulcskockán
+        bpy.context.view_layer.update()
+        if len(lines) == 1:
+            target_pt = rig.hand_t["L"].location if sub == "cable_lateral" else (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
+            props.update_cable_segment(lines[0], anchors[0], target_pt)
+        else:
+            props.update_cable_segment(lines[0], anchors[0], rig.hand_t["L"].location)
+            props.update_cable_segment(lines[1], anchors[1], rig.hand_t["R"].location)
+
+        if isinstance(handle_obj, list):
+            for r_ob, side_k in zip(handle_obj, ("L", "R")):
+                r_ob.location = rig.hand_t[side_k].location
+                r_ob.rotation_euler = rig.hand_rot[side_k].rotation_euler
+        elif handle_obj is not None:
+            handle_obj.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
+
+        for line_ob in lines:
+            line_ob.keyframe_insert("scale", frame=frame)
+
+        rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (1.35, -2.55, 1.35) if tpl in ("cable-dual", "cable-side") or "face" in sub else (2.45, -1.75, 1.28)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, -0.15, 1.05), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 15. BALLISZTIKUS KETTLEBELL ÉS HALO: kb-ballistic, kb-halo (3 gyakorlat)
+# ==============================================================================
+def build_kettlebell_special(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "swing")
+    az = rig.ankle_rest_z
+    extra = []
+
+    kb = props.build_kettlebell("EQ_Kettlebell.C", parent=rig.hand_rot["L"])
+    extra.append(kb)
+    rig.curl_fingers(deg=68.0, thumb_deg=55.0)
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.24, 0.0, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.28, -0.95, 0.48)
+
+    if tpl == "kb-halo":
+        frames = int(P.get("frames", 96))
+        rig.scn.frame_end = frames
+        steps = 12
+        for k in range(steps + 1):
+            f = 1 + round(k * frames / steps)
+            ang = 2.0 * math.pi * (k / steps)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=1.0)
+            rig.pose_spine_and_head()
+            cx = 0.20 * math.sin(ang)
+            cy = -0.18 * math.cos(ang)
+            cz = 1.66 + 0.05 * math.cos(ang)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (cx + sx * 0.06, cy, cz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (cx + sx * 0.28, cy - 0.14, cz - 0.10)
+            rig.keyframe_all(f, extra)
+    else:
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            if sub == "clean":
+                hip_z = _lerp(0.84, 0.96, u)
+                pitch = _lerp(42.0, 2.0, u)
+                rig.set_root_transform((0.0, _lerp(0.14, 0.0, u), hip_z), pitch_deg=pitch)
+                rig.pose_spine_and_head()
+                rig.hand_t["L"].location = (0.14, _lerp(-0.26, -0.16, u), _lerp(0.56, 1.38, u))
+                rig.hand_rot["L"].rotation_euler = rig.wrist_euler_for_dirs("L", (0.0, 0.0, 1.0 if u > 0.5 else -1.0), (-1.0, 0.0, 0.0))
+                rig.pole["elbow.L"].location = (0.22, _lerp(0.18, -0.14, u), _lerp(0.88, 1.14, u))
+                rig.hand_t["R"].location = (-0.26, 0.04, 0.92)
+                rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, 0.0, -1.0), (1.0, 0.0, 0.0))
+                rig.pole["elbow.R"].location = (-0.32, 0.24, 1.15)
+            else:  # kb-swing
+                hip_z = _lerp(0.82, 0.96, u)
+                pitch = _lerp(48.0, 2.0, u)
+                rig.set_root_transform((0.0, _lerp(0.18, 0.0, u), hip_z), pitch_deg=pitch)
+                rig.pose_spine_and_head()
+                hy = _lerp(-0.14, -0.64, u)
+                hz = _lerp(0.52, 1.32, u)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.hand_t[s].location = (sx * 0.055, hy, hz)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.16, hy + 0.28, hz + 0.05)
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.85, 1.18), default_aim=(0.0, -0.10, 0.95), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 16. EDZŐTERMI GÉPEK: machine-knee, machine-linear, machine-pivot, machine-hip (13)
+# ==============================================================================
+def build_machines(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "seated_leg_curl")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if tpl == "machine-knee":
+        if sub == "lying_curl":
+            # Hason fekvő lábhajlító gép (prone leg curl)
+            props.build_bench(incline_deg=0.0, center_y=-0.05, bench_h=0.52)
+            pivot_y = 0.44
+            pivot_z = 0.52
+            pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
+            props.cylinder("EQ_LeverArm", 0.022, 0.42, axis="Y", loc=(0.24, 0.21, 0.0), parent=pivot, mat_key="steel")
+            props.cylinder("EQ_RollerPad", 0.075, 0.54, axis="X", loc=(0.0, 0.40, 0.0), parent=pivot, mat_key="pad")
+            extra.append(pivot)
+
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, -0.62, 0.42)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, -0.42, 0.58)
+                rig.pole[f"knee.{s}"].location = (sx * 0.16, 0.44, 0.48)
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.04, 0.58), pitch_deg=86.0)
+                rig.pose_spine_and_head(spine_pitch_deg=-4.0, head_pitch_deg=-26.0)
+                # u=0: vízszintes (0°); u=1: sarok a farizomhoz hajlítva (-92° X körül)
+                ang_deg = _lerp(4.0, 92.0, u)
+                rot_x = math.radians(-ang_deg)
+                pivot.rotation_euler = (rot_x, 0.0, 0.0)
+                bpy.context.view_layer.update()
+
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    r_w = pivot.matrix_world @ Vector((sx * 0.16, 0.40, 0.0))
+                    rig.foot_t[s].location = r_w + Vector((0.0, 0.0, 0.075 * math.cos(rot_x)))
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(
+                        s, (0.0, -math.sin(rot_x), -math.cos(rot_x)), (0.0, math.cos(rot_x), -math.sin(rot_x))
+                    )
+                rig.keyframe_all(frame, extra)
+        else:
+            props.build_bench(incline_deg=12.0, center_y=0.14, bench_h=0.52)
+            pivot_y = -0.34
+            pivot_z = 0.52
+            pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
+            props.cylinder("EQ_LeverArm", 0.022, 0.42, axis="Z", loc=(0.24, 0.0, -0.21), parent=pivot, mat_key="steel")
+            props.cylinder("EQ_RollerPad", 0.075, 0.54, axis="X", loc=(0.0, 0.0, -0.40), parent=pivot, mat_key="pad")
+            extra.append(pivot)
+
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, -0.05, 0.54)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.22, 0.78)
+                rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.75, 0.54)
+
+            is_ext = sub == "leg_extension"
+            single = sub == "single_seated_curl"
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.08, 0.56), pitch_deg=-8.0)
+                rig.pose_spine_and_head()
+                ang_deg = _lerp(5.0, 82.0, u) if is_ext else _lerp(12.0, 92.0, u)
+                rot_x = math.radians(-85.0 + ang_deg) if is_ext else math.radians(ang_deg)
+                pivot.rotation_euler = (rot_x, 0.0, 0.0)
+                bpy.context.view_layer.update()
+
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    if single and s == "R":
+                        rig.foot_t[s].location = (sx * 0.16, -0.36, 0.12)
+                        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                    else:
+                        r_w = pivot.matrix_world @ Vector((sx * 0.16, 0.0, -0.40))
+                        off_y = 0.07 if is_ext else -0.07
+                        rig.foot_t[s].location = r_w + Vector((0.0, off_y, 0.0))
+                        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -math.cos(rot_x), math.sin(rot_x)), (0.0, math.sin(rot_x), math.cos(rot_x)))
+                rig.keyframe_all(frame, extra)
+
+    elif tpl == "machine-linear":
+        if sub == "hack_squat":
+            # 45°-os Hack guggoló gép: döntött háttámla + vállpárnás szán + alsó lábtartó platform
+            foot_plat = props.box("EQ_FootPlate", (0.58, 0.44, 0.06), loc=(0.0, -0.44, 0.18), mat_key="steel")
+            foot_plat.rotation_euler = (math.radians(-45.0), 0.0, 0.0)
+            sled = props.empty("EQ_HackSled", (0.0, 0.08, 1.15))
+            back_pad = props.box("EQ_HackBackPad", (0.42, 0.07, 0.72), loc=(0.0, 0.06, -0.10), parent=sled, mat_key="pad", bevel=0.012)
+            back_pad.rotation_euler = (math.radians(-45.0), 0.0, 0.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                props.box(f"EQ_ShoulderPad.{s}", (0.14, 0.24, 0.08), loc=(sx * 0.18, -0.16, 0.22), parent=sled, mat_key="pad")
+            extra.append(sled)
+
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * 0.18, -0.42, 0.24)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.707, 0.707), (0.0, 0.707, 0.707))
+
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                # u=0: álló (fenn); u=1: mély guggolás (45°-os sínen le-hátra csúszva)
+                travel = 0.36 * u
+                hip_y = 0.02 + travel * 0.707
+                hip_z = 0.94 - travel * 0.707
+                sled.location = (0.0, hip_y + 0.06, hip_z + 0.21)
+                rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=-38.0)
+                rig.pose_spine_and_head(head_pitch_deg=12.0)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.pole[f"knee.{s}"].location = (sx * 0.20, -0.78, _lerp(0.56, 0.44, u))
+                    rig.hand_t[s].location = (sx * 0.24, hip_y - 0.14, hip_z + 0.36)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.30, hip_y + 0.06, hip_z + 0.16)
+                rig.keyframe_all(frame, extra)
+        else:
+            # 45°-os lábtoló sín és platform
+            props.build_bench(incline_deg=35.0, center_y=0.22, bench_h=0.45)
+            sled = props.box("EQ_Platform", (0.58, 0.06, 0.48), loc=(0.0, -0.78, 0.86), mat_key="steel")
+            sled.rotation_euler = (math.radians(45.0), 0.0, 0.0)
+            extra.append(sled)
+            rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, 0.05, 0.50)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.28, 0.74)
+
+            single = sub == "single_leg_press"
+            calf = sub == "leg_press_calf"
+            for frame, u, _ in _rep_timeline(P):
+                rig.scn.frame_set(frame)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.08, 0.50), pitch_deg=-35.0)
+                rig.pose_spine_and_head()
+                travel = 0.05 * u if calf else 0.32 * u
+                py = -0.58 - travel * 0.707
+                pz = 0.68 + travel * 0.707
+                sled.location = (0.0, py - 0.06, pz + 0.06)
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    if single and s == "R":
+                        rig.foot_t[s].location = (sx * 0.18, -0.32, az)
+                        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                        rig.pole[f"knee.{s}"].location = (sx * 0.20, -0.45, 0.48)
+                    else:
+                        rig.foot_t[s].location = (sx * 0.16, py + 0.04, pz - 0.04)
+                        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.707, 0.707), (0.0, 0.707, 0.707))
+                        rig.pole[f"knee.{s}"].location = (sx * 0.18, py - 0.25, pz + 0.35)
+                rig.keyframe_all(frame, extra)
+
+    elif tpl == "machine-pivot":
+        props.build_bench(incline_deg=80.0, center_y=0.08, bench_h=0.45)
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.20, -0.46, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.22, -0.52, 0.50)
+
+        handles = {
+            s: props.cylinder(f"EQ_CamHandle.{s}", 0.018, 0.24, axis="Z", mat_key="steel")
+            for s in ("L", "R")
+        }
+        extra.extend(handles.values())
+
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.02, 0.50), pitch_deg=-8.0)
+            rig.pose_spine_and_head()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if sub == "pec_deck":
+                    ang = _lerp(math.radians(65.0), math.radians(10.0), u)
+                    hx = sx * (0.08 + 0.44 * math.sin(ang))
+                    hy = -0.08 - 0.44 * math.cos(ang)
+                    hz = 0.94
+                    fdir = (0.0, 0.0, 1.0)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (hx + sx * 0.12, hy + 0.24, 0.90)
+                elif sub == "shoulder_press":
+                    hx = sx * _lerp(0.32, 0.24, u)
+                    hy = -0.10
+                    hz = _lerp(1.06, 1.54, u)
+                    fdir = (0.0, 0.0, 1.0)
+                    pdir = (0.0, -1.0, 0.0)
+                    el = (sx * 0.38, -0.05, _lerp(0.84, 1.24, u))
+                else:  # chest_press
+                    hx = sx * _lerp(0.34, 0.22, u)
+                    hy = _lerp(-0.16, -0.52, u)
+                    hz = 0.92
+                    fdir = (0.0, 0.0, 1.0)
+                    pdir = (-sx, 0.0, 0.0)
+                    el = (sx * 0.40, hy + 0.26, 0.88)
+
+                handles[s].location = (hx, hy, hz)
+                rig.hand_t[s].location = (hx, hy, hz)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
+                rig.pole[f"elbow.{s}"].location = el
+            rig.keyframe_all(frame, extra)
+
+    else:  # machine-hip (abduction / adduction)
+        props.build_bench(incline_deg=78.0, center_y=0.08, bench_h=0.45)
+        pads = {
+            s: props.box(f"EQ_ThighPad.{s}", (0.08, 0.24, 0.16), mat_key="pad")
+            for s in ("L", "R")
+        }
+        extra.extend(pads.values())
+        rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.24, 0.02, 0.50)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.24, 0.74)
+
+        is_add = sub == "adduction"
+        for frame, u, _ in _rep_timeline(P):
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            rig.set_root_transform((0.0, 0.02, 0.50), pitch_deg=-8.0)
+            rig.pose_spine_and_head()
+            spread = _lerp(0.36, 0.14, u) if is_add else _lerp(0.14, 0.36, u)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.foot_t[s].location = (sx * spread, -0.44, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * (spread + 0.04), -0.58, 0.52)
+                pads[s].location = (sx * (spread + (0.09 if not is_add else -0.09)), -0.32, 0.50)
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (1.35, -2.45, 1.25) if tpl in ("machine-pivot", "machine-hip") else (2.45, -1.75, 1.15)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, -0.15, 0.72), default_lens=42)
+    return extra
+
+
+# ==============================================================================
+# 17. PLIOMETRIKUS GYAKORLATOK: plyometric (4 gyakorlat)
+# ==============================================================================
+def build_plyometric(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "squat_jump")
+    az = rig.ankle_rest_z
+    extra = []
+
+    if sub == "box_jump":
+        props.build_plyo_box(loc=(0.0, -0.62, 0.0), size_xyz=(0.68, 0.54, 0.45))
+
+    frames = int(P.get("frames", 108))
+    rig.scn.frame_end = frames
+    if sub == "plyo_pushup":
+        rig.curl_fingers(deg=4.0, thumb_deg=8.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.13, 0.72, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.22, 0.22)
+        phases = [
+            (1, 0.0, 0.0),
+            (max(2, round(frames * 0.15)), 1.0, 0.0),
+            (max(4, round(frames * 0.31)), 0.0, 0.12),
+            (max(6, round(frames * 0.48)), 0.0, 0.0),
+            (max(8, round(frames * 0.81)), 0.0, 0.0),
+            (frames + 1, 0.0, 0.0),
+        ]
+        for frame, down, air in phases:
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            hip_z = 0.48 - 0.22 * down + 0.14 * air
+            rig.set_root_transform((0.0, 0.12, hip_z), pitch_deg=82.0 + 10.0 * down - 12.0 * air)
+            rig.pose_spine_and_head(head_pitch_deg=-36.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.24, -0.58, 0.035 + air)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.36, -0.24, 0.30 + air)
+            rig.keyframe_all(frame, extra)
+    else:
+        rig.curl_fingers(deg=15.0, thumb_deg=15.0)
+        phases = [
+            (1, 0.0, 0.0),
+            (max(2, round(frames * 0.17)), 1.0, 0.0),
+            (max(4, round(frames * 0.33)), 0.0, 1.0),
+            (max(6, round(frames * 0.50)), 0.35, 0.0),
+            (max(8, round(frames * 0.81)), 0.0, 0.0),
+            (frames + 1, 0.0, 0.0),
+        ]
+        for frame, crouch, air in phases:
+            rig.scn.frame_set(frame)
+            rig.reset_pose()
+            if sub == "box_jump":
+                hip_y = _lerp(0.0, -0.60, air)
+                hip_z = 0.96 - 0.36 * crouch + 0.56 * air
+            else:
+                hip_y = 0.14 * crouch
+                hip_z = 0.96 - 0.38 * crouch + 0.34 * air
+
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=4.0 + 24.0 * crouch)
+            rig.pose_spine_and_head()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                if sub == "box_jump":
+                    fy = _lerp(0.0, -0.60, air)
+                    fz = az + 0.45 * air
+                elif sub == "lunge_jump":
+                    fy = sx * (-0.34 if air < 0.5 else 0.34) * (crouch + 0.3)
+                    fz = az + 0.26 * air
+                else:
+                    fy = 0.0
+                    fz = az + 0.32 * air
+                rig.foot_t[s].location = (sx * 0.18, fy, fz)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.20, fy - 0.85, fz + 0.38)
+                rig.hand_t[s].location = (sx * 0.22, hip_y - 0.24 * air + 0.18 * crouch, hip_z + 0.32 * air - 0.10 * crouch)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86 if air > 0.3 else -0.86), (-sx, 0.0, 0.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, hip_y + 0.25, hip_z + 0.18)
+            rig.keyframe_all(frame, extra)
+
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(1.65, -2.65, 1.32), default_aim=(0.0, -0.15, 0.92), default_lens=38)
+    return extra
+
+
+# ==============================================================================
+# 18. CIKLIKUS KARDIÓ, JÁRÁS, KERÉKPÁR, GÖRKORCSOLYA: cycle-* (10 gyakorlat)
+# ==============================================================================
+def build_cycles(rig, props, spec):
+    P = spec.get("params", {})
+    tpl = spec["template"]
+    sub = P.get("subvariant", "running")
+    frames = int(P.get("frames", 48))
+    rig.scn.frame_end = frames
+    az = rig.ankle_rest_z
+    extra = []
+
+    steps = 12
+    if tpl == "cycle-bike":
+        _, crank, pedals = props.build_bicycle()
+        extra.extend([crank, pedals["L"], pedals["R"]])
+        rig.curl_fingers(deg=65.0, thumb_deg=50.0)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.20, -0.46, 0.96)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.26, -0.22, 1.05)
+
+        for k in range(steps + 1):
+            f = 1 + round(k * frames / steps)
+            ang = 2.0 * math.pi * (k / steps)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            crank.rotation_euler = (ang, 0.0, 0.0)
+            pedals["L"].rotation_euler = (-ang, 0.0, 0.0)
+            pedals["R"].rotation_euler = (-ang, 0.0, 0.0)
+            rig.set_root_transform((0.0, 0.26, 0.90), pitch_deg=26.0)
+            rig.pose_spine_and_head(head_pitch_deg=-16.0)
+            bpy.context.view_layer.update()
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                p_w = pedals[s].matrix_world.to_translation()
+                rig.foot_t[s].location = p_w + Vector((0.0, 0.0, az))
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.18, p_w.y - 0.55, p_w.z + 0.42)
+            rig.keyframe_all(f, extra)
+
+    elif tpl == "cycle-body":
+        if sub == "jumping_jacks":
+            rig.curl_fingers(deg=12.0, thumb_deg=15.0)
+            for k in range(steps + 1):
+                f = 1 + round(k * frames / steps)
+                u = 0.5 * (1.0 - math.cos(2.0 * math.pi * (k / steps)))
+                rig.scn.frame_set(f)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.0, 0.96 + 0.06 * math.sin(math.pi * u)), pitch_deg=1.0)
+                rig.pose_spine_and_head()
+                for s, sx in (("L", 1.0), ("R", -1.0)):
+                    rig.foot_t[s].location = (sx * _lerp(0.14, 0.42, u), 0.0, az + 0.04 * math.sin(math.pi * u))
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                    rig.pole[f"knee.{s}"].location = (sx * _lerp(0.16, 0.45, u), -0.95, 0.50)
+                    ang = _lerp(math.radians(10.0), math.radians(162.0), u)
+                    rig.hand_t[s].location = (sx * (0.16 + 0.54 * math.sin(ang)), -0.04, 1.44 - 0.54 * math.cos(ang))
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (sx * math.sin(ang), 0.0, -math.cos(ang)), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.36, 0.14, 1.44)
+                rig.keyframe_all(f, extra)
+        elif sub == "mountain_climber":
+            rig.curl_fingers(deg=6.0, thumb_deg=10.0)
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                rig.hand_t[s].location = (sx * 0.22, -0.58, 0.035)
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                rig.pole[f"elbow.{s}"].location = (sx * 0.28, -0.26, 0.34)
+            for k in range(steps + 1):
+                f = 1 + round(k * frames / steps)
+                ph = 2.0 * math.pi * (k / steps)
+                rig.scn.frame_set(f)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.14, 0.48), pitch_deg=82.0)
+                rig.pose_spine_and_head(head_pitch_deg=-38.0)
+                for s, sx, off in (("L", 1.0, 0.0), ("R", -1.0, math.pi)):
+                    u = 0.5 * (1.0 - math.cos(ph + off))
+                    rig.foot_t[s].location = (sx * 0.14, _lerp(0.72, -0.14, u), _lerp(az, 0.22, u))
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.15, _lerp(0.24, -0.34, u), _lerp(0.22, 0.36, u))
+                rig.keyframe_all(f, extra)
+        else:  # bear_crawl
+            rig.curl_fingers(deg=6.0, thumb_deg=10.0)
+            for k in range(steps + 1):
+                f = 1 + round(k * frames / steps)
+                ph = 2.0 * math.pi * (k / steps)
+                rig.scn.frame_set(f)
+                rig.reset_pose()
+                rig.set_root_transform((0.0, 0.22, 0.52), pitch_deg=88.0)
+                rig.pose_spine_and_head(head_pitch_deg=-36.0)
+                for s, sx, off in (("L", 1.0, 0.0), ("R", -1.0, math.pi)):
+                    uh = math.sin(ph + off)
+                    ul = math.sin(ph + off + math.pi)
+                    rig.hand_t[s].location = (sx * 0.20, -0.36 + 0.14 * uh, 0.035 + max(0.0, 0.06 * math.cos(ph + off)))
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.24, -0.14, 0.32)
+                    rig.foot_t[s].location = (sx * 0.16, 0.58 + 0.14 * ul, az + max(0.0, 0.06 * math.cos(ph + off + math.pi)))
+                    rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                    rig.pole[f"knee.{s}"].location = (sx * 0.17, 0.22 + 0.14 * ul, 0.14)
+                rig.keyframe_all(f, extra)
+
+    else:  # cycle-gait (running, jogging, walking, hiking, farmer-carry) + cycle-skate
+        is_farmer = sub == "farmer_carry"
+        is_run = sub in ("running", "jogging")
+        is_hike = sub == "hiking"
+        is_skate = tpl == "cycle-skate"
+        if is_farmer:
+            for s in ("L", "R"):
+                extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+        rig.curl_fingers(deg=66.0 if is_farmer else 28.0, thumb_deg=52.0 if is_farmer else 20.0)
+
+        stride = 0.42 if is_run else (0.34 if (is_skate or is_hike) else 0.28)
+        lift_z = 0.16 if is_run else (0.11 if is_hike else 0.06)
+        torso_pitch = 11.0 if is_hike else (8.0 if is_run else 3.0)
+        for k in range(steps + 1):
+            f = 1 + round(k * frames / steps)
+            ph = 2.0 * math.pi * (k / steps)
+            rig.scn.frame_set(f)
+            rig.reset_pose()
+            bob = 0.025 * abs(math.sin(ph)) if is_run else (0.018 * abs(math.sin(ph)) if is_hike else 0.012 * abs(math.sin(ph)))
+            rig.set_root_transform((0.0, 0.0, 0.95 + bob), pitch_deg=torso_pitch)
+            rig.pose_spine_and_head(spine_yaw_deg=6.0 * math.sin(ph))
+            for s, sx, off in (("L", 1.0, 0.0), ("R", -1.0, math.pi)):
+                st = math.sin(ph + off)
+                sw = max(0.0, math.cos(ph + off))
+                fx = sx * (0.16 + (0.12 * sw if is_skate else 0.0))
+                rig.foot_t[s].location = (fx, -stride * st, az + lift_z * sw)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (fx + sx * 0.02, -stride * st - 0.85, 0.48 + lift_z * sw)
+
+                if is_farmer:
+                    rig.hand_t[s].location = (sx * 0.25, -0.04, 0.88)
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.29, 0.25, 1.15)
+                else:
+                    arm_st = -st
+                    rig.hand_t[s].location = (sx * 0.22, -0.22 * arm_st - 0.08, 1.04 + 0.06 * abs(arm_st))
+                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.6, -0.8), (-sx, 0.0, 0.0))
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.28 - 0.16 * arm_st, 1.16)
+            rig.keyframe_all(f, extra)
+
+    rig.smooth_fcurves(extra)
+    cam_loc = (1.35, -2.55, 1.25) if tpl == "cycle-skate" else (2.45, -1.85, 1.22)
+    rig.setup_camera(default_loc=cam_loc, default_aim=(0.0, 0.0, 0.85), default_lens=40)
+    return extra
+
+
+# ==============================================================================
+# KÖZPONTI SABLON-DISZPÉCSER (mind az 52 sablon lefedve)
+# ==============================================================================
+TEMPLATE_BUILDERS = {
+    "pushup": build_pushup,
+    "hold-floor": build_hold_floor,
+    "core-floor": build_core,
+    "core-quadruped": build_core,
+    "core-rotation": build_core,
+    "bridge": build_bridge,
+    "press-bench": build_bench_work,
+    "press-floor": build_bench_work,
+    "fly-bench": build_bench_work,
+    "pullover": build_bench_work,
+    "extension-lying": build_bench_work,
+    "press-overhead": build_overhead,
+    "extension-overhead": build_overhead,
+    "raise-free": build_raise_shrug,
+    "raise-hinge": build_raise_shrug,
+    "shrug": build_raise_shrug,
+    "curl-free": build_curl,
+    "curl-supported": build_curl,
+    "row-landmine": build_rows_and_kickback,
+    "row-free": build_rows_and_kickback,
+    "row-supported": build_rows_and_kickback,
+    "row-inverted": build_rows_and_kickback,
+    "extension-hinge": build_rows_and_kickback,
+    "squat-free": build_squat_and_hinge,
+    "squat-bar": build_squat_and_hinge,
+    "hinge-bar": build_squat_and_hinge,
+    "hinge-free": build_squat_and_hinge,
+    "hinge-supported": build_squat_and_hinge,
+    "lunge-step": build_lunge,
+    "lunge-supported": build_lunge,
+    "calf-free": build_calf,
+    "machine-calf": build_calf,
+    "hang": build_hang_and_dip,
+    "dip": build_hang_and_dip,
+    "machine-assisted": build_hang_and_dip,
+    "cable-high": build_cable_and_band,
+    "cable-low": build_cable_and_band,
+    "cable-dual": build_cable_and_band,
+    "cable-side": build_cable_and_band,
+    "band-anchor": build_cable_and_band,
+    "band-foot": build_cable_and_band,
+    "kb-ballistic": build_kettlebell_special,
+    "kb-halo": build_kettlebell_special,
+    "machine-knee": build_machines,
+    "machine-linear": build_machines,
+    "machine-pivot": build_machines,
+    "machine-hip": build_machines,
+    "plyometric": build_plyometric,
+    "cycle-gait": build_cycles,
+    "cycle-body": build_cycles,
+    "cycle-bike": build_cycles,
+    "cycle-skate": build_cycles,
+}

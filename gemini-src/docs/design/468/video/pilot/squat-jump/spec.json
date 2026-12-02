@@ -1,0 +1,25 @@
+{
+  "exercise_id": "squat-jump",
+  "name_hu": "Guggolásból felugrás",
+  "name_en": "squat-jump",
+  "priority": "P1",
+  "template": "plyometric",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Guggolásból felugrás, kétlábas érkezés",
+  "camera_spec": "elölről 3/4, teljes test és érkezési tér",
+  "critical_contact": "Repülés és hajlított térdes talajfogás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "squat_jump"
+  }
+}

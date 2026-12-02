@@ -1,0 +1,26 @@
+{
+  "exercise_id": "barbell-floor-press",
+  "name_hu": "Földön fekvenyomás – kétkezes rúddal",
+  "name_en": "barbell-floor-press",
+  "priority": "P1",
+  "template": "press-floor",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd + biztonságos tartó/segítő",
+  "variant_hu": "Hanyatt talajon, rúddal, tartó/segítő",
+  "camera_spec": "talajközeli oldalról 3/4, fej–könyök–súly",
+  "critical_contact": "Felkar talajkontaktus, rúd biztonságos tartása",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell_floor",
+    "incline_deg": 0.0
+  }
+}

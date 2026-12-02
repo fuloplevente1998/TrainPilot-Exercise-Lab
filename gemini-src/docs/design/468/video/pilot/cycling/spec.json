@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cycling",
+  "name_hu": "Kerékpározás / bicikli",
+  "name_en": "cycling",
+  "priority": "P0-06",
+  "template": "cycle-bike",
+  "pattern": "conditioning",
+  "measurement_type": "distance",
+  "equipment": "Kerékpár",
+  "variant_hu": "Kerékpározás; ülő pedálozás javasolt, technika nyitott",
+  "camera_spec": "oldalról 3/4, teljes kerékpár, hajtókar és arc",
+  "critical_contact": "Pedál-láb, nyereg és kormány kontaktus; hajtókar körpálya",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 48,
+    "subvariant": "cycling"
+  }
+}

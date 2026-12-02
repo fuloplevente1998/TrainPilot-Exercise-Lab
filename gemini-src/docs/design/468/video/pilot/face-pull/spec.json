@@ -1,0 +1,25 @@
+{
+  "exercise_id": "face-pull",
+  "name_hu": "Köteles húzás archoz",
+  "name_en": "face-pull",
+  "priority": "P0-07",
+  "template": "cable-high",
+  "pattern": "rear-delt",
+  "measurement_type": "reps",
+  "equipment": "csiga + kötél",
+  "variant_hu": "Kötél arc felé, két kéz arc mellé",
+  "camera_spec": "elölről 3/4, arc, kötélvégek és felső csiga",
+  "critical_contact": "Kötél két vége külön, nem metszi arcot",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "face_pull"
+  }
+}

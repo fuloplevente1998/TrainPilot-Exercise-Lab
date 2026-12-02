@@ -1,0 +1,25 @@
+{
+  "exercise_id": "side-plank",
+  "name_hu": "Oldalsó plank",
+  "name_en": "side-plank",
+  "priority": "P2",
+  "template": "hold-floor",
+  "pattern": "core-bracing",
+  "measurement_type": "time",
+  "equipment": "testsúly",
+  "variant_hu": "Oldalsó alkartámasz, oldalanként statikus",
+  "camera_spec": "oldalról 3/4, teljes test és talajkontaktus",
+  "critical_contact": "Alkar és láb támasz, csípő fent",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 96,
+    "subvariant": "side_plank"
+  }
+}

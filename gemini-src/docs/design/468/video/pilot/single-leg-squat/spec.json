@@ -1,0 +1,25 @@
+{
+  "exercise_id": "single-leg-squat",
+  "name_hu": "Egylábas guggolás támasz mellett",
+  "name_en": "single-leg-squat",
+  "priority": "P1",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "testsúly + opcionális stabil támasz",
+  "variant_hu": "Egy lábon, opcionális kéztámasz; pilothoz támaszos változat javasolt",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Támaszláb és opcionális kéz fix, medence stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_leg_squat"
+  }
+}

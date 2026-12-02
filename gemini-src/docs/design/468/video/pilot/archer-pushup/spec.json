@@ -1,0 +1,26 @@
+{
+  "exercise_id": "archer-pushup",
+  "name_hu": "Íjász fekvőtámasz",
+  "name_en": "archer-pushup",
+  "priority": "P1",
+  "template": "pushup",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Széles kéz, váltott oldal domináns kar",
+  "camera_spec": "elölről alacsony 3/4, mindkét tenyér és könyök",
+  "critical_contact": "Tenyerek fix, másik kar oldalra nyúlik",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 120,
+    "subvariant": "archer",
+    "hand_x": 0.44
+  }
+}

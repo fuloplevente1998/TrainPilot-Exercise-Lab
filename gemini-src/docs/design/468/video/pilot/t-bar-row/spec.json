@@ -1,0 +1,31 @@
+{
+  "exercise_id": "t-bar-row",
+  "name_hu": "T-rudas evezés",
+  "name_en": "t-bar-row",
+  "priority": "P0-01",
+  "template": "row-landmine",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "T-rúd / landmine",
+  "variant_hu": "Döntött törzsű, hátul rögzített landmine T-rúd, mellkas alsó része felé",
+  "camera_spec": "oldalról 3/4, hátsó forgáspont és teljes rúd a képben",
+  "critical_contact": "Hátsó forgáspont fix; két kéz fogantyún, tárcsa köríven",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "landmine",
+    "bar_len": 2.32,
+    "plate_r": 2.19,
+    "handle_r": 1.85,
+    "handle_drop": 0.06,
+    "pivot_z": 0.06,
+    "top_rise": 0.16
+  }
+}

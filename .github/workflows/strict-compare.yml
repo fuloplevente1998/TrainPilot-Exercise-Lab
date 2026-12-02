@@ -1,9 +1,13 @@
 name: Strict QA compare (AI Studio vs Gemini)
 on:
-  push:
-    branches: [ci/strict-compare]
-    paths: ['.github/workflows/strict-compare.yml', 'tools/strict_qa.py']
   workflow_dispatch:
+    inputs:
+      ids:
+        description: "Vesszős exercise_id lista vagy 'all'"
+        default: all
+      variant:
+        description: "gemini | aistudio | both"
+        default: gemini
 concurrency:
   group: strict-compare-${{ github.ref }}
   cancel-in-progress: true
@@ -42,13 +46,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: m
+        env:
+          IDS_IN: ${{ inputs.ids || 'all' }}
+          VARIANT_IN: ${{ inputs.variant || 'gemini' }}
         run: |
           python3 - <<'PY'
           import csv, json, os
           rows = list(csv.DictReader(open('docs/design/468/video/exercise-video-plan.tsv', encoding='utf-8'), delimiter='\t'))
           ids = [r['exercise_id'].strip() for r in rows]
           assert len(ids) == len(set(ids)) == 140
-          inc = [{'variant': v, 'group': i // 7, 'ids': ','.join(ids[i:i + 7])} for v in ('aistudio', 'gemini') for i in range(0, 140, 7)]
+          want = os.environ['IDS_IN'].strip()
+          if want and want != 'all':
+              sel = [x.strip() for x in want.split(',') if x.strip()]
+              bad = sorted(set(sel) - set(ids))
+              assert not bad, f'ismeretlen id: {bad}'
+              ids = [x for x in ids if x in sel]
+          var = os.environ['VARIANT_IN'].strip() or 'gemini'
+          vs = ('aistudio', 'gemini') if var == 'both' else (var,)
+          assert set(vs) <= {'aistudio', 'gemini'}, var
+          inc = [{'variant': v, 'group': i // 7, 'ids': ','.join(ids[i:i + 7])} for v in vs for i in range(0, len(ids), 7)]
           open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': inc}) + '\n')
           PY
   qa:
@@ -62,8 +78,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
+        if: matrix.variant == 'aistudio'
         with:
-          ref: ${{ matrix.variant == 'aistudio' && 'ci/aistudio-full-140' || 'gemini/full-140' }}
+          ref: ci/aistudio-full-140
           path: src
       - uses: actions/checkout@v4
         with:
@@ -88,9 +105,9 @@ jobs:
           echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
           OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT" /tmp/scenes
           if [ "$VARIANT" = gemini ]; then
-            unzip -oq src/trainpilot-gemini-140-ci-fixed.zip -d pkg
+            # A javított Gemini-forrás ennek az ágnak a gemini-src/ fájából (nem a zipből).
+            mkdir -p pkg && cp -a gemini-src/docs pkg/
             mkdir -p "pkg/$PILOT/shared"; cp "$SH"/{character,studio}.blend "pkg/$PILOT/shared/"
-            cp "src/$PILOT/scripts/tp_studio.py" "pkg/$PILOT/scripts/tp_studio.py"
           fi
           IFS=, read -ra items <<< "$IDS"
           for ID in "${items[@]}"; do

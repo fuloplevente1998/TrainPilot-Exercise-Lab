@@ -1,0 +1,25 @@
+{
+  "exercise_id": "pec-deck",
+  "name_hu": "Tárogatás pec-deck gépen",
+  "name_en": "pec-deck",
+  "priority": "P1",
+  "template": "machine-pivot",
+  "pattern": "chest-isolation",
+  "measurement_type": "reps",
+  "equipment": "pec-deck gép",
+  "variant_hu": "Pec-deck zárás, fogantyú/alkarpárna tisztázandó",
+  "camera_spec": "elölről 3/4, géptengely és fogantyú",
+  "critical_contact": "Kar és gépkar kontaktus, forgástengely fix",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "pec_deck"
+  }
+}

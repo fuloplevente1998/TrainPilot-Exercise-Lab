@@ -1,0 +1,26 @@
+{
+  "exercise_id": "bench-press",
+  "name_hu": "Fekvenyomás rúddal",
+  "name_en": "bench-press",
+  "priority": "P0-03",
+  "template": "press-bench",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd + pad",
+  "variant_hu": "Vízszintes pad, kétkezes rúd, biztosítás",
+  "camera_spec": "oldalról 3/4, pad, talp és teljes súlypálya",
+  "critical_contact": "Talp, lapocka, két kéz és rúd pályája",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell_flat",
+    "incline_deg": 0.0
+  }
+}

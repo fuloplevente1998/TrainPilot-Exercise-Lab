@@ -1,0 +1,25 @@
+{
+  "exercise_id": "lunge-jump",
+  "name_hu": "Váltott kitörésből felugrás",
+  "name_en": "lunge-jump",
+  "priority": "P1",
+  "template": "plyometric",
+  "pattern": "lunge",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Kitörésből ugrás, levegőben lábcsere",
+  "camera_spec": "elölről 3/4, teljes test és érkezési tér",
+  "critical_contact": "Lábcsere teljes, puha érkezés",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "lunge_jump"
+  }
+}

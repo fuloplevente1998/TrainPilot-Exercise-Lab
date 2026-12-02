@@ -1,0 +1,25 @@
+{
+  "exercise_id": "seated-calf-raise",
+  "name_hu": "Ülő vádliemelés",
+  "name_en": "seated-calf-raise",
+  "priority": "P1",
+  "template": "machine-calf",
+  "pattern": "calf",
+  "measurement_type": "reps",
+  "equipment": "ülő vádligép",
+  "variant_hu": "Ülő gépi bokaemelés combpárnával",
+  "camera_spec": "oldalról 3/4, bokák és párna",
+  "critical_contact": "Előláb és combpárna kontaktus, sarok szabad",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "seated"
+  }
+}

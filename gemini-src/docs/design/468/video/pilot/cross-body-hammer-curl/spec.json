@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cross-body-hammer-curl",
+  "name_hu": "Keresztfogású kalapács bicepszhajlítás",
+  "name_en": "cross-body-hammer-curl",
+  "priority": "P1",
+  "template": "curl-free",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Semleges fogás, súly az ellentétes váll felé",
+  "camera_spec": "elölről 3/4, kéz, könyök és törzs",
+  "critical_contact": "Keresztirányú pálya; azonos referencia a normál kalapáccsal",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "cross_hammer"
+  }
+}

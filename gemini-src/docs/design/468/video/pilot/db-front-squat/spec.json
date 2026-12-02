@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-front-squat",
+  "name_hu": "Két kézisúlyzós elöl guggolás",
+  "name_en": "db-front-squat",
+  "priority": "P2",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két súlyzó vállmagasságban",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Súlyzók vállnál, talp stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_front_squat"
+  }
+}

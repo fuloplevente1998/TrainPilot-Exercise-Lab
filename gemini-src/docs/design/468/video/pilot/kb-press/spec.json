@@ -1,0 +1,25 @@
+{
+  "exercise_id": "kb-press",
+  "name_hu": "Egykezes kettlebell vállnyomás",
+  "name_en": "kb-press",
+  "priority": "P2",
+  "template": "press-overhead",
+  "pattern": "vertical-push",
+  "measurement_type": "reps",
+  "equipment": "kettlebell",
+  "variant_hu": "Egykezes rackből fej fölé",
+  "camera_spec": "elölről 3/4, teljes test, fej fölötti ráhagyás",
+  "critical_contact": "Rack fogás, csukló stabil, nincs túlzott homorítás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "kb_press"
+  }
+}

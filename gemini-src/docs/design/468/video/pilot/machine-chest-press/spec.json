@@ -1,0 +1,25 @@
+{
+  "exercise_id": "machine-chest-press",
+  "name_hu": "Mellnyomó gép",
+  "name_en": "machine-chest-press",
+  "priority": "P1",
+  "template": "machine-pivot",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "mellnyomó gép",
+  "variant_hu": "Támlás előrenyomás fogantyúval",
+  "camera_spec": "elölről 3/4, géptengely és fogantyú",
+  "critical_contact": "Lapocka támlán, kéz fogantyúhoz kötve",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "chest_press"
+  }
+}

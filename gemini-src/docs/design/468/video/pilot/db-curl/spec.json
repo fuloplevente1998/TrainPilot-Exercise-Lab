@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-curl",
+  "name_hu": "Bicepszezés",
+  "name_en": "db-curl",
+  "priority": "P2",
+  "template": "curl-free",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két kézisúlyzó, könyök a test mellett",
+  "camera_spec": "elölről 3/4, kéz, könyök és törzs",
+  "critical_contact": "Könyök stabil, nincs lendület",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_curl"
+  }
+}

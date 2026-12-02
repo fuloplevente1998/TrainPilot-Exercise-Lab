@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-ohp",
+  "name_hu": "Fej fölé nyomás",
+  "name_en": "db-ohp",
+  "priority": "P2",
+  "template": "press-overhead",
+  "pattern": "vertical-push",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Vállmagasságból két súlyzó fej fölé",
+  "camera_spec": "elölről 3/4, teljes test, fej fölötti ráhagyás",
+  "critical_contact": "Csukló-könyök pálya, nincs túlzott homorítás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_ohp"
+  }
+}

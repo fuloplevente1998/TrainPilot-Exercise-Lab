@@ -1,0 +1,25 @@
+{
+  "exercise_id": "standing-calf-raise",
+  "name_hu": "Álló vádliemelés gépen",
+  "name_en": "standing-calf-raise",
+  "priority": "P1",
+  "template": "machine-calf",
+  "pattern": "calf",
+  "measurement_type": "reps",
+  "equipment": "álló vádligép",
+  "variant_hu": "Álló gépi bokamozgás",
+  "camera_spec": "oldalról 3/4, bokák és párna",
+  "critical_contact": "Előláb fix, géppárna kontaktus",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "standing"
+  }
+}

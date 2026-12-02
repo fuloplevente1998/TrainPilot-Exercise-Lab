@@ -1,0 +1,141 @@
+exercise_id	magyar név	prioritás	javasolt sablon	status	spec_path
+db-squat	Guggolás 2 kézisúlyzóval	P2	squat-free	READY_TO_BUILD	db-squat/spec.json
+db-floor-press	Földön fekve nyomás	P2	press-floor	READY_TO_BUILD	db-floor-press/spec.json
+one-arm-row	Egykezes evezés	P0-08	row-supported	READY_TO_BUILD	one-arm-row/spec.json
+rdl	Román felhúzás – kétkezes rúddal	P2	hinge-bar	READY_TO_BUILD	rdl/spec.json
+db-curl	Bicepszezés	P2	curl-free	READY_TO_BUILD	db-curl/spec.json
+reverse-lunge	Hátralépős kitörés	P2	lunge-step	READY_TO_BUILD	reverse-lunge/spec.json
+db-ohp	Fej fölé nyomás	P2	press-overhead	READY_TO_BUILD	db-ohp/spec.json
+barbell-row	Döntött törzsű evezés – kétkezes rúddal	P2	row-free	READY_TO_BUILD	barbell-row/spec.json
+pushup	Fekvőtámasz	P2	pushup	READY_TO_BUILD	pushup/spec.json
+oh-triceps	Tricepsz fej fölött	P2	extension-overhead	READY_TO_BUILD	oh-triceps/spec.json
+crunch	Hasprés	P2	core-floor	READY_TO_BUILD	crunch/spec.json
+plank	Plank (alkartámasz)	P0-05	hold-floor	READY_TO_BUILD	plank/spec.json
+goblet-squat	Goblet guggolás	P2	squat-free	READY_TO_BUILD	goblet-squat/spec.json
+bulgarian-split-squat	Bolgár guggolás	P2	lunge-supported	READY_TO_BUILD	bulgarian-split-squat/spec.json
+db-pullover	Kézisúlyzós pullover	P2	pullover	READY_TO_BUILD	db-pullover/spec.json
+lateral-raise	Oldalemelés	P2	raise-free	READY_TO_BUILD	lateral-raise/spec.json
+hammer-curl	Kalapács bicepszezés	P1	curl-free	READY_TO_BUILD	hammer-curl/spec.json
+close-pushup	Szűk fekvőtámasz	P2	pushup	READY_TO_BUILD	close-pushup/spec.json
+leg-press	Lábtoló gép	P1	machine-linear	READY_TO_BUILD	leg-press/spec.json
+machine-chest-press	Mellnyomó gép	P1	machine-pivot	READY_TO_BUILD	machine-chest-press/spec.json
+lat-pulldown	Lehúzás mellhez	P1	cable-high	READY_TO_BUILD	lat-pulldown/spec.json
+seated-cable-row	Ülő csigás evezés	P1	cable-low	READY_TO_BUILD	seated-cable-row/spec.json
+leg-curl	Lábhajlító gép	P1	machine-knee	READY_TO_BUILD	leg-curl/spec.json
+machine-shoulder-press	Vállnyomó gép	P1	machine-pivot	READY_TO_BUILD	machine-shoulder-press/spec.json
+cable-triceps	Csigás tricepsz lenyomás	P1	cable-high	READY_TO_BUILD	cable-triceps/spec.json
+cable-curl	Csigás bicepszezés	P1	cable-low	READY_TO_BUILD	cable-curl/spec.json
+bodyweight-squat	Saját testsúlyos guggolás	P2	squat-free	READY_TO_BUILD	bodyweight-squat/spec.json
+glute-bridge	Farizomhíd	P2	bridge	READY_TO_BUILD	glute-bridge/spec.json
+dead-bug	Dead bug – ellentétes kar-láb nyújtás	P2	core-floor	READY_TO_BUILD	dead-bug/spec.json
+bird-dog	Bird dog – négykézláb kar-láb nyújtás	P2	core-quadruped	READY_TO_BUILD	bird-dog/spec.json
+side-plank	Oldalsó plank	P2	hold-floor	READY_TO_BUILD	side-plank/spec.json
+calf-raise	Álló vádliemelés	P2	calf-free	READY_TO_BUILD	calf-raise/spec.json
+db-step-up	Fellépés kézisúlyzókkal	P2	lunge-supported	READY_TO_BUILD	db-step-up/spec.json
+db-rdl	Román felhúzás kézisúlyzókkal	P2	hinge-free	READY_TO_BUILD	db-rdl/spec.json
+db-bench-press	Kézisúlyzós fekvenyomás padon	P2	press-bench	READY_TO_BUILD	db-bench-press/spec.json
+incline-db-press	Kézisúlyzós nyomás ferde padon	P2	press-bench	READY_TO_BUILD	incline-db-press/spec.json
+db-reverse-fly	Döntött törzsű oldalemelés	P2	raise-hinge	READY_TO_BUILD	db-reverse-fly/spec.json
+face-pull	Köteles húzás archoz	P0-07	cable-high	READY_TO_BUILD	face-pull/spec.json
+leg-extension	Lábnyújtó gép	P1	machine-knee	READY_TO_BUILD	leg-extension/spec.json
+cable-fly	Álló csigás tárogatás	P1	cable-dual	READY_TO_BUILD	cable-fly/spec.json
+incline-pushup	Emelt fekvőtámasz	P2	pushup	READY_TO_BUILD	incline-pushup/spec.json
+modified-pushup	Térdelős fekvőtámasz	P2	pushup	READY_TO_BUILD	modified-pushup/spec.json
+decline-pushup	Lábemelt fekvőtámasz	P2	pushup	READY_TO_BUILD	decline-pushup/spec.json
+pike-pushup	Pike fekvőtámasz	P2	pushup	READY_TO_BUILD	pike-pushup/spec.json
+plyo-pushup	Robbanékony fekvőtámasz	P1	plyometric	READY_TO_BUILD	plyo-pushup/spec.json
+archer-pushup	Íjász fekvőtámasz	P1	pushup	READY_TO_BUILD	archer-pushup/spec.json
+prisoner-squat	Tarkóra tett kézzel guggolás	P2	squat-free	READY_TO_BUILD	prisoner-squat/spec.json
+single-leg-squat	Egylábas guggolás támasz mellett	P1	squat-free	READY_TO_BUILD	single-leg-squat/spec.json
+squat-jump	Guggolásból felugrás	P1	plyometric	READY_TO_BUILD	squat-jump/spec.json
+lunge-jump	Váltott kitörésből felugrás	P1	plyometric	READY_TO_BUILD	lunge-jump/spec.json
+jumping-jacks	Terpesz-zár szökdelés	P2	cycle-body	READY_TO_BUILD	jumping-jacks/spec.json
+box-jump	Dobozra felugrás	P1	plyometric	READY_TO_BUILD	box-jump/spec.json
+db-front-squat	Két kézisúlyzós elöl guggolás	P2	squat-free	READY_TO_BUILD	db-front-squat/spec.json
+single-arm-db-press	Egykezes kézisúlyzós fekvenyomás	P2	press-bench	READY_TO_BUILD	single-arm-db-press/spec.json
+single-arm-incline-press	Egykezes ferdepados kézisúlyzós nyomás	P2	press-bench	READY_TO_BUILD	single-arm-incline-press/spec.json
+single-leg-press	Egylábas lábtoló	P1	machine-linear	READY_TO_BUILD	single-leg-press/spec.json
+seated-leg-curl	Ülő lábhajlítás gépen	P0-02	machine-knee	READY_TO_BUILD	seated-leg-curl/spec.json
+single-leg-seated-curl	Egylábas ülő lábhajlítás	P1	machine-knee	READY_TO_BUILD	single-leg-seated-curl/spec.json
+leg-press-calf	Vádliemelés lábtoló gépen	P1	machine-linear	READY_TO_BUILD	leg-press-calf/spec.json
+close-grip-bench	Szűk fogású fekvenyomás	P2	press-bench	READY_TO_BUILD	close-grip-bench/spec.json
+pullup	Húzódzkodás	P1	hang	READY_TO_BUILD	pullup/spec.json
+chinup	Húzódzkodás alsó fogással	P2	hang	READY_TO_BUILD	chinup/spec.json
+negative-pullup	Negatív húzódzkodás	P1	hang	READY_TO_BUILD	negative-pullup/spec.json
+scapular-pullup	Lapockás húzódzkodás	P1	hang	READY_TO_BUILD	scapular-pullup/spec.json
+inverted-row	Fordított evezés	P1	row-inverted	READY_TO_BUILD	inverted-row/spec.json
+dip	Tolódzkodás	P2	dip	READY_TO_BUILD	dip/spec.json
+bench-dip	Pados tolódzkodás	P2	dip	READY_TO_BUILD	bench-dip/spec.json
+diamond-pushup	Gyémánt fekvőtámasz	P2	pushup	READY_TO_BUILD	diamond-pushup/spec.json
+pseudo-planche-pushup	Pseudo planche fekvőtámasz	P1	pushup	READY_TO_BUILD	pseudo-planche-pushup/spec.json
+hanging-knee-raise	Függésben térdemelés	P2	hang	READY_TO_BUILD	hanging-knee-raise/spec.json
+hanging-leg-raise	Függésben lábemelés	P2	hang	READY_TO_BUILD	hanging-leg-raise/spec.json
+hollow-hold	Hollow tartás	P2	hold-floor	READY_TO_BUILD	hollow-hold/spec.json
+superman-hold	Superman tartás	P2	hold-floor	READY_TO_BUILD	superman-hold/spec.json
+mountain-climber	Hegymászó	P2	cycle-body	READY_TO_BUILD	mountain-climber/spec.json
+band-row	Gumiszalagos evezés	P1	band-anchor	READY_TO_BUILD	band-row/spec.json
+band-lat-pulldown	Gumiszalagos lehúzás	P1	band-anchor	READY_TO_BUILD	band-lat-pulldown/spec.json
+band-chest-press	Gumiszalagos mellnyomás	P1	band-anchor	READY_TO_BUILD	band-chest-press/spec.json
+band-overhead-press	Gumiszalagos vállnyomás	P1	band-foot	READY_TO_BUILD	band-overhead-press/spec.json
+band-face-pull	Gumiszalagos face pull	P1	band-anchor	READY_TO_BUILD	band-face-pull/spec.json
+band-biceps-curl	Gumiszalagos bicepszezés	P1	band-foot	READY_TO_BUILD	band-biceps-curl/spec.json
+band-triceps-pushdown	Gumiszalagos tricepsz lenyomás	P1	band-anchor	READY_TO_BUILD	band-triceps-pushdown/spec.json
+band-pallof-press	Gumiszalagos Pallof-nyomás	P1	band-anchor	READY_TO_BUILD	band-pallof-press/spec.json
+kb-goblet-squat	Kettlebell goblet guggolás	P2	squat-free	READY_TO_BUILD	kb-goblet-squat/spec.json
+kb-deadlift	Kettlebell felhúzás	P2	hinge-free	READY_TO_BUILD	kb-deadlift/spec.json
+kb-swing	Kettlebell swing	P1	kb-ballistic	READY_TO_BUILD	kb-swing/spec.json
+kb-clean	Kettlebell clean	P1	kb-ballistic	READY_TO_BUILD	kb-clean/spec.json
+kb-press	Egykezes kettlebell vállnyomás	P2	press-overhead	READY_TO_BUILD	kb-press/spec.json
+kb-row	Egykezes kettlebell evezés	P2	row-free	READY_TO_BUILD	kb-row/spec.json
+kb-reverse-lunge	Kettlebelles hátralépős kitörés	P1	lunge-step	READY_TO_BUILD	kb-reverse-lunge/spec.json
+kb-halo	Kettlebell halo	P1	kb-halo	READY_TO_BUILD	kb-halo/spec.json
+barbell-back-squat	Guggolás rúddal	P1	squat-bar	READY_TO_BUILD	barbell-back-squat/spec.json
+conventional-deadlift	Hagyományos felhúzás	P2	hinge-bar	READY_TO_BUILD	conventional-deadlift/spec.json
+bench-press	Fekvenyomás rúddal	P0-03	press-bench	READY_TO_BUILD	bench-press/spec.json
+incline-bench-press	Ferdepados fekvenyomás rúddal	P1	press-bench	READY_TO_BUILD	incline-bench-press/spec.json
+barbell-overhead-press	Álló vállból nyomás rúddal	P2	press-overhead	READY_TO_BUILD	barbell-overhead-press/spec.json
+assisted-pullup-machine	Rásegítéses húzódzkodás gépen	P1	machine-assisted	READY_TO_BUILD	assisted-pullup-machine/spec.json
+pec-deck	Tárogatás pec-deck gépen	P1	machine-pivot	READY_TO_BUILD	pec-deck/spec.json
+cable-lateral-raise	Csigás oldalemelés	P1	cable-low	READY_TO_BUILD	cable-lateral-raise/spec.json
+hack-squat	Hack guggolás gépen	P1	machine-linear	READY_TO_BUILD	hack-squat/spec.json
+standing-calf-raise	Álló vádliemelés gépen	P1	machine-calf	READY_TO_BUILD	standing-calf-raise/spec.json
+running	Futás	P1	cycle-gait	READY_TO_BUILD	running/spec.json
+jogging	Kocogás	P1	cycle-gait	READY_TO_BUILD	jogging/spec.json
+inline-skating	Görkorcsolyázás / görkori	P1	cycle-skate	READY_TO_BUILD	inline-skating/spec.json
+cycling	Kerékpározás / bicikli	P0-06	cycle-bike	READY_TO_BUILD	cycling/spec.json
+walking	Séta / gyaloglás	P1	cycle-gait	READY_TO_BUILD	walking/spec.json
+hiking	Túrázás	P1	cycle-gait	READY_TO_BUILD	hiking/spec.json
+barbell-floor-press	Földön fekvenyomás – kétkezes rúddal	P1	press-floor	READY_TO_BUILD	barbell-floor-press/spec.json
+barbell-curl	Bicepszhajlítás – kétkezes rúddal	P2	curl-free	READY_TO_BUILD	barbell-curl/spec.json
+barbell-front-squat	Elölguggolás – kétkezes rúddal	P1	squat-bar	READY_TO_BUILD	barbell-front-squat/spec.json
+barbell-hip-thrust	Csípőemelés – kétkezes rúddal	P1	bridge	READY_TO_BUILD	barbell-hip-thrust/spec.json
+lying-barbell-triceps-extension	Fekvő tricepsznyújtás rúddal	P1	extension-lying	READY_TO_BUILD	lying-barbell-triceps-extension/spec.json
+sumo-deadlift	Szumó felhúzás – kétkezes rúddal	P2	hinge-bar	READY_TO_BUILD	sumo-deadlift/spec.json
+barbell-good-morning	Jó reggelt gyakorlat – rúddal	P1	hinge-bar	READY_TO_BUILD	barbell-good-morning/spec.json
+single-arm-db-ohp	Egykezes vállból nyomás	P1	press-overhead	READY_TO_BUILD	single-arm-db-ohp/spec.json
+db-chest-fly	Kézisúlyzós tárogatás padon	P2	fly-bench	READY_TO_BUILD	db-chest-fly/spec.json
+chest-supported-db-row	Mellkason támasztott evezés	P2	row-supported	READY_TO_BUILD	chest-supported-db-row/spec.json
+concentration-curl	Koncentrált bicepszhajlítás	P2	curl-supported	READY_TO_BUILD	concentration-curl/spec.json
+db-triceps-kickback	Tricepsznyújtás hátrafelé	P2	extension-hinge	READY_TO_BUILD	db-triceps-kickback/spec.json
+walking-lunge	Sétáló kitörés	P2	lunge-step	READY_TO_BUILD	walking-lunge/spec.json
+single-leg-db-rdl	Egylábas román felhúzás	P1	hinge-free	READY_TO_BUILD	single-leg-db-rdl/spec.json
+single-leg-glute-bridge	Egylábas csípőemelés	P2	bridge	READY_TO_BUILD	single-leg-glute-bridge/spec.json
+reverse-crunch	Fordított hasprés	P2	core-floor	READY_TO_BUILD	reverse-crunch/spec.json
+cable-pallof-press	Pallof-nyomás csigán	P1	cable-side	READY_TO_BUILD	cable-pallof-press/spec.json
+seated-calf-raise	Ülő vádliemelés	P1	machine-calf	READY_TO_BUILD	seated-calf-raise/spec.json
+arnold-press	Arnold-nyomás	P0-04	press-overhead	READY_TO_BUILD	arnold-press/spec.json
+db-front-raise	Előreemelés kézisúlyzóval	P2	raise-free	READY_TO_BUILD	db-front-raise/spec.json
+db-shrug	Vállvonogatás kézisúlyzóval	P2	shrug	READY_TO_BUILD	db-shrug/spec.json
+preacher-curl	Scott-pados bicepszhajlítás	P2	curl-supported	READY_TO_BUILD	preacher-curl/spec.json
+cross-body-hammer-curl	Keresztfogású kalapács bicepszhajlítás	P1	curl-free	READY_TO_BUILD	cross-body-hammer-curl/spec.json
+t-bar-row	T-rudas evezés	P0-01	row-landmine	PILOT_EXISTING_KEEP_BEST	t-bar-row/spec.json
+pendlay-row	Pendlay-evezés	P1	row-free	READY_TO_BUILD	pendlay-row/spec.json
+stiff-leg-deadlift	Merevlábas felhúzás	P1	hinge-bar	READY_TO_BUILD	stiff-leg-deadlift/spec.json
+hip-abduction-machine	Csípőtávolítás gépen	P1	machine-hip	READY_TO_BUILD	hip-abduction-machine/spec.json
+hip-adduction-machine	Csípőközelítés gépen	P1	machine-hip	READY_TO_BUILD	hip-adduction-machine/spec.json
+back-extension-45	Hátnyújtás 45 fokos padon	P2	hinge-supported	READY_TO_BUILD	back-extension-45/spec.json
+russian-twist	Ülő törzsfordítás	P1	core-rotation	READY_TO_BUILD	russian-twist/spec.json
+cable-crunch	Hasprés csigán	P1	cable-high	READY_TO_BUILD	cable-crunch/spec.json
+farmer-carry	Farmer séta	P1	cycle-gait	READY_TO_BUILD	farmer-carry/spec.json
+bear-crawl	Medvejárás	P1	cycle-body	READY_TO_BUILD	bear-crawl/spec.json
+lateral-lunge	Oldalirányú kitörés	P2	lunge-step	READY_TO_BUILD	lateral-lunge/spec.json

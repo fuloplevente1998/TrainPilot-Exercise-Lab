@@ -1,0 +1,25 @@
+{
+  "exercise_id": "barbell-overhead-press",
+  "name_hu": "Álló vállból nyomás rúddal",
+  "name_en": "barbell-overhead-press",
+  "priority": "P2",
+  "template": "press-overhead",
+  "pattern": "vertical-push",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Állva kétkezes rúd fej fölé",
+  "camera_spec": "elölről 3/4, teljes test, fej fölötti ráhagyás",
+  "critical_contact": "Rúd elhalad az arc előtt, törzs stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell_ohp"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "walking-lunge",
+  "name_hu": "Sétáló kitörés",
+  "name_en": "walking-lunge",
+  "priority": "P2",
+  "template": "lunge-step",
+  "pattern": "lunge",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Előrelépő váltott kitörés, továbbhalad",
+  "camera_spec": "elölről 3/4, teljes test, két talp és lépéstér",
+  "critical_contact": "Talajkontaktus, súlyzók oldalt, térd kontrollált",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "walking_lunge"
+  }
+}

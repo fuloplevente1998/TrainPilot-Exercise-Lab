@@ -1,0 +1,25 @@
+{
+  "exercise_id": "barbell-row",
+  "name_hu": "Döntött törzsű evezés – kétkezes rúddal",
+  "name_en": "barbell-row",
+  "priority": "P2",
+  "template": "row-free",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Döntött törzs, rúd has/alsó bordák felé",
+  "camera_spec": "oldalról 3/4, törzs, kéz és súly",
+  "critical_contact": "Két kéz a rúdon, törzsszög stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell"
+  }
+}

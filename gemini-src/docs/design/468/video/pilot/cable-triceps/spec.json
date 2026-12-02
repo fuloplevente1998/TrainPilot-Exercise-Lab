@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cable-triceps",
+  "name_hu": "Csigás tricepsz lenyomás",
+  "name_en": "cable-triceps",
+  "priority": "P1",
+  "template": "cable-high",
+  "pattern": "elbow-extension",
+  "measurement_type": "reps",
+  "equipment": "csiga",
+  "variant_hu": "Felső csigás lenyomás, fogantyútípus tisztázandó",
+  "camera_spec": "oldalról 3/4, felső csiga és fogás",
+  "critical_contact": "Könyök fix, kábel csigán fut",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "cable_triceps"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "exercise_id": "incline-bench-press",
+  "name_hu": "Ferdepados fekvenyomás rúddal",
+  "name_en": "incline-bench-press",
+  "priority": "P1",
+  "template": "press-bench",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd + ferde pad",
+  "variant_hu": "Mérsékelt ferdepados rúddal nyomás",
+  "camera_spec": "oldalról 3/4, pad, talp és teljes súlypálya",
+  "critical_contact": "Pad és lapocka fix, rúd két kézben",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "barbell_incline",
+    "incline_deg": 32.0
+  }
+}

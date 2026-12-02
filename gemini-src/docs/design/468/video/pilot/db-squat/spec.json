@@ -1,0 +1,25 @@
+{
+  "exercise_id": "db-squat",
+  "name_hu": "Guggolás 2 kézisúlyzóval",
+  "name_en": "db-squat",
+  "priority": "P2",
+  "template": "squat-free",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Két súlyzó a test mellett; csípő hátra-le",
+  "camera_spec": "elölről 3/4, teljes test és mindkét talp",
+  "critical_contact": "Talpak végig a talajon; térd lábfej irányában",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "db_squat"
+  }
+}

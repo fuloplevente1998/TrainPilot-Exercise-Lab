@@ -1,0 +1,26 @@
+{
+  "exercise_id": "pike-pushup",
+  "name_hu": "Pike fekvőtámasz",
+  "name_en": "pike-pushup",
+  "priority": "P2",
+  "template": "pushup",
+  "pattern": "vertical-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Fordított V, fej talaj felé",
+  "camera_spec": "talajközeli oldalról 3/4, teljes test és támasz",
+  "critical_contact": "Kéz-láb fix, fej nem ütközik",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "pike",
+    "hand_x": 0.24
+  }
+}

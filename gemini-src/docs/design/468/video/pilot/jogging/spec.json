@@ -1,0 +1,25 @@
+{
+  "exercise_id": "jogging",
+  "name_hu": "Kocogás",
+  "name_en": "jogging",
+  "priority": "P1",
+  "template": "cycle-gait",
+  "pattern": "conditioning",
+  "measurement_type": "distance",
+  "equipment": "Futócipő",
+  "variant_hu": "Kocogóciklus; könnyű tempó javasolt, nem katalógusban rögzített",
+  "camera_spec": "oldalról 3/4, teljes test és talaj",
+  "critical_contact": "Lassabb ritmus, talajkontaktus; edzői validálás",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 48,
+    "subvariant": "jogging"
+  }
+}

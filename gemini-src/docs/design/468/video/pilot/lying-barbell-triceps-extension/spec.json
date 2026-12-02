@@ -1,0 +1,26 @@
+{
+  "exercise_id": "lying-barbell-triceps-extension",
+  "name_hu": "Fekvő tricepsznyújtás rúddal",
+  "name_en": "lying-barbell-triceps-extension",
+  "priority": "P1",
+  "template": "extension-lying",
+  "pattern": "elbow-extension",
+  "measurement_type": "reps",
+  "equipment": "rúd/EZ-rúd + pad",
+  "variant_hu": "Hanyatt padon, rúd/EZ-rúd homlok vagy fej mögé; EZ javasolt, jóváhagyandó",
+  "camera_spec": "oldalról 3/4, fej, pad, könyök",
+  "critical_contact": "Felkar stabil, rúd nem metszi fejet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "lying_ez",
+    "incline_deg": 0.0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "leg-extension",
+  "name_hu": "Lábnyújtó gép",
+  "name_en": "leg-extension",
+  "priority": "P1",
+  "template": "machine-knee",
+  "pattern": "knee-extension",
+  "measurement_type": "reps",
+  "equipment": "lábnyújtó gép",
+  "variant_hu": "Ülő gépi térdnyújtás",
+  "camera_spec": "oldalról 3/4, térd–görgő–tengely",
+  "critical_contact": "Térd tengely, lábszárpárna kontaktus",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "leg_extension"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "exercise_id": "close-pushup",
+  "name_hu": "Szűk fekvőtámasz",
+  "name_en": "close-pushup",
+  "priority": "P2",
+  "template": "pushup",
+  "pattern": "horizontal-push",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Vállszélességnél szűkebb kéztartás, nem szükségképpen gyémánt",
+  "camera_spec": "talajközeli oldalról 3/4, teljes test és támasz",
+  "critical_contact": "Kéztávolság rögzített, test egyenes",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "close",
+    "hand_x": 0.13
+  }
+}

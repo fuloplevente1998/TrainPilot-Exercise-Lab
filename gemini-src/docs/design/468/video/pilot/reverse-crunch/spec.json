@@ -1,0 +1,25 @@
+{
+  "exercise_id": "reverse-crunch",
+  "name_hu": "Fordított hasprés",
+  "name_en": "reverse-crunch",
+  "priority": "P2",
+  "template": "core-floor",
+  "pattern": "core-flexion",
+  "measurement_type": "reps",
+  "equipment": "testsúly",
+  "variant_hu": "Hanyatt hajlított térd, medence felgördítése",
+  "camera_spec": "talajközeli oldalról 3/4, egész test",
+  "critical_contact": "Medence gördül, derék nem homorít",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "reverse_crunch"
+  }
+}

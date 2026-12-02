@@ -1,0 +1,25 @@
+{
+  "exercise_id": "reverse-lunge",
+  "name_hu": "Hátralépős kitörés",
+  "name_en": "reverse-lunge",
+  "priority": "P2",
+  "template": "lunge-step",
+  "pattern": "lunge",
+  "measurement_type": "reps",
+  "equipment": "2 kézisúlyzó",
+  "variant_hu": "Hátralépés, súlyzók oldalt, lábanként",
+  "camera_spec": "elölről 3/4, teljes test, két talp és lépéstér",
+  "critical_contact": "Elülső talp fix, hátsó térd lefelé",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "reverse_lunge"
+  }
+}

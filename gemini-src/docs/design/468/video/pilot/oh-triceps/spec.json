@@ -1,0 +1,25 @@
+{
+  "exercise_id": "oh-triceps",
+  "name_hu": "Tricepsz fej fölött",
+  "name_en": "oh-triceps",
+  "priority": "P2",
+  "template": "extension-overhead",
+  "pattern": "elbow-extension",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó",
+  "variant_hu": "Két kézzel egy súlyzó, fej mögé engedés",
+  "camera_spec": "oldalról 3/4, fej mögötti tér és könyök",
+  "critical_contact": "Két kéz egy súlyzón, fejjel nem ütközik",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "oh_triceps"
+  }
+}

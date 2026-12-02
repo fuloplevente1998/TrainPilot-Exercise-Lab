@@ -1,0 +1,25 @@
+{
+  "exercise_id": "band-lat-pulldown",
+  "name_hu": "Gumiszalagos lehúzás",
+  "name_en": "band-lat-pulldown",
+  "priority": "P1",
+  "template": "band-anchor",
+  "pattern": "vertical-pull",
+  "measurement_type": "reps",
+  "equipment": "gumiszalag + magas rögzítés",
+  "variant_hu": "Magas rögzítés, könyök lefelé",
+  "camera_spec": "oldalról 3/4, teljes szalag és horgony",
+  "critical_contact": "Magas horgony fix, szalag nem metsz testet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "band_lat_pulldown"
+  }
+}

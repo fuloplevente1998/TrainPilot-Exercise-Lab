@@ -1,0 +1,25 @@
+{
+  "exercise_id": "hack-squat",
+  "name_hu": "Hack guggolás gépen",
+  "name_en": "hack-squat",
+  "priority": "P1",
+  "template": "machine-linear",
+  "pattern": "squat",
+  "measurement_type": "reps",
+  "equipment": "hack guggoló gép",
+  "variant_hu": "Hack gép, támlán hát és medence",
+  "camera_spec": "oldalról 3/4, teljes platform, sín, talp és támla",
+  "critical_contact": "Talp platformon, sínpálya és hátkontaktus",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "hack_squat"
+  }
+}

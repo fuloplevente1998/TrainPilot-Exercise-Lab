@@ -1,0 +1,25 @@
+{
+  "exercise_id": "seated-cable-row",
+  "name_hu": "Ülő csigás evezés",
+  "name_en": "seated-cable-row",
+  "priority": "P1",
+  "template": "cable-low",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "csigás gép",
+  "variant_hu": "Ülő húzás has felé, semleges törzs",
+  "camera_spec": "oldalról 3/4, alsó csiga és fogás",
+  "critical_contact": "Láb támaszon, kábel feszes, törzs stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "seated_row"
+  }
+}

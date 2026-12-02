@@ -1,0 +1,25 @@
+{
+  "exercise_id": "cable-crunch",
+  "name_hu": "Hasprés csigán",
+  "name_en": "cable-crunch",
+  "priority": "P1",
+  "template": "cable-high",
+  "pattern": "core-flexion",
+  "measurement_type": "reps",
+  "equipment": "csigás gép + kötél",
+  "variant_hu": "Térdelve felső csiga, kötél fej mellett",
+  "camera_spec": "oldalról 3/4, felső csiga, csípő és fej",
+  "critical_contact": "Térd talajon, csípő fix, kötél nem metszi fejet",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "cable_crunch"
+  }
+}

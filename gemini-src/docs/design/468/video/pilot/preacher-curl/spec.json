@@ -1,0 +1,25 @@
+{
+  "exercise_id": "preacher-curl",
+  "name_hu": "Scott-pados bicepszhajlítás",
+  "name_en": "preacher-curl",
+  "priority": "P2",
+  "template": "curl-supported",
+  "pattern": "elbow-flexion",
+  "measurement_type": "reps",
+  "equipment": "Scott-pad + EZ-rúd",
+  "variant_hu": "EZ-rudas könyökhajlítás Scott-padon",
+  "camera_spec": "oldalról 3/4, pad/comb és könyök",
+  "critical_contact": "Felkar teljes padkontaktus, könyök nem túlfeszített",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "preacher"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "exercise_id": "single-arm-db-ohp",
+  "name_hu": "Egykezes vállból nyomás",
+  "name_en": "single-arm-db-ohp",
+  "priority": "P1",
+  "template": "press-overhead",
+  "pattern": "vertical-push",
+  "measurement_type": "reps",
+  "equipment": "1 kézisúlyzó",
+  "variant_hu": "Egykezes állva vagy ülve; álló javasolt, jóváhagyandó",
+  "camera_spec": "elölről 3/4, teljes test, fej fölötti ráhagyás",
+  "critical_contact": "Nincs oldalra dőlés, csukló stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "single_db_ohp"
+  }
+}

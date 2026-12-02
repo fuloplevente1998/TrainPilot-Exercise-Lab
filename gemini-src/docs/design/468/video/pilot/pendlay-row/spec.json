@@ -1,0 +1,25 @@
+{
+  "exercise_id": "pendlay-row",
+  "name_hu": "Pendlay-evezés",
+  "name_en": "pendlay-row",
+  "priority": "P1",
+  "template": "row-free",
+  "pattern": "horizontal-pull",
+  "measurement_type": "reps",
+  "equipment": "kétkezes rúd",
+  "variant_hu": "Talajról nyugalomból, közel vízszintes törzzsel, minden ismétlés talajra",
+  "camera_spec": "oldalról 3/4, törzs, kéz és súly",
+  "critical_contact": "Tárcsa minden ismétlésben talajon, törzsszög stabil",
+  "primary_muscles": [],
+  "secondary_muscles": [],
+  "resolution": [
+    784,
+    576
+  ],
+  "samples": 48,
+  "params": {
+    "fps": 24,
+    "frames": 108,
+    "subvariant": "pendlay"
+  }
+}
