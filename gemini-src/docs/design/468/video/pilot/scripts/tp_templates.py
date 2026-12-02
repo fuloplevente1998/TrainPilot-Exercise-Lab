@@ -10,6 +10,7 @@ from mathutils import Euler, Matrix, Vector
 
 from tp_pose_targets import forearm_grip, joint_position
 import tp_support
+import tp_band
 
 
 def _rep_timeline(P):
@@ -1736,8 +1737,10 @@ def build_cable_and_band(rig, props, spec):
         anchors = [(0.0, -0.95, 1.52)]
 
     handle_obj = None
+    band_segs = None
     if is_band:
-        _, lines = props.build_band_setup(anchors)
+        # Lapos, feszülő szalagágak horgony -> kéz, horgony-objektummal (tp_band.py).
+        lines, band_segs = tp_band.build(props, anchors, tpl)
     else:
         bar_w = 0.84 if sub == "lat_pulldown" else (0.34 if sub in ("seated_row", "cable_curl") else 0.0)
         use_rope = ("face" in sub or "crunch" in sub or "triceps" in sub)
@@ -1898,7 +1901,9 @@ def build_cable_and_band(rig, props, spec):
 
         # Kábelek / gumiszalagok és fogantyúk frissítése minden kulcskockán
         bpy.context.view_layer.update()
-        if len(lines) == 1:
+        if band_segs:
+            tp_band.update_all(band_segs, anchors, {k: rig.hand_t[k].location for k in ("L", "R")})
+        elif len(lines) == 1:
             target_pt = rig.hand_t["L"].location if sub == "cable_lateral" else (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
             props.update_cable_segment(lines[0], anchors[0], target_pt)
         else:
@@ -1913,7 +1918,9 @@ def build_cable_and_band(rig, props, spec):
         if frame <= rig.scn.frame_end:
             bpy.context.view_layer.update()
             gp = {k: rig.hand_rot[k].location.copy() for k in ("L", "R")}
-            if len(lines) == 1:
+            if band_segs:
+                tp_band.update_all(band_segs, anchors, gp)
+            elif len(lines) == 1:
                 props.update_cable_segment(lines[0], anchors[0], gp["L"] if sub == "cable_lateral" else (gp["L"] + gp["R"]) / 2.0)
             else:
                 props.update_cable_segment(lines[0], anchors[0], gp["L"])
