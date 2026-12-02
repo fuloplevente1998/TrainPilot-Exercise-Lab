@@ -153,7 +153,7 @@ for f in range(scn.frame_start, scn.frame_end + 1):
             if tr is None:
                 continue
             cs = [o.matrix_world @ Vector(c) for c in o.bound_box]
-            pad = Vector((LX["support_m"] + 0.02,) * 3)
+            pad = Vector((0.30,) * 3)  # csak a jelentett távolság pontosságához (a küszöb LX["support_m"])
             lo = Vector((min(c.x for c in cs), min(c.y for c in cs), min(c.z for c in cs))) - pad
             hi = Vector((max(c.x for c in cs), max(c.y for c in cs), max(c.z for c in cs))) + pad
             support_best[o.name] = min(support_best[o.name], min_dist(tr, pts, (lo, hi)))

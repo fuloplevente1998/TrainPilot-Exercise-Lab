@@ -368,19 +368,20 @@ class PropFactory:
         """Álló / országúti edzőkerékpár (a sportoló -Y felé néz)."""
         root = self.empty("EQ_Bike", (0.0, 0.0, 0.0))
         # Első (-Y) és hátsó (+Y) kerék
-        self.cylinder("EQ_Bike_WheelF", 0.33, 0.035, axis="X", loc=(0.0, -0.54, 0.34), parent=root, mat_key="rubber", verts=40)
+        self.cylinder("EQ_Bike_WheelF", 0.30, 0.035, axis="X", loc=(0.0, -0.64, 0.31), parent=root, mat_key="rubber", verts=40)
         self.cylinder("EQ_Bike_WheelR", 0.33, 0.035, axis="X", loc=(0.0, 0.54, 0.34), parent=root, mat_key="rubber", verts=40)
         # Vázcsövek
         self.box("EQ_Bike_Base", (0.44, 1.35, 0.04), loc=(0.0, 0.0, 0.02), parent=root, mat_key="dark")
-        seat_post = self.cylinder("EQ_Bike_SeatTube", 0.024, 0.58, axis="Z", loc=(0.0, 0.22, 0.56), parent=root, mat_key="dark")
+        # Nyereg/váz a valós ülésmagassághoz (a medence nem süllyed a nyeregbe, a comb nem a vázcsőben).
+        seat_post = self.cylinder("EQ_Bike_SeatTube", 0.024, 0.50, axis="Z", loc=(0.0, 0.22, 0.51), parent=root, mat_key="dark")
         seat_post.rotation_euler = (math.radians(-16.0), 0.0, 0.0)
         head_post = self.cylinder("EQ_Bike_HeadTube", 0.026, 0.64, axis="Z", loc=(0.0, -0.38, 0.62), parent=root, mat_key="dark")
         head_post.rotation_euler = (math.radians(18.0), 0.0, 0.0)
-        down_tube = self.cylinder("EQ_Bike_DownTube", 0.026, 0.66, axis="Z", loc=(0.0, -0.14, 0.54), parent=root, mat_key="dark")
+        down_tube = self.cylinder("EQ_Bike_DownTube", 0.026, 0.56, axis="Z", loc=(0.0, -0.16, 0.45), parent=root, mat_key="dark")
         down_tube.rotation_euler = (math.radians(-48.0), 0.0, 0.0)
 
         # Nyereg és kormány
-        self.box("EQ_Bike_Saddle", (0.16, 0.25, 0.05), loc=(0.0, 0.28, 0.86), parent=root, mat_key="pad", bevel=0.015)
+        self.box("EQ_Bike_Saddle", (0.16, 0.25, 0.05), loc=(0.0, 0.28, 0.78), parent=root, mat_key="pad", bevel=0.015)
         self.cylinder("EQ_Bike_Handlebar", 0.016, 0.44, axis="X", loc=(0.0, -0.46, 0.96), parent=root, mat_key="steel")
 
         # Hajtókar középpont: (0, 0.04, 0.30)

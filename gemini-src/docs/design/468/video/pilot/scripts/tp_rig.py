@@ -394,6 +394,76 @@ class AthleteRig:
         if ob is not None and ob not in self.attached:
             self.attached.append(ob)
 
+    # ------------------------------------------------------------------
+    # Sablon-segédek: test az alátámasztáson, eszköz a testhez (a sablon szándéka, nem utólagos megoldó-korrekció)
+    # ------------------------------------------------------------------
+    def _body_world(self, groups=None):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = self.body.evaluated_get(dg)
+        me = ev.to_mesh()
+        n = len(me.vertices)
+        co = np.empty(n * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(n, 3)
+        mw = np.array(self.body.matrix_world, dtype=np.float64)
+        w = co @ mw[:3, :3].T + mw[:3, 3]
+        cache = self.__dict__.setdefault("_keep_cache", {})
+        key = (groups, n)
+        if key not in cache:
+            cache[key] = np.array([(i not in self.hand_vidx) and (groups is None or self.vgroup.get(i, "-").startswith(groups))
+                                   for i in range(n)], dtype=bool)
+        return w[cache[key]]
+
+    def signed_gap(self, objs, groups=None, offset=(0.0, 0.0, 0.0)):
+        """A test (kéz nélkül; groups: csak ezek a csontcsoportok) és az objektumok felülete közti legkisebb
+        előjeles távolság (negatív = behatolás); offset: az objektumok hipotetikus eltolása."""
+        pts = self._body_world(groups)
+        off = np.array(offset, dtype=np.float64)
+        best = 9.0
+        for ob in objs:
+            tr = self._mesh_tree(ob)
+            if tr is None:
+                continue
+            cs = np.array([list(ob.matrix_world @ Vector(c)) for c in ob.bound_box]) + off
+            lo, hi = cs.min(0) - 0.30, cs.max(0) + 0.30
+            sel = pts[np.all((pts >= lo) & (pts <= hi), axis=1)] - off
+            for p in sel:
+                loc, nrm, _i, d = tr.find_nearest(Vector(p))
+                if loc is None:
+                    continue
+                sd = d if (Vector(p) - loc).dot(nrm) >= 0.0 else -d
+                best = min(best, sd)
+        return best
+
+    def rest_body_on(self, objs, direction, gap=0.006, groups=None, iters=5):
+        """A medence eltolása direction mentén (a felülettől a test felé mutató egységvektor), hogy a test
+        a felületen feküdjön/üljön (rés = gap): a sablon így a valós testgeometriából adja a medence helyét."""
+        d = Vector(direction).normalized()
+        pb_root = self.arm.pose.bones["root"]
+        groups = groups or self.TRUNK_GROUPS
+        for _ in range(iters):
+            m = self.signed_gap(objs, groups)
+            if m > 0.5 or abs(m - gap) < 0.002:
+                break
+            pb_root.matrix = self.aw.inverted() @ Matrix.Translation(d * (gap - m)) @ self.aw @ pb_root.matrix
+            bpy.context.view_layer.update()
+
+    def fit_equipment(self, ob, pads, direction, gap=0.006, groups=None, iters=5):
+        """Eszköz (szülő nélküli vagy el nem forgatott szülőjű objektum) eltolása direction mentén (a párnától a
+        test felé), hogy a párna a testet érintse (rés = gap). Visszaadja az eltolást."""
+        d = Vector(direction).normalized()
+        tot = Vector()
+        for _ in range(iters):
+            m = self.signed_gap(pads, groups)
+            if m > 0.5 or abs(m - gap) < 0.002:
+                break
+            ob.location = ob.location + d * (m - gap)
+            tot += d * (m - gap)
+            bpy.context.view_layer.update()
+        return tot
+
     def _log_solve(self, root_intent, grips, feet_intent):
         """Szándékolt vs. végső CT-célpont és medence-eltolás (mm) naplózása a jelenet custom propertyjébe."""
         bpy.context.view_layer.update()
