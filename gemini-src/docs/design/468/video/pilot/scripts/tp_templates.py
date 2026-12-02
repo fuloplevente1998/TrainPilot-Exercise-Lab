@@ -143,6 +143,7 @@ def build_pushup(rig, props, spec):
         rig.foot_t[s].location = (sx * foot_x, foot_y, foot_z)
         # Fekvőtámaszban a lábujj a talajon van, talp hátrafelé (+Y) néz
         rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+        rig.ground_foot(s, surface_z=0.45 if sub == "decline" else 0.0)  # lábujjon álló láb: boka a talp-padló érintés magasságában
         rig.pole[f"knee.{s}"].location = (
             sx * foot_x,
             0.28 if sub == "modified" else 0.22,
@@ -225,6 +226,7 @@ def build_hold_floor(rig, props, spec):
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
             rig.foot_t[s].location = (sx * 0.13, 0.74, az)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole[f"elbow.{s}"].location = (sx * 0.22, -0.36, 0.04)
             rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.25, 0.25)
 
@@ -403,6 +405,7 @@ def build_core(rig, props, spec):
                     _lerp(az, 0.56, u_leg),
                 )
                 rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
                 rig.pole[f"knee.{s}"].location = (sx * 0.16, _lerp(0.24, 0.62, u_leg), _lerp(0.06, 0.54, u_leg))
             rig.keyframe_all(frame)
 
@@ -452,6 +455,7 @@ def build_bridge(rig, props, spec):
         props.build_bench(incline_deg=0.0, center_y=0.90, bench_h=0.44)
         bar = props.build_barbell("EQ_Barbell", bar_len=2.05, plate_radius=0.19)
         rig.hold(bar)
+        rig.attach(bar)  # a rúd a csípőn: a megoldó medence-eltolásával együtt mozdul
         extra.append(bar)
         rig.curl_fingers(deg=65.0, thumb_deg=50.0)
     else:
@@ -1055,6 +1059,7 @@ def build_rows_and_kickback(rig, props, spec):
             # Jobb térd a padon, jobb kéz a padon
             rig.foot_t["R"].location = (-0.08, 0.36, 0.46)
             rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot("R")  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole["knee.R"].location = (-0.08, -0.05, 0.48)
             rig.hand_t["R"].location = (-0.08, -0.46, 0.48)
             rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
@@ -1222,6 +1227,7 @@ def build_squat_and_hinge(rig, props, spec):
         elif sub == "single_leg_rdl":
             rig.foot_t["L"].location = (0.16, _lerp(0.05, 0.78, u), _lerp(az, 0.76, u))
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot("L")  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole["knee.L"].location = (0.17, _lerp(-0.20, 0.42, u), _lerp(0.48, 0.78, u))
 
         # Eszköz és kéz elhelyezése
@@ -1366,6 +1372,7 @@ def build_lunge(rig, props, spec):
             rig.pole["knee.L"].location = (0.19, -0.85, 0.46)
             rig.foot_t["R"].location = (-0.18, 0.58, 0.48)
             rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot("R")  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole["knee.R"].location = (-0.19, 0.35, _lerp(0.48, 0.22, u))
 
         elif sub == "lateral_lunge":
@@ -1704,6 +1711,7 @@ def build_cable_and_band(rig, props, spec):
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.foot_t[s].location = (sx * 0.16, 0.44, az)
                 rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
                 rig.pole[f"knee.{s}"].location = (sx * 0.17, 0.04, 0.06)
                 rig.hand_t[s].location = (sx * 0.12, _lerp(-0.18, -0.44, u), _lerp(1.12, 0.72, u))
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -0.5, 0.86), (-sx, 0.0, 0.0))
@@ -1995,6 +2003,7 @@ def build_machines(rig, props, spec):
             foot_plat = props.box("EQ_FootPlate", (0.58, 0.44, 0.06), loc=(0.0, -0.44, 0.18), mat_key="steel")
             foot_plat.rotation_euler = (math.radians(-45.0), 0.0, 0.0)
             sled = props.empty("EQ_HackSled", (0.0, 0.08, 1.15))
+            rig.attach(sled)  # háttámla/vállpárna a testtel együtt mozdul (nincs hát–háttámla rés)
             # Háttámla a hát mögött (a normálisa mentén ~13 cm-rel hátrébb), vállpárnák a váll tetején;
             # korábban a háttámla a medencében, a vállpárnák a mellkasban voltak.
             back_pad = props.box("EQ_HackBackPad", (0.42, 0.07, 0.72), loc=(0.0, 0.152, -0.192), parent=sled, mat_key="pad", bevel=0.012)
@@ -2166,6 +2175,7 @@ def build_plyometric(rig, props, spec):
         for s, sx in (("L", 1.0), ("R", -1.0)):
             rig.foot_t[s].location = (sx * 0.13, 0.72, az)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+            rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
             rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.22, 0.22)
         phases = [
             (1, 0.0, 0.0),
@@ -2307,6 +2317,7 @@ def build_cycles(rig, props, spec):
                     u = 0.5 * (1.0 - math.cos(ph + off))
                     rig.foot_t[s].location = (sx * 0.14, _lerp(0.72, -0.14, u), _lerp(az, 0.22, u))
                     rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                    rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
                     rig.pole[f"knee.{s}"].location = (sx * 0.15, _lerp(0.24, -0.34, u), _lerp(0.22, 0.36, u))
                 rig.keyframe_all(f, extra)
         else:  # bear_crawl
@@ -2326,6 +2337,7 @@ def build_cycles(rig, props, spec):
                     rig.pole[f"elbow.{s}"].location = (sx * 0.24, -0.14, 0.32)
                     rig.foot_t[s].location = (sx * 0.16, 0.58 + 0.14 * ul, az + max(0.0, 0.06 * math.cos(ph + off + math.pi)))
                     rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+                    rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
                     rig.pole[f"knee.{s}"].location = (sx * 0.17, 0.22 + 0.14 * ul, 0.14)
                 rig.keyframe_all(f, extra)
 

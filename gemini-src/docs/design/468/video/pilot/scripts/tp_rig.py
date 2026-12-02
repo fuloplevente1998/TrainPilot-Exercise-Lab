@@ -375,6 +375,7 @@ class AthleteRig:
         self._applied = {}
         self.held = []
         self.held_sides = {}
+        self.attached = []
         # Megoldó-napló (QA olvassa): kockánként a sablon szándéka és a végső érték eltérése.
         self.solver_log = {}
         self._refining = False
@@ -387,6 +388,12 @@ class AthleteRig:
             self.held_sides[ob.name] = list(sides)
             self.scn["tp_held"] = json.dumps(self.held_sides)
 
+    def attach(self, ob):
+        """Testhez tartozó eszköz (pl. hip thrust rúd, hack-gép szán/háttámla): a megoldó medence-eltolásával
+        együtt mozdul, így a medence nem csúszik el az eszköz nélkül. Világkoordinátás (szülő nélküli) objektum."""
+        if ob is not None and ob not in self.attached:
+            self.attached.append(ob)
+
     def _log_solve(self, root_intent, grips, feet_intent):
         """Szándékolt vs. végső CT-célpont és medence-eltolás (mm) naplózása a jelenet custom propertyjébe."""
         bpy.context.view_layer.update()
@@ -394,6 +401,7 @@ class AthleteRig:
         r1 = (self.aw @ self.arm.pose.bones["root"].matrix).to_translation()
         ent = {"src": "refine" if self._refining else "template",
                "pelvis": round((r1 - r0).length * 1000.0, 1),
+               "pelvis_v": [round(x * 1000.0) for x in (r1 - r0)],
                "hand": {s: round((self.hand_rot[s].location - grips[s]).length * 1000.0, 1) for s in ("L", "R")},
                "foot": {s: round((self.foot_t[s].location - feet_intent[s]).length * 1000.0, 1) for s in ("L", "R")}}
         self.solver_log[str(self.scn.frame_current)] = ent
@@ -441,6 +449,15 @@ class AthleteRig:
                     z = min(z, min((o.matrix_world @ Vector(c)).z for c in o.bound_box))
         return z
 
+    def ground_foot(self, s, surface_z=0.0):
+        """Sablon-segéd: a foot_t[s] már beállított forgatásához tartozó boka-magasság, amelynél a lábfej legalsó
+        pontja a felületen (surface_z + FLOOR_CLEAR) van; csak emel (levegőben lévő lábat nem süllyeszt)."""
+        loc = self.foot_t[s].location.copy()
+        loc.z -= surface_z
+        lift = self._foot_floor_lift(s, loc)
+        if lift > 0.0:
+            self.foot_t[s].location.z += lift
+
     def _foot_floor_lift(self, s, ankle):
         R = self.foot_t[s].rotation_euler.to_matrix()
         zmin = min((R @ p).z for p in self.foot_rest[s]) if self.foot_rest[s] else 0.0
@@ -481,7 +498,13 @@ class AthleteRig:
             for s in ("L", "R"):
                 if (Vector((0.0, grips[s].y - held_pos0[ob].y, grips[s].z - held_pos0[ob].z))).length < 0.08:
                     held_grips[s] = ob
-        eq = self._eq_meshes(held)
+        att_free = [ob for ob in self.attached if ob not in held]
+        att_pos0 = {}
+        for ob in att_free:
+            att_pos0[ob] = Vector(self._track(("att", ob.name), ob.location.copy(), self._veq))
+            ob.location = att_pos0[ob]
+        self._att_pos0 = att_pos0
+        eq = self._eq_meshes(list(held) + att_free)
 
         def meshes_of(objs):
             out = []
@@ -631,6 +654,8 @@ class AthleteRig:
             self._applied[("foot", s)] = self.foot_t[s].location.copy()
         for ob in held:
             self._applied[("held", ob.name)] = ob.location.copy()
+        for ob in att_free:
+            self._applied[("att", ob.name)] = ob.location.copy()
 
     def _body_tree(self):
         bpy.context.view_layer.update()
@@ -708,7 +733,8 @@ class AthleteRig:
             # 2) Kézben tartott szabad súly (rúd): a súly a kezekkel együtt a hatótávon belülre kerül.
             for ob in held:
                 sides = [s for s, o in held_grips.items() if o is ob and not fixed[("hand", s)]]
-                shift = Vector()
+                # testhez kötött kézben tartott súly (attach): a medence-eltolással együtt indul
+                shift = t.copy() if ob in self.attached else Vector()
                 for _ in range(60):
                     moved = False
                     for s in sides:
@@ -736,6 +762,8 @@ class AthleteRig:
                 self.hand_rot[s].location = tgt[("hand", s)] + Rh[s] @ self.palm_off[s]
                 self.foot_t[s].location = tgt[("foot", s)]
             apply_root(t)
+            for ob, p0 in getattr(self, "_att_pos0", {}).items():
+                ob.location = p0 + t
             # 4) Padló: test (kéz és lábfej nélkül) a padló fölé a medence emelésével; lábfej a cél emelésével.
             zb, zf, zh = self._eval_floor()
             ok = True
@@ -860,6 +888,20 @@ class AthleteRig:
             if prev.dot(q) < 0.0:
                 pb.rotation_quaternion = -q
 
+    def _euler_continuity(self, frame, extra_objects=()):
+        """Euler-szög igazítása a meglévő görbéhez (a to_euler() ±π-nél ugorhat; két kulcs közt a kézforgatás
+        és a kézhez kötött súly így nem tekeredik át a rövidebb út helyett)."""
+        for ob in (list(self.hand_t.values()) + list(self.hand_rot.values()) + list(self.foot_t.values())
+                   + list(extra_objects)):
+            ad = ob.animation_data if ob else None
+            if not ad or not ad.action:
+                continue
+            fcs = {fc.array_index: fc for fc in ad.action.fcurves if fc.data_path == "rotation_euler"}
+            if len(fcs) < 3 or not any(kp.co[0] < frame - 0.5 for kp in fcs[0].keyframe_points):
+                continue
+            prev = Euler([fcs[i].evaluate(frame) for i in range(3)], ob.rotation_euler.order)
+            ob.rotation_euler = ob.rotation_euler.to_matrix().to_euler(ob.rotation_euler.order, prev)
+
     def _loop_objects(self, extra_objects=()):
         return ([self.arm] + list(self.hand_t.values()) + list(self.hand_rot.values()) + list(self.foot_t.values())
                 + list(self.pole.values()) + list(self.held) + list(extra_objects))
@@ -890,6 +932,7 @@ class AthleteRig:
         if solve:
             self.solve_frame(extra_objects)
         self._quat_continuity(frame)
+        self._euler_continuity(frame, extra_objects)
         for pb in self.arm.pose.bones:
             if pb.name.startswith("finger"):
                 continue
