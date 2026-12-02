@@ -236,7 +236,7 @@ def build_hold_floor(rig, props, spec):
             breath = 0.003 * math.sin(2.0 * math.pi * (f - 1) / frames)
             rig.scn.frame_set(f)
             rig.reset_pose()
-            rig.set_root_transform((0.0, 0.08, 0.36 + breath), pitch_deg=93.0)
+            rig.set_root_transform((0.0, 0.02, 0.38 + breath), pitch_deg=86.0)
             rig.pose_spine_and_head(spine_pitch_deg=-2.0, head_pitch_deg=-42.0)
             rig.keyframe_all(f)
 
@@ -1223,7 +1223,7 @@ def build_squat_and_hinge(rig, props, spec):
         if sub == "single_leg_rdl" and s == "L":
             continue
         rig.foot_t[s].location = (sx * stance_x, 0.0, az)
-        toe_dir = (sx * 0.25, -0.97, 0.0) if sub == "sumo" else (sx * 0.10, -0.99, 0.0)
+        toe_dir = (sx * 0.25, -0.97, 0.0) if sub in ("sumo", "goblet") else (sx * 0.10, -0.99, 0.0)
         rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe_dir, (0.0, 0.0, 1.0))
 
     is_squat = tpl.startswith("squat")
@@ -1235,9 +1235,14 @@ def build_squat_and_hinge(rig, props, spec):
         if is_squat:
             # u=0: álló; u=1: mély guggolás
             hip_x = _lerp(-0.08, -0.11, u) if sub == "single_leg_squat" else 0.0
-            hip_z = _lerp(0.96, 0.56 if sub == "goblet" else (0.54 if sub == "single_leg_squat" else 0.50), u)
-            hip_y = _lerp(0.0, 0.14 if sub == "goblet" else 0.20, u)
-            pitch = _lerp(3.0, 26.0 if sub == "goblet" else 32.0, u)
+            if sub == "goblet":
+                hip_z = _lerp(0.96, 0.65, u)
+                hip_y = _lerp(0.0, 0.17, u)
+                pitch = _lerp(3.0, 29.0, u)
+            else:
+                hip_z = _lerp(0.96, 0.54 if sub == "single_leg_squat" else 0.50, u)
+                hip_y = _lerp(0.0, 0.20, u)
+                pitch = _lerp(3.0, 32.0, u)
         else:
             # Hinge (felhúzás / RDL / good morning): u=0 álló -> u=1 alsó helyzet -> u=0 visszaállás
             if sub in ("conventional", "sumo"):
@@ -1261,7 +1266,8 @@ def build_squat_and_hinge(rig, props, spec):
         rig.pose_spine_and_head(head_pitch_deg=-pitch * 0.45)
 
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            rig.pole[f"knee.{s}"].location = (hip_x + sx * (stance_x + 0.05), _lerp(-0.95, -0.62, u), _lerp(0.48, 0.44, u))
+            knee_width = stance_x + (0.20 if sub == "goblet" else 0.05)
+            rig.pole[f"knee.{s}"].location = (hip_x + sx * knee_width, _lerp(-0.95, -0.62, u), _lerp(0.48, 0.44, u))
 
         if sub == "single_leg_squat":
             rig.foot_t["L"].location = (0.12, _lerp(-0.18, -0.52, u), _lerp(0.14, 0.36, u))
