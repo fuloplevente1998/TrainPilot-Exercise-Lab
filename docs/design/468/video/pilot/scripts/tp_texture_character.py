@@ -438,13 +438,15 @@ b = n.bsdf(tex.outputs["Color"], **{"Roughness": 0.55, "Specular IOR Level": 0.3
                                     "Alpha": n.math("GREATER_THAN", tex.outputs["Alpha"], 0.5)})
 n.link(b.outputs[0], n.out)
 
-# cipő (shoes06 háló, saját anyag): sötétszürke felsőrész, világos gumitalp, fehér zokni-szár a boka fölött
+# cipő (shoes06 háló, saját anyag): sötétszürke felsőrész, világos gumitalp, fehér zokni (UV-sziget), SOCK_TOP fölött levágva
 sm = bpy.data.materials.new("TP_ShoeUpper")
 shoes.data.materials.append(sm)
 n = N.material(sm)
 sx, sy, sz = n.xyz(n.attr("tp_rest", "Vector"))
 sole = n.step(sz, 0.022, 0.002, above=False)
-cuff = n.step(sz, ANKLE_Z + 0.03, 0.002)
+# a shoes06 zokni-része külön UV-sziget (u > 0,74, v < 0,17) -> zokni; a többi cipő
+su, sv, _ = n.xyz(n.uv())
+cuff = n.math("MULTIPLY", n.step(su, 0.74, 0.002), n.step(sv, 0.17, 0.002, above=False))
 upper = n.bsdf((0.10, 0.105, 0.11), **{"Roughness": 0.55, "Specular IOR Level": 0.4, "Sheen Weight": 0.2})
 rub = n.bsdf((0.72, 0.72, 0.70), **{"Roughness": 0.75, "Specular IOR Level": 0.35})
 sockb = n.fabric(SOCK_RGB, 0.04, 55.0, **{"Roughness": 0.9, "Sheen Weight": 0.5})

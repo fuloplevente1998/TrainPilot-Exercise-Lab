@@ -118,7 +118,7 @@ jobs:
           echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
           if [ "${CHARACTER:-base}" = textured ]; then
             CB="$GITHUB_WORKSPACE/$PILOT/shared/character-textured.blend"
-            echo '59bff3b26b862a457a84ae18d94c0a34dcfa2b15a2b3bab85bf0883ee4aca72d  '"$CB" | sha256sum -c - || exit 1
+            echo 'af29642bcd999f5ce0ebaf298319860919bc274289e0c72eccbb003b5b358dd4  '"$CB" | sha256sum -c - || exit 1
           else
             CB="$SH/character.blend"
           fi
