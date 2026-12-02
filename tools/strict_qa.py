@@ -208,6 +208,31 @@ if SUP is not None:
             gaps.append(round(best * 1000, 1))
             if best > worst_g:
                 worst_g, worst_f, worst_s = best, f, best_s
+    diag = {}
+    if gaps and worst_f is not None:
+        # Csak diagnosztika (nem kapu): a legrosszabb kockán csontcsoportonként a legközelebbi pont a támasztól.
+        scn.frame_set(worst_f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        allp = body_points(dg)
+        byg = {}
+        for v in body.data.vertices:
+            if v.groups and v.index not in hand_v and v.index < len(allp):
+                byg.setdefault(gname[max(v.groups, key=lambda x: x.weight).group], []).append(allp[v.index])
+        o = None if worst_s == "FLOOR" else bpy.data.objects.get(worst_s)
+        tr = mesh(o, dg)[0] if o is not None else None
+        for g_, ps in byg.items():
+            if worst_s == "FLOOR":
+                diag[g_] = round(min(p.z for p in ps) * 1000, 1)
+            elif tr is not None:
+                diag[g_] = round(min(tr.find_nearest(p)[3] for p in ps) * 1000, 1)
+        diag = dict(sorted(diag.items(), key=lambda kv: kv[1])[:10])
+        try:
+            e_ = json.loads(scn.get("tp_solver_log", "{}")).get(str(worst_f))
+            if e_:
+                diag["_solver_pelvis_v_mm"] = e_.get("pelvis_v")
+        except (ValueError, TypeError):
+            pass
+    flt["diag_nearest_groups_mm"] = diag
     ok_ = bool(gaps) and worst_g <= LX["float_m"]
     flt.update({"kind": SUP.get("kind"), "surfaces": surf_names, "found": surfs, "groups": list(grp),
                 "n_vertices": len(sel_v), "frames": len(frames_),
