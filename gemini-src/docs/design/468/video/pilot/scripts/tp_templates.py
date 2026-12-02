@@ -94,7 +94,9 @@ def build_pushup(rig, props, spec):
     hand_y = float(P.get("hand_y", -0.58))
     hand_z = 0.035
     foot_x = float(P.get("foot_x", 0.13))
-    foot_y = float(P.get("foot_y", 0.72))
+    # Csukló–lábujj távolság a karakter méretéhez (váll–csukló 0,49 m + törzs + láb): 0,72 m-nél a
+    # lábak összecsuklottak, a test nem került deszka-helyzetbe.
+    foot_y = float(P.get("foot_y", 1.02))
     foot_z = az
 
     if sub == "incline":
@@ -1226,6 +1228,21 @@ def build_squat_and_hinge(rig, props, spec):
         sh_z = hip_z + 0.46 * math.cos(math.radians(pitch))
         sh_y = hip_y - 0.46 * math.sin(math.radians(pitch))
 
+        if bar is not None and sub in ("back_squat", "good_morning", "front_squat"):
+            # A rúd helye a karakter tényleges vállövéből (nem a becsült sh_y/sh_z-ből): mélyponton a
+            # becslés eltért, és a hatótáv-korrekció a rudat a fej elé húzta.
+            bpy.context.view_layer.update()
+            pbn = rig.arm.pose.bones
+            aw = rig.arm.matrix_world
+            top = aw @ pbn["spine01"].tail
+            up = (top - aw @ pbn["spine05"].head).normalized()
+            right = (aw @ pbn["upperarm01.L"].head - aw @ pbn["upperarm01.R"].head).normalized()
+            back = up.cross(right).normalized()
+            if sub == "front_squat":
+                bp = top - up * 0.07 - back * 0.115
+            else:
+                bp = top - up * 0.05 + back * 0.09
+            sh_y, sh_z = bp.y - (0.11 if sub != "front_squat" else -0.13), bp.z - 0.02
         if bar is not None:
             if sub in ("back_squat", "good_morning"):
                 bz = sh_z + 0.02
