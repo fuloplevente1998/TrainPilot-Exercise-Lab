@@ -1,0 +1,148 @@
+name: Final render (Gemini scenes)
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Vesszős exercise_id lista vagy 'all'"
+        default: all
+      variant:
+        description: "gemini (egyetlen támogatott)"
+        default: gemini
+      samples:
+        description: "Cycles minták száma (8 | 32 | 48)"
+        default: "8"
+      crf:
+        description: "H.264 CRF"
+        default: "28"
+      diag:
+        description: "true: átfedés-diagnosztika (tools/overlap_diag.py) is"
+        default: "false"
+concurrency:
+  group: render-final-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  PILOT: docs/design/468/video/pilot
+  ASSET_REF: 9efdc7ae6b47c155113e89e1f7d61fd927690d3c
+jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+      - name: Download once and verify
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          # download.blender.org 403-at adhat a runnernek: hivatalos tükrök, mindegyik ugyanazzal a sha256-tal ellenőrizve.
+          ok=0
+          for base in https://download.blender.org https://ftp.nluug.nl/pub/graphics/blender https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender; do
+            if curl -fL --retry 2 --retry-delay 10 "$base/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz" -o /tmp/blender.tar.xz \
+               && echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -; then ok=1; break; fi
+          done
+          [ "$ok" = 1 ]
+          mkdir -p /tmp/blender-4.3.2
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender-4.3.2 --strip-components=1
+      - run: /tmp/blender-4.3.2/blender --version
+      - uses: actions/cache/save@v4
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+  matrix:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        env:
+          IDS_IN: ${{ inputs.ids || 'all' }}
+          VARIANT_IN: ${{ inputs.variant || 'gemini' }}
+        run: |
+          python3 - <<'PY'
+          import csv, json, os
+          rows = list(csv.DictReader(open('docs/design/468/video/exercise-video-plan.tsv', encoding='utf-8'), delimiter='\t'))
+          ids = [r['exercise_id'].strip() for r in rows]
+          assert len(ids) == len(set(ids)) == 140
+          want = os.environ['IDS_IN'].strip()
+          if want and want != 'all':
+              sel = [x.strip() for x in want.split(',') if x.strip()]
+              bad = sorted(set(sel) - set(ids))
+              assert not bad, f'ismeretlen id: {bad}'
+              ids = [x for x in ids if x in sel]
+          var = os.environ['VARIANT_IN'].strip() or 'gemini'
+          vs = ('aistudio', 'gemini') if var == 'both' else (var,)
+          assert set(vs) <= {'aistudio', 'gemini'}, var
+          inc = [{'variant': v, 'group': i // 7, 'ids': ','.join(ids[i:i + 7])} for v in vs for i in range(0, len(ids), 7)]
+          open(os.environ['GITHUB_OUTPUT'], 'a').write('matrix=' + json.dumps({'include': inc}) + '\n')
+          PY
+  render:
+    needs: [prepare-blender, matrix]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fuloplevente1998/Native-AI-Studio
+          ref: ${{ env.ASSET_REF }}
+          path: assets
+          sparse-checkout: docs/design/468/video/pilot/shared
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: /tmp/blender-4.3.2
+          key: blender-4.3.2-verified-4da1c956-${{ runner.os }}
+          fail-on-cache-miss: true
+      - name: Install ffmpeg
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Build, render and encode
+        env:
+          IDS: ${{ matrix.ids }}
+          SAMPLES: ${{ inputs.samples || '8' }}
+          CRF: ${{ inputs.crf || '28' }}
+        run: |
+          set +e; set -uo pipefail
+          B=/tmp/blender-4.3.2/blender
+          SH="$GITHUB_WORKSPACE/assets/$PILOT/shared"
+          echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
+          OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT" /tmp/scenes
+          mkdir -p pkg && cp -a gemini-src/docs pkg/
+          mkdir -p "pkg/$PILOT/shared"; cp "$SH"/{character,studio}.blend "pkg/$PILOT/shared/"
+          IFS=, read -ra items <<< "$IDS"
+          for ID in "${items[@]}"; do
+            O="$OUT/$ID"; mkdir -p "$O"; S="/tmp/scenes/$ID.blend"; rm -f "$S"; start=$SECONDS
+            ( cd "pkg/$PILOT" && PYTHONPATH="$PWD/scripts" timeout 900 python3 scripts/batch_build_and_qa.py --blender "$B" --ids "$ID" > "$O/build.log" 2>&1 )
+            cp "pkg/$PILOT/$ID/$ID.blend" "$S" 2>/dev/null
+            [ -s "$S" ] || { echo '{"status":"BUILD_FAIL"}' > "$O/result.json"; continue; }
+            timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/strict_qa.py -- "$O/qa.json" > "$O/qa.log" 2>&1
+            rm -rf /tmp/fr; mkdir -p /tmp/fr
+            timeout 7000 "$B" -b "$S" --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.device='CPU'; s.cycles.samples=int('$SAMPLES'); s.cycles.use_adaptive_sampling=True; s.cycles.use_denoising=True; s.cycles.denoiser='OPENIMAGEDENOISE'; s.render.use_persistent_data=True; s.render.resolution_x=784; s.render.resolution_y=576; s.render.resolution_percentage=100; s.render.fps=24; s.render.fps_base=1; s.render.image_settings.file_format='PNG'" -o /tmp/fr/frame_#### -a > "$O/render.log" 2>&1; rc=$?
+            n=$(ls /tmp/fr/*.png 2>/dev/null | wc -l)
+            if [ "$rc" = 0 ] && [ "$n" -gt 0 ]; then
+              ffmpeg -v error -y -framerate 24 -pattern_type glob -i '/tmp/fr/frame_*.png' -an -c:v libx264 -preset slow -crf "$CRF" -pix_fmt yuv420p -movflags +faststart "$O/clip.mp4"
+              ffmpeg -v error -y -ss 1.5 -i "$O/clip.mp4" -frames:v 1 -c:v libwebp -quality 82 "$O/poster.webp"
+              ffprobe -v error -show_streams -show_format -of json "$O/clip.mp4" > "$O/ffprobe.json"
+              ffmpeg -v error -xerror -i "$O/clip.mp4" -f null - 2>"$O/decode.log"; dec=$?
+              sz=$(stat -c%s "$O/clip.mp4"); (cd "$O" && sha256sum clip.mp4 poster.webp > SHA256SUMS)
+              printf '{"status":"RENDERED","frames":%s,"samples":%s,"crf":%s,"clip_bytes":%s,"decode_rc":%s,"wall_s":%s}\n' "$n" "$SAMPLES" "$CRF" "$sz" "$dec" "$((SECONDS-start))" > "$O/result.json"
+            else
+              printf '{"status":"RENDER_FAIL","rc":%s,"frames":%s}\n' "$rc" "$n" > "$O/result.json"
+            fi
+            rm -rf /tmp/fr "$S"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-${{ inputs.samples || '8' }}-${{ matrix.group }}
+          path: out/
+          retention-days: 14
