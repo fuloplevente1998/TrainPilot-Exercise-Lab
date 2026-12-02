@@ -116,7 +116,8 @@ def build_preacher(rig, props, spec):
         n = (R3 @ Vector((0.0, 0.0, 1.0))).normalized()
         t = (R3 @ Vector((0.0, -1.0, 0.0))).normalized()  # a lejtőn lefelé, a testtől el
         p0 = pad.matrix_world @ Vector((0.0, 0.0, 0.035))
-        a = math.radians(_lerp(15.0, 115.0, u))
+        # 25° alatt a csukló a megoldó hatótáv-határán túl (0,985·kar) → a könyök a párnába hajolt.
+        a = math.radians(_lerp(25.0, 115.0, u))
         grips = {}
         for s, sx in (("L", 1.0), ("R", -1.0)):
             S = joint_position(rig, "upperarm01", s)
