@@ -122,7 +122,8 @@ def build_preacher(rig, props, spec):
         for s, sx in (("L", 1.0), ("R", -1.0)):
             S = joint_position(rig, "upperarm01", s)
             hs = n.dot(S - p0)
-            sphi = max(-0.30, min(0.95, (hs - UPPER_ARM_R) / up_len[s]))
+            # Hajlításkor a könyök feletti tricepsz-felszín a bőrhálón hátrafelé domborodik (mért: ~9 mm a párnában).
+            sphi = max(-0.30, min(0.95, (hs - (UPPER_ARM_R + 0.016 * u)) / up_len[s]))
             E = S + up_len[s] * (math.sqrt(1.0 - sphi * sphi) * t - sphi * n)
             E.x = sx * 0.19
             d = (math.cos(a) * t + math.sin(a) * n).normalized()
