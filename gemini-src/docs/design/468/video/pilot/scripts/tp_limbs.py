@@ -7,16 +7,27 @@ Itt a 02 szegmens IK-ban csak a saját hossztengelye körül foroghat (csavarás
 ízületben (térd, könyök) keletkezik. A hossz nem változik, így a megoldó hatótáv-számítása (a lánc csonthosszainak
 összege) érvényes marad; a csavarás szabadsága miatt a lánc mozgástere nem szűkül a teljes rögzítéshez képest.
 """
-import os
 
 STRAIGHT = ("lowerleg02", "lowerarm02")
+# Sablonok, amelyek illesztése (párna/ülés/fogás) a régi, középen hajló szegmensre lett hangolva: az egyenes
+# szegmens itt mért strict-QA regressziót okozott (CI 46963190696: átfedés / megoldó-eltérés / fogási rés), ezért
+# ezekben az adott végtag a régi (szabad) IK-n marad, amíg a sablon illesztése át nem kerül az egyenes láncra.
+# Kulcs: (template, subvariant) -> a szabadon hagyott szegmens előtagja.
+KEEP_FREE = {
+    ("machine-assisted", "assisted"): ("lowerleg02",),
+    ("machine-hip", "abduction"): ("lowerleg02",),
+    ("machine-linear", "single_leg_press"): ("lowerleg02",),
+    ("curl-supported", "preacher"): ("lowerleg02",),
+    ("dip", "bench_dip"): ("lowerarm02",),
+    ("extension-overhead", "oh_triceps"): ("lowerarm02",),
+}
 
 
 def configure(rig):
-    if os.environ.get("TP_LIMBS_OFF"):
-        return
+    spec = getattr(rig, "spec", {}) or {}
+    free = KEEP_FREE.get((spec.get("template"), spec.get("params", {}).get("subvariant")), ())
     for pb in rig.arm.pose.bones:
-        if pb.name.startswith(STRAIGHT):
+        if pb.name.startswith(STRAIGHT) and not pb.name.startswith(free):
             pb.lock_ik_x = True
             pb.lock_ik_z = True
             pb.lock_ik_y = False
