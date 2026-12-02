@@ -1,5 +1,8 @@
 name: Final render (Gemini scenes)
 on:
+  push:
+    branches: [ci/render-final]
+    paths: ['.github/workflows/render-final.yml']
   workflow_dispatch:
     inputs:
       ids:
@@ -61,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: m
         env:
-          IDS_IN: ${{ inputs.ids || 'all' }}
+          IDS_IN: ${{ inputs.ids || 'cycling,band-row,barbell-hip-thrust' }}
           VARIANT_IN: ${{ inputs.variant || 'gemini' }}
         run: |
           python3 - <<'PY'
