@@ -25,6 +25,12 @@ Additív kapuk (a fentiek változatlanok, ezek csak szigorítanak):
   ülteti), a far/hát hálójának csúcstávolsága ~1–2 cm; e fölött a test láthatóan a támasz fölött lebeg
   (784 px-en ~15 px rés). Deklaráció nélkül a kapu "nem alkalmazható" (float_gate.applicable = false), és
   nem kerül a checks közé; verdict_pre_float a kapu előtti ítélet.
+- body_in_frame (teljes alak a képben): a jelenet kamerájából (scene.camera, a render felbontása és
+  szenzorillesztése) MINDEN kockán a TP_Body MINDEN pózolt csúcsa a kamera előtt és a képtartományon belül,
+  minden oldalon >= 3 % margóval (784x576-on ~24/17 px). Mérés: bpy_extras.object_utils.world_to_camera_view
+  (a kockánkénti szélső csúcsokra; a többi csúcsot ugyanazzal a vetítéssel numpy szűri). Indok: a képből
+  kilógó vagy a szélhez tapadó testrész (levágott fej/láb/kéz) hibás oktatóvideó-kép; a 3 % a tömörítési és
+  képarány-eltérési (pl. 4:3 előnézet) tűrés. Eredmény: frame_gate; verdict_pre_frame a kapu előtti ítélet.
 """
 import json
 import sys
@@ -242,6 +248,49 @@ if SUP is not None:
     flt["fail_frame_count"] = len(flt["fail_frames"])
     flt["fail_frames"] = flt["fail_frames"][:12]
     flt["pass"] = ok_
+# --- Teljes alak a képben (additív): a test minden csúcsa a kamera képén belül, 3 % margóval. ---
+FRAME_M = 0.03
+fg = {"margin": FRAME_M}
+cam = scn.camera
+if cam is None:
+    fg.update({"pass": False, "error": "no_camera"})
+else:
+    import numpy as np
+    from bpy_extras.object_utils import world_to_camera_view
+    worst_m, worst_at, fail_f, w2_diff = 9.0, "", [], 0.0
+    for f in range(scn.frame_start, scn.frame_end + 1):
+        scn.frame_set(f)
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = body.evaluated_get(dg)
+        me = ev.to_mesh()
+        co = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(-1, 3)
+        m = np.array(cam.matrix_world.inverted() @ body.matrix_world)
+        cl = co @ m[:3, :3].T + m[:3, 3]
+        vf = cam.data.view_frame(scene=scn)
+        vz = -vf[0].z
+        z = -cl[:, 2]
+        zs = np.where(z > 1e-6, z, 1e-6) / vz
+        x = (cl[:, 0] - vf[2].x * zs) / ((vf[1].x - vf[2].x) * zs)
+        y = (cl[:, 1] - vf[1].y * zs) / ((vf[0].y - vf[1].y) * zs)
+        idx = {int(np.argmin(x)), int(np.argmax(x)), int(np.argmin(y)), int(np.argmax(y)), int(np.argmin(z))}
+        mw = body.matrix_world
+        fm = 9.0
+        for i in idx:  # a szélső csúcsok a hivatalos vetítéssel (ez a mért érték)
+            p = world_to_camera_view(scn, cam, mw @ Vector(co[i]))
+            w2_diff = max(w2_diff, abs(p.x - x[i]), abs(p.y - y[i]))
+            fm = min(fm, p.x, 1.0 - p.x, p.y, 1.0 - p.y) if p.z > 0 else min(fm, -1.0)
+        fm = min(fm, float(min(x.min(), 1 - x.max(), y.min(), 1 - y.max())) if (z > 0).all() else -1.0)
+        if fm < worst_m:
+            worst_m, worst_at = fm, f"f{f}"
+        if fm < FRAME_M:
+            fail_f.append(f)
+    fg.update({"pass": worst_m >= FRAME_M, "min_margin": round(worst_m, 4), "min_margin_at": worst_at,
+               "fail_frame_count": len(fail_f), "fail_frames": fail_f[:12], "w2cv_numpy_maxdiff": round(w2_diff, 6),
+               "resolution": [scn.render.resolution_x, scn.render.resolution_y], "lens": cam.data.lens,
+               "camera": scn.get("tp_camera", "")})
 checks = {
     "contact": worst_contact <= L["contact_m"],
     "floor": floor_min >= L["floor_m"],
@@ -270,6 +319,8 @@ checks["solver_deviation"] = bool(slog) and dev["hand_mm"] <= LX["dev_limb_mm"] 
 pre_float = all(checks.values())  # a lebegés-kapu előtti (7 kapus) ítélet változatlanul megmarad
 if flt["applicable"]:
     checks["no_floating"] = flt["pass"]
+pre_frame = all(checks.values())  # a teljes-alak kapu előtti ítélet (a korábbi kapuk változatlanok)
+checks["body_in_frame"] = bool(fg.get("pass"))
 res = {"frames": scn.frame_end - scn.frame_start + 1, "max_contact_mm": round(worst_contact * 1000, 1), "max_contact_at": worst_where,
        "min_floor_mm": round(floor_min * 1000, 1), "overlap": {k: [v[0], len(v)] for k, v in overlap_frames.items()},
        "loop_mm": round(loop * 1000, 1),
@@ -279,6 +330,7 @@ res = {"frames": scn.frame_end - scn.frame_start + 1, "max_contact_mm": round(wo
        "float_gate": flt if flt["applicable"] else {"applicable": False},
        "checks": checks, "verdict_legacy": "PASS" if legacy else "FAIL",
        "verdict_pre_float": "PASS" if pre_float else "FAIL",
+       "frame_gate": fg, "verdict_pre_frame": "PASS" if pre_frame else "FAIL",
        "verdict": "PASS" if all(checks.values()) else "FAIL"}
 json.dump(res, open(OUT, "w"), indent=1)
 print("TP_STRICT", json.dumps(res))

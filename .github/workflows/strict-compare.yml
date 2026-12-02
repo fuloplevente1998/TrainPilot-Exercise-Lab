@@ -184,6 +184,10 @@ jobs:
           head = (f'Összesen {len(R)} gyakorlat: {dict(cnt)}\n\nGemini régi kapu: {dict(leg)}; lebegés-kapu előtti ítélet: {dict(pre)}; '
                   f'bukás kapunként: {dict(ck)}\n\nLebegés-kapu: alkalmazható {len(R) - len(na)}, nem alkalmazható {len(na)}; '
                   f'bukó: {fl}\n\nNem alkalmazható: {", ".join(na)}\n\n')
+          prf = collections.Counter(R[ex].get('gemini', {}).get('verdict_pre_frame', '-') for ex in R)
+          frf = sorted(f"{ex}({R[ex]['gemini']['frame_gate'].get('min_margin')}@{R[ex]['gemini']['frame_gate'].get('min_margin_at')})"
+                       for ex in R if not R[ex].get('gemini', {}).get('frame_gate', {}).get('pass'))
+          head += f'Teljes-alak kapu (3 % margó): kapu előtti ítélet {dict(prf)}; bukó: {frf}\n\n'
           open('summary.md', 'w').write(head + '\n'.join(lines))
           open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(head + '\n'.join(lines))
           json.dump(R, open('summary.json', 'w'))
