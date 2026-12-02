@@ -224,11 +224,12 @@ def build_hold_floor(rig, props, spec):
     sample_frames = [1, frames // 4, frames // 2, (3 * frames) // 4, frames + 1]
 
     if sub == "plank":
-        # Laza ököl (a kéz élén, tenyér befelé); a 35°-os félig hajlított ujj karomszerűnek látszott.
-        rig.curl_fingers(deg=72.0, thumb_deg=48.0)
+        # Laza, lapos tenyér a padlón (mint a fekvőtámasz-családban); az élére állított ököl és a félig
+        # hajlított ujj is karomszerűnek látszott.
+        rig.curl_fingers(deg=4.0, thumb_deg=8.0)
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            rig.hand_t[s].location = (sx * 0.16, -0.60, 0.045)
-            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (-sx, 0.0, 0.0))
+            rig.hand_t[s].location = (sx * 0.16, -0.60, 0.035)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
             rig.foot_t[s].location = (sx * 0.13, 0.88, az)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
             rig.ground_foot(s)  # lábujjon álló láb: boka a talp-padló érintés magasságában
