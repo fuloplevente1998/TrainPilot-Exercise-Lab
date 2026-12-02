@@ -177,7 +177,7 @@ class AthleteRig:
         for _ in range(chain):
             if cur is None:
                 break
-            if cur.name.startswith(("upperarm02", "lowerarm02", "upperleg02", "lowerleg02")):
+            if cur.name.startswith(("lowerarm02", "lowerleg02")):
                 cur.lock_ik_x = cur.lock_ik_y = cur.lock_ik_z = True
             cur = cur.parent
         return c
