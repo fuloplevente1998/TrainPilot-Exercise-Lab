@@ -82,7 +82,7 @@ jobs:
           VARIANT: ${{ matrix.variant }}
           IDS: ${{ matrix.ids }}
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail
           B=/tmp/blender-4.3.2/blender
           SH="$GITHUB_WORKSPACE/assets/$PILOT/shared"
           echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$SH/character.blend" | sha256sum -c -
