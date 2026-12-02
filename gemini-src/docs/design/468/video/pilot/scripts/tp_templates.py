@@ -290,9 +290,7 @@ def build_hold_floor(rig, props, spec):
     elif sub == "superman_hold":
         rig.curl_fingers(deg=12.0, thumb_deg=15.0)
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            rig.hand_t[s].location = (sx * 0.18, -0.82, 0.32)
-            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.3), (0.0, 0.0, -1.0))
-            rig.pole[f"elbow.{s}"].location = (sx * 0.26, -0.45, 0.20)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.18), (0.0, 0.0, -1.0))
             rig.foot_t[s].location = (sx * 0.14, 0.82, 0.30)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.3, -0.95), (0.0, 0.95, 0.3))
             rig.pole[f"knee.{s}"].location = (sx * 0.15, 0.42, 0.14)
@@ -303,6 +301,11 @@ def build_hold_floor(rig, props, spec):
             rig.reset_pose()
             rig.set_root_transform((0.0, 0.0, 0.11 + breath), pitch_deg=92.0)
             rig.pose_spine_and_head(spine_pitch_deg=-24.0, head_pitch_deg=-20.0)
+            # Karok a fej elé nyújtva (a vállízülettől egy karhossznyira), a kéz nem takarja az arcot.
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                sh = joint_position(rig, "upperarm01", s)
+                rig.hand_t[s].location = sh + Vector((sx * 0.07, -0.56, 0.10))
+                rig.pole[f"elbow.{s}"].location = sh + Vector((sx * 0.28, -0.28, 0.30))
             rig.keyframe_all(f)
 
     rig.smooth_fcurves()
@@ -2110,7 +2113,8 @@ def build_machines(rig, props, spec):
                     thigh = rig.bones["upperleg01.L"].length + rig.bones["upperleg02.L"].length
                     pivot.location = (0.0, hipj.y - thigh * 0.99, hipj.z - 0.02)
                 # Ülő hajlításnál a lábszár az előrenyújtott helyzetből a görgővel hátrafelé fordul.
-                angle = _lerp(-80.0, -17.0, u) if is_ext else _lerp(-56.0, 35.0, u)
+                # Lábnyújtó: a ciklus a hajlított térdből (-17°) indul, csúcsa a nyújtás (-80°).
+                angle = _lerp(-17.0, -80.0, u) if is_ext else _lerp(-56.0, 35.0, u)
                 rot_x = math.radians(angle)
                 pivot.rotation_euler = (rot_x, 0.0, 0.0)
                 bpy.context.view_layer.update()
@@ -2381,12 +2385,24 @@ def build_plyometric(rig, props, spec):
             (max(8, round(frames * 0.81)), 0.0, 0.0),
             (frames + 1, 0.0, 0.0),
         ]
+        if sub == "box_jump":
+            # Látható felugrás és leugrás: guggolás -> elrugaszkodás -> repülés a láda éle fölött -> érkezés a
+            # ládán guggolva -> állás a ládán -> hátra leugrás (a láda éle mögött) -> érkezés -> állás.
+            # (kocka, boka-Y, emelés a padló fölött, guggolás, karlendítés)
+            BJ = [(1, 0.0, 0.0, 0.0, 0.0), (16, 0.0, 0.0, 1.0, 0.0), (22, -0.05, 0.42, 0.1, 1.0),
+                  (28, -0.42, 0.62, 0.5, 1.0), (38, -0.60, 0.45, 0.6, 0.2), (50, -0.60, 0.45, 0.0, 0.0),
+                  (62, -0.05, 0.52, 0.3, 0.6), (72, 0.0, 0.0, 0.6, 0.0), (84, 0.0, 0.0, 0.0, 0.0),
+                  (frames + 1, 0.0, 0.0, 0.0, 0.0)]
+            sc = frames / 108.0
+            # a ciklus "air" helyén a teljes kulcs-adat (boka-Y, emelés, guggolás, karlendítés) halad
+            phases = [(max(1, round(f_ * sc)) if f_ <= 108 else frames + 1, c_, (y_, l_, c_, a_)) for f_, y_, l_, c_, a_ in BJ]
         for frame, crouch, air in phases:
             rig.scn.frame_set(frame)
             rig.reset_pose()
             if sub == "box_jump":
-                hip_y = _lerp(0.0, -0.60, air)
-                hip_z = 0.96 - 0.36 * crouch + 0.56 * air
+                bj_y, bj_lift, crouch, air = air
+                hip_y = bj_y
+                hip_z = 0.96 - 0.36 * crouch + bj_lift
             else:
                 hip_y = 0.14 * crouch
                 hip_z = 0.96 - 0.38 * crouch + 0.34 * air
@@ -2395,8 +2411,8 @@ def build_plyometric(rig, props, spec):
             rig.pose_spine_and_head()
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 if sub == "box_jump":
-                    fy = _lerp(0.0, -0.60, air)
-                    fz = az + 0.45 * air
+                    fy = bj_y
+                    fz = az + bj_lift
                 elif sub == "lunge_jump":
                     fy = sx * (-0.34 if air < 0.5 else 0.34) * (crouch + 0.3)
                     fz = az + 0.26 * air
