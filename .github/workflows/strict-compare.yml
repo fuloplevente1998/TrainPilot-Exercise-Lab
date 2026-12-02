@@ -163,7 +163,13 @@ jobs:
               best = 'mindkettő' if fa == fg == 'PASS' else 'aistudio' if fa == 'PASS' else 'gemini' if fg == 'PASS' else '-'
               cnt[best] += 1
               lines.append(f'| {ex} | {d(a)} | {d(g)} | {best} |')
-          head = f'Összesen {len(R)} gyakorlat: {dict(cnt)}\n\n'
+          ck = collections.Counter(); leg = collections.Counter()
+          for ex in R:
+              g = R[ex].get('gemini', {})
+              leg[g.get('verdict_legacy', g.get('verdict'))] += 1
+              for k, v in g.get('checks', {}).items():
+                  if not v: ck[k] += 1
+          head = f'Összesen {len(R)} gyakorlat: {dict(cnt)}\n\nGemini régi kapu: {dict(leg)}; bukás kapunként: {dict(ck)}\n\n'
           open('summary.md', 'w').write(head + '\n'.join(lines))
           open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(head + '\n'.join(lines))
           json.dump(R, open('summary.json', 'w'))

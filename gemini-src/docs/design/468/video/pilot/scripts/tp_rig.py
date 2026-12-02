@@ -374,11 +374,30 @@ class AthleteRig:
         self._intent = {}
         self._applied = {}
         self.held = []
+        self.held_sides = {}
+        # Megoldó-napló (QA olvassa): kockánként a sablon szándéka és a végső érték eltérése.
+        self.solver_log = {}
+        self._refining = False
 
-    def hold(self, ob):
-        """Kézben tartott szabad súly (pl. rúd), amely a kézzel együtt mozdítható."""
+    def hold(self, ob, sides=("L", "R")):
+        """Kézben tartott szabad súly (pl. rúd), amely a kézzel együtt mozdítható.
+        A fogó kezek listája a jelenetbe kerül (scene["tp_held"]), a strict QA fogási rés kapuja olvassa."""
         if ob is not None and ob not in self.held:
             self.held.append(ob)
+            self.held_sides[ob.name] = list(sides)
+            self.scn["tp_held"] = json.dumps(self.held_sides)
+
+    def _log_solve(self, root_intent, grips, feet_intent):
+        """Szándékolt vs. végső CT-célpont és medence-eltolás (mm) naplózása a jelenet custom propertyjébe."""
+        bpy.context.view_layer.update()
+        r0 = (self.aw @ root_intent).to_translation()
+        r1 = (self.aw @ self.arm.pose.bones["root"].matrix).to_translation()
+        ent = {"src": "refine" if self._refining else "template",
+               "pelvis": round((r1 - r0).length * 1000.0, 1),
+               "hand": {s: round((self.hand_rot[s].location - grips[s]).length * 1000.0, 1) for s in ("L", "R")},
+               "foot": {s: round((self.foot_t[s].location - feet_intent[s]).length * 1000.0, 1) for s in ("L", "R")}}
+        self.solver_log[str(self.scn.frame_current)] = ent
+        self.scn["tp_solver_log"] = json.dumps(self.solver_log)
 
     def _track(self, key, cur, eq):
         """A sablon szándékolt értéke: ha a sablon nem írta felül az előző korrekciót, a korábbi szándék él."""
@@ -436,9 +455,11 @@ class AthleteRig:
         root_m = self._track("root", pb_root.matrix.copy(), self._meq).copy()
         pb_root.matrix = root_m
         grips, feet = {}, {}
+        feet_intent = {}
         for s in ("L", "R"):
             grips[s] = Vector(self._track(("grip", s), self.hand_t[s].location.copy(), self._veq))
             feet[s] = Vector(self._track(("foot", s), self.foot_t[s].location.copy(), self._veq))
+            feet_intent[s] = feet[s].copy()
             feet[s].z += self._foot_floor_lift(s, feet[s])
         Rh = {s: self.hand_rot[s].rotation_euler.to_matrix() for s in ("L", "R")}
         for s in ("L", "R"):
@@ -603,6 +624,7 @@ class AthleteRig:
             if not hit:
                 break
         bpy.context.view_layer.update()
+        self._log_solve(root_m, grips, feet_intent)
         self._applied["root"] = pb_root.matrix.copy()
         for s in ("L", "R"):
             self._applied[("grip", s)] = self.hand_t[s].location.copy()
@@ -796,6 +818,7 @@ class AthleteRig:
     def refine_inbetweens(self, passes=5, budget=40):
         """A sablon kulcskockái közti (interpolált) kockákon is ellenőriz; hiba esetén korrekciós kulcsot tesz."""
         scn = self.scn
+        self._refining = True
         for _p in range(passes):
             added = 0
             for f in range(scn.frame_start, scn.frame_end + 1):
@@ -816,6 +839,7 @@ class AthleteRig:
             self.smooth_fcurves(self.held)
             if not added:
                 break
+        self._refining = False
         scn.frame_set(scn.frame_start)
 
     def _quat_continuity(self, frame):
