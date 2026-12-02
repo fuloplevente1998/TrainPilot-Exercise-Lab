@@ -8,6 +8,9 @@ on:
       variant:
         description: "gemini | aistudio | both"
         default: gemini
+      diag:
+        description: "true: átfedés-diagnosztika (tools/overlap_diag.py) is"
+        default: "false"
 concurrency:
   group: strict-compare-${{ github.ref }}
   cancel-in-progress: true
@@ -103,6 +106,7 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
           IDS: ${{ matrix.ids }}
+          DIAG: ${{ inputs.diag || 'false' }}
         run: |
           set +e; set -uo pipefail
           B=/tmp/blender-4.3.2/blender
@@ -126,6 +130,9 @@ jobs:
             fi
             if [ -s "$S" ]; then
               timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/strict_qa.py -- "$J" > "$OUT/$VARIANT--$ID.qa.log" 2>&1 || true
+              if [ "$DIAG" = true ]; then
+                timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/overlap_diag.py -- "$OUT/$VARIANT--$ID.diag" > "$OUT/$VARIANT--$ID.diag.log" 2>&1 || true
+              fi
             fi
             [ -s "$J" ] || printf '{"verdict":"ERROR","reason":"build_or_qa_failed"}\n' > "$J"
             rm -f "$S"

@@ -872,7 +872,14 @@ class AthleteRig:
             if not ad or not ad.action:
                 continue
             for fc in ad.action.fcurves:
-                fc.keyframe_points.insert(frame, fc.evaluate(f0), options={"FAST"})
+                v = fc.evaluate(f0)
+                if fc.data_path.endswith("rotation_euler"):
+                    # Forgó kellék (hajtókar, pedál): a kezdőszög +2πn alakja, amely a megelőző kulcshoz
+                    # legközelebb esik – különben az utolsó intervallum ~330°-ot visszafelé tekerne.
+                    prev = [tuple(kp.co) for kp in fc.keyframe_points if kp.co[0] < frame - 0.5]
+                    if prev:
+                        v += 2.0 * math.pi * round((max(prev)[1] - v) / (2.0 * math.pi))
+                fc.keyframe_points.insert(frame, v, options={"FAST"})
             for fc in ad.action.fcurves:
                 fc.update()
 
