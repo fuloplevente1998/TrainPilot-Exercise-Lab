@@ -124,18 +124,22 @@ def _rot(vdir):
     return np.array(q.to_matrix(), dtype=np.float64), q
 
 
-def _center(pr, P, T, R, dist, it=14):
-    """Kamerahely adott távolságra, a pontfelhő vetületét középre tolva (a nézésirány fix)."""
+def _center(pr, P, T, R, dist, it=30):
+    """Kamerahely adott távolságra, a pontfelhő vetületét középre tolva (a nézésirány fix).
+    Az oldalirányú eltolás a mélységet nem változtatja: a két szélső pont vetülete akkor szimmetrikus,
+    ha s = (X1/Z1 + X2/Z2) / (1/Z1 + 1/Z2); a szélső pontok cserélődése miatt iterálva."""
     c = T + R[:, 2] * dist
     for _ in range(it):
-        nx, ny, Z = pr.ndc(P, c, R)
-        if np.isnan(Z).any():
+        d = P - c
+        X, Y, Z = d @ R[:, 0], d @ R[:, 1], -(d @ R[:, 2])
+        if (Z <= 1e-3).any():
             return c, None
-        zm = float(np.nanmean(Z))
-        mx = 0.5 * (np.nanmin(nx) + np.nanmax(nx)) - 0.5
-        my = 0.5 * (np.nanmin(ny) + np.nanmax(ny)) - 0.5
-        c = c + R[:, 0] * (mx * 2.0 * zm * pr.tx) + R[:, 1] * (my * 2.0 * zm * pr.ty)
-        if abs(mx) < 1e-5 and abs(my) < 1e-5:
+        a, b = X / Z, Y / Z
+        i0, i1, j0, j1 = int(np.argmin(a)), int(np.argmax(a)), int(np.argmin(b)), int(np.argmax(b))
+        sx = (a[i0] + a[i1]) / (1.0 / Z[i0] + 1.0 / Z[i1])
+        sy = (b[j0] + b[j1]) / (1.0 / Z[j0] + 1.0 / Z[j1])
+        c = c + R[:, 0] * sx + R[:, 1] * sy
+        if abs(sx) < 1e-6 and abs(sy) < 1e-6:
             break
     return c, pr.ndc(P, c, R)
 
@@ -180,15 +184,26 @@ def _fit(pr, body, union, R):
 
 
 def _occlusion(scn, R, c, frames, eq, samp, head_mask):
+    """Az eszköz által takart, egyébként látható testrész aránya (a test önárnyékolása nem számít):
+    sugár a kamerától a test mintacsúcsáig; takart, ha az első találat eszköz-háló, látható, ha semmi sem
+    (a testháló első találata = a test saját takarása, ez kimarad a nevezőből). Fej: kétszeres súly."""
     occ, occ_h, n, n_h = 0, 0, 0, 0
-    for f, (tree, pts) in zip(frames, eq):
+    cv = Vector(c)
+    for f, (tree, btree, pts) in zip(frames, eq):
         if tree is None:
             continue
         for p, h in zip(pts[samp], head_mask):
-            v = Vector(p) - Vector(c)
+            v = Vector(p) - cv
             dist = v.length
-            hit = tree.ray_cast(Vector(c), v / dist, dist - 0.02)
-            b = hit[0] is not None
+            dn = v / dist
+            he = tree.ray_cast(cv, dn, dist - 0.01)
+            hb = btree.ray_cast(cv, dn, dist - 0.03) if btree is not None else (None, None, None, None)
+            if he[0] is not None and (hb[0] is None or he[3] < hb[3]):
+                b = 1
+            elif hb[0] is not None:
+                continue
+            else:
+                b = 0
             occ += b
             n += 1
             if h:
@@ -226,12 +241,12 @@ def auto_frame(rig, spec):
             for o in eq_objs:
                 eq_pts.append(_hull_pts(_world_verts(o, dg)))
         if f in occ_frames:
-            occ_data.append((_eq_bvh(occluders, dg) if occluders else None, bv))
+            occ_data.append((_eq_bvh(occluders, dg) if occluders else None, _eq_bvh([body_ob], dg), bv))
     body = _hull_pts(np.concatenate(body_pts))
     union = _hull_pts(np.concatenate([body] + eq_pts)) if eq_pts else body
 
     # Takarás-mintapontok: kb. 360 testcsúcs egyenletes lépéssel + a fejcsúcsok kb. 60 mintája.
-    nv = len(occ_data[0][1]) if occ_data else 0
+    nv = len(occ_data[0][2]) if occ_data else 0
     step = max(1, nv // 360)
     samp = np.arange(0, nv, step)
     if len(head_ix):
