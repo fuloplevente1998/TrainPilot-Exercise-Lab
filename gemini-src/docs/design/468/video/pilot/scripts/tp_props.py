@@ -229,7 +229,8 @@ class PropFactory:
             # Ülőpárna elöl (-Y) + dönthető háttámla hátul (+Y)
             self.box("EQ_Bench_Seat", (0.30, 0.36, 0.065), loc=(0.0, -0.38, bench_h - 0.032), parent=root, mat_key="pad", bevel=0.012)
             hinge = self.empty("EQ_Bench_Hinge", (0.0, -0.18, bench_h - 0.032), parent=root, size=0.03)
-            hinge.rotation_euler = (math.radians(-incline_deg), 0.0, 0.0)
+            # A háttámla a zsanértól (+Y irányban) felfelé dől; negatív szögnél a padló alá fordult.
+            hinge.rotation_euler = (math.radians(incline_deg), 0.0, 0.0)
             self.box("EQ_Bench_BackPad", (0.30, 0.84, 0.065), loc=(0.0, 0.42, 0.0), parent=hinge, mat_key="pad", bevel=0.012)
         return root
 

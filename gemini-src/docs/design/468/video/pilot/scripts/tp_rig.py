@@ -9,8 +9,11 @@ import math
 import os
 import sys
 
+import bmesh
 import bpy
+import numpy as np
 from mathutils import Euler, Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(__file__))
 import tp_studio  # noqa: E402
@@ -104,6 +107,7 @@ class AthleteRig:
         self.foot_t = {}
         self.pole = {}
         self._setup_ik()
+        self._setup_solver()
 
     def empty(self, name, loc=(0.0, 0.0, 0.0), parent=None, size=0.04, display="SPHERE"):
         e = bpy.data.objects.new(name, None)
@@ -292,7 +296,525 @@ class AthleteRig:
             if abs(scap_elevate_deg) > 1e-5:
                 self.rotate_bone_world(f"clavicle.{s}", "Y", -sx * scap_elevate_deg)
 
-    def keyframe_all(self, frame, extra_objects=()):
+    # ------------------------------------------------------------------
+    # Kulcskocka-szintű elérhetőség-, fogás- és padlókorrekció (közös a sablonoknak)
+    # ------------------------------------------------------------------
+    REACH_MARGIN = 0.985
+    TRUNK_GROUPS = ("spine", "pelvis", "upperleg", "breast", "neck", "head", "jaw", "clavicle", "shoulder", "lowerleg01")
+    PUSH_GROUPS = TRUNK_GROUPS + ("foot", "toe", "lowerleg02")
+    FLOOR_CLEAR = 0.004
+
+    def _setup_solver(self):
+        b = self.bones
+        self.chain_base = {}
+        self.reach = {}
+        for s in ("L", "R"):
+            for key, tip, base in (("hand", "lowerarm02", "upperarm01"), ("foot", "lowerleg02", "upperleg01")):
+                n, L = f"{tip}.{s}", 0.0
+                while True:
+                    L += b[n].length
+                    if n == f"{base}.{s}":
+                        break
+                    n = b[n].parent.name
+                self.chain_base[(key, s)] = f"{base}.{s}"
+                self.reach[(key, s)] = L
+        # Fogáspont (tenyérközép) a csukló-célpont keretében: a sablon a fogás helyét adja meg,
+        # a CT_Hand (csuklócsont-vég) ebből számolódik, így rúd/markolat a tenyérbe kerül, nem a csuklóba.
+        self.palm_off = {}
+        self.grip_rot_db, self.grip_rot_kb = {}, {}
+        for s in ("L", "R"):
+            wm = b[f"wrist.{s}"].matrix_local
+            wrist = b[f"wrist.{s}"].head_local
+            knuck = b[f"finger3-1.{s}"].head_local
+            hy = (knuck - wrist).normalized()
+            th = b[f"finger2-1.{s}"].head_local - b[f"finger5-1.{s}"].head_local
+            th = (th - hy * th.dot(hy)).normalized()
+            palm = -hy.cross(th) if s == "L" else hy.cross(th)
+            grip = wrist + (knuck - wrist) * 0.80 + palm * 0.028
+            inv3 = wm.to_3x3().inverted()
+            self.palm_off[s] = inv3 @ (grip - wrist)
+            # Kézisúlyzó-markolat a hüvelyk–kisujj tengelyén, kettlebell teste az ujjak irányában.
+            yl, zl = (inv3 @ th).normalized(), (inv3 @ hy).normalized()
+            xl = yl.cross(zl).normalized()
+            self.grip_rot_db[s] = Matrix((xl, yl, xl.cross(yl))).transposed().to_euler()
+            xk, zk = yl, -zl
+            self.grip_rot_kb[s] = Matrix((xk, zk.cross(xk), zk)).transposed().to_euler()
+        # Lábfej-csúcsok a bokához képest nyugalmi helyzetben (talp padlóra igazításához)
+        gname = {g.index: g.name for g in self.body.vertex_groups}
+        self.foot_pts = {"L": [], "R": []}
+        self.hand_vidx = set()
+        self.foot_vside = {}
+        self.hand_vside = {}
+        self.vgroup = {}
+        self._idx = None
+        for v in self.body.data.vertices:
+            if not v.groups:
+                continue
+            g = gname[max(v.groups, key=lambda x: x.weight).group]
+            self.vgroup[v.index] = g
+            if g.startswith(("wrist", "finger", "metacarpal")):
+                self.hand_vidx.add(v.index)
+                self.hand_vside[v.index] = g[-1]
+            for s in ("L", "R"):
+                if g in (f"foot.{s}",) or (g.startswith("toe") and g.endswith(f".{s}")):
+                    self.foot_pts[s].append(v.co.copy())
+                    self.foot_vside[v.index] = s
+        self.foot_rest = {}
+        for s in ("L", "R"):
+            fm = self.aw @ b[f"foot.{s}"].matrix_local
+            ank = self.aw @ b[f"lowerleg02.{s}"].tail_local
+            inv = fm.to_3x3().inverted()
+            self.foot_rest[s] = [inv @ ((self.aw @ p) - ank) for p in self.foot_pts[s]]
+        self._intent = {}
+        self._applied = {}
+        self.held = []
+
+    def hold(self, ob):
+        """Kézben tartott szabad súly (pl. rúd), amely a kézzel együtt mozdítható."""
+        if ob is not None and ob not in self.held:
+            self.held.append(ob)
+
+    def _track(self, key, cur, eq):
+        """A sablon szándékolt értéke: ha a sablon nem írta felül az előző korrekciót, a korábbi szándék él."""
+        if key in self._applied and eq(cur, self._applied[key]):
+            return self._intent[key]
+        self._intent[key] = cur
+        return cur
+
+    @staticmethod
+    def _veq(a, b):
+        return (Vector(a) - Vector(b)).length < 1e-6
+
+    @staticmethod
+    def _meq(a, b):
+        return all(abs(a[i][j] - b[i][j]) < 1e-6 for i in range(4) for j in range(4))
+
+    def _eq_meshes(self, exclude=()):
+        ex = set()
+        for ob in exclude:
+            ex.add(ob)
+            ex.update(ob.children_recursive)
+        for s in ("L", "R"):
+            ex.update(self.hand_rot[s].children_recursive)
+        return [o for o in self.col["equipment"].all_objects
+                if o.type == "MESH" and o not in ex and not o.name.startswith(("EQ_Cable.", "EQ_Band."))]
+
+    @staticmethod
+    def _dist_to_mesh(ob, p):
+        mi = ob.matrix_world.inverted()
+        ok, loc, _n, _i = ob.closest_point_on_mesh(mi @ p)
+        if not ok:
+            return 9.0
+        return (ob.matrix_world @ loc - p).length
+
+    @staticmethod
+    def _zmin_objs(objs):
+        z = 9.0
+        for ob in objs:
+            for o in [ob] + list(ob.children_recursive):
+                if o.type == "MESH":
+                    z = min(z, min((o.matrix_world @ Vector(c)).z for c in o.bound_box))
+        return z
+
+    def _foot_floor_lift(self, s, ankle):
+        R = self.foot_t[s].rotation_euler.to_matrix()
+        zmin = min((R @ p).z for p in self.foot_rest[s]) if self.foot_rest[s] else 0.0
+        return max(0.0, self.FLOOR_CLEAR - (ankle.z + zmin))
+
+    def solve_frame(self, extra_objects=()):
+        """Kulcskocka előtt: fogáspont->csukló, talp a padló fölé, rögzített végtagokhoz a test
+        eltolása, szabad végtag/kézben tartott súly a hatótávon belülre, kézben tartott súly a
+        testből kifelé tolva, test a padló fölé."""
+        bpy.context.view_layer.update()
+        pb_root = self.arm.pose.bones["root"]
+        root_m = self._track("root", pb_root.matrix.copy(), self._meq).copy()
+        pb_root.matrix = root_m
+        grips, feet = {}, {}
+        for s in ("L", "R"):
+            grips[s] = Vector(self._track(("grip", s), self.hand_t[s].location.copy(), self._veq))
+            feet[s] = Vector(self._track(("foot", s), self.foot_t[s].location.copy(), self._veq))
+            feet[s].z += self._foot_floor_lift(s, feet[s])
+        Rh = {s: self.hand_rot[s].rotation_euler.to_matrix() for s in ("L", "R")}
+        for s in ("L", "R"):
+            self.hand_rot[s].location = grips[s]
+            for ch in self.hand_rot[s].children:
+                if ch.name.startswith("EQ_Dumbbell"):
+                    ch.rotation_euler = self.grip_rot_db[s]
+                elif ch.name.startswith("EQ_Kettlebell"):
+                    ch.rotation_euler = self.grip_rot_kb[s]
+        held = [ob for ob in self.held if ob is not None]
+        held_pos0 = {}
+        for ob in held:
+            held_pos0[ob] = Vector(self._track(("held", ob.name), ob.location.copy(), self._veq))
+            ob.location = held_pos0[ob]
+        bpy.context.view_layer.update()
+        held_grips = {}
+        for ob in held:
+            for s in ("L", "R"):
+                if (Vector((0.0, grips[s].y - held_pos0[ob].y, grips[s].z - held_pos0[ob].z))).length < 0.08:
+                    held_grips[s] = ob
+        eq = self._eq_meshes(held)
+
+        def meshes_of(objs):
+            out = []
+            for ob in objs:
+                out += [o for o in [ob] + list(ob.children_recursive) if o.type == "MESH"]
+            return out
+
+        hand_w = {s: meshes_of(self.hand_rot[s].children) for s in ("L", "R")}
+
+        def fixed_hand(s):
+            g = grips[s]
+            if g.z < 0.12:
+                return True
+            ob = held_grips.get(s)
+            objs = [ob] if ob is not None else list(self.hand_rot[s].children)
+            if objs and self._zmin_objs(objs) < 0.03:
+                return True
+            return any(self._dist_to_mesh(o, g) < 0.06 for o in eq)
+
+        def fixed_foot(s):
+            f = feet[s]
+            if f.z < 0.16:
+                return True
+            return any(self._dist_to_mesh(o, f) < 0.10 for o in eq)
+
+        fixed = {("hand", s): fixed_hand(s) for s in ("L", "R")}
+        fixed.update({("foot", s): fixed_foot(s) for s in ("L", "R")})
+        base = {}
+        for s in ("L", "R"):
+            base[("hand", s)] = self.aw @ self.arm.pose.bones[self.chain_base[("hand", s)]].head
+            base[("foot", s)] = self.aw @ self.arm.pose.bones[self.chain_base[("foot", s)]].head
+
+        push = {"L": Vector(), "R": Vector()}
+        hpush = {ob: Vector() for ob in held}
+        rbias = Vector()
+        fpush = {"L": Vector(), "R": Vector()}
+        feet0 = {s: feet[s].copy() for s in ("L", "R")}
+        for _it in range(18):
+            for s in ("L", "R"):
+                feet[s] = feet0[s] + fpush[s]
+            wr = {s: grips[s] + push[s] - Rh[s] @ self.palm_off[s] for s in ("L", "R")}
+            hp = {ob: held_pos0[ob] + hpush[ob] for ob in held}
+            for ob in held:
+                for s, o in held_grips.items():
+                    if o is ob:
+                        wr[s] = wr[s] + hpush[ob]
+            self._solve_reach(root_m, base, wr, feet, fixed, held, hp, held_grips, Rh, rbias)
+            # Kézben tartott súly ne hatoljon a testbe: kifelé tolás a test felszíni normálisa mentén.
+            groups = []
+            for s in ("L", "R"):
+                if hand_w[s] and not fixed[("hand", s)]:
+                    groups.append((("hand", s), hand_w[s]))
+            for ob in held:
+                if any(o is ob and not fixed[("hand", s)] for s, o in held_grips.items()):
+                    groups.append((("held", ob), meshes_of([ob])))
+            btree = self._body_tree()
+            hit = False
+            # Alátámasztó eszköz (pad, ülés, háttámla, lábtartó) ne hatoljon a testbe:
+            # törzs/comb átfedésnél a medence, lábfej átfedésnél a lábfej-cél tolódik az eszköz normálisa mentén.
+            rdir, fdir = Vector(), {"L": Vector(), "R": Vector()}
+            for o in eq:
+                tr = self._mesh_tree(o)
+                if tr is None:
+                    continue
+                prs = btree.overlap(tr)
+                if not prs:
+                    continue
+                mi = o.matrix_world.inverted()
+                nm = o.matrix_world.inverted().transposed().to_3x3()
+                seen = set()
+                for bi, _ei in prs[:200]:
+                    if bi in seen:
+                        continue
+                    seen.add(bi)
+                    g, c = self._bt_faces[bi]
+                    ok, loc, n, _i = o.closest_point_on_mesh(mi @ c)
+                    if not ok:
+                        continue
+                    n = (nm @ n).normalized()
+                    if g.startswith(("foot", "toe", "lowerleg02")):
+                        fdir[g[-1]] += n
+                    elif g.startswith(self.TRUNK_GROUPS):
+                        rdir += n
+            if rdir.length > 1e-6 and rbias.length < 0.16:
+                rbias += rdir.normalized() * 0.012
+                hit = True
+            for s in ("L", "R"):
+                if fdir[s].length > 1e-6 and fpush[s].length < 0.16:
+                    fpush[s] += fdir[s].normalized() * 0.012
+                    hit = True
+            for key, ms in groups:
+                dirs = Vector()
+                for m in ms:
+                    tr = self._mesh_tree(m)
+                    if tr is None or not btree.overlap(tr):
+                        continue
+                    c = m.matrix_world @ (sum((Vector(v) for v in m.bound_box), Vector()) / 8.0)
+                    loc, nrm, _i, _d = btree.find_nearest(c)
+                    if loc is not None:
+                        dirs += nrm if nrm.dot(c - loc) >= 0 or True else -nrm
+                if dirs.length > 1e-6:
+                    hit = True
+                    step = dirs.normalized() * 0.015
+                    if key[0] == "hand":
+                        push[key[1]] += step
+                    else:
+                        if len([1 for o in held_grips.values() if o is key[1]]) == 2:
+                            step.x = 0.0
+                        hpush[key[1]] += step
+            if not hit:
+                break
+        bpy.context.view_layer.update()
+        self._applied["root"] = pb_root.matrix.copy()
+        for s in ("L", "R"):
+            self._applied[("grip", s)] = self.hand_t[s].location.copy()
+            self._applied[("foot", s)] = self.foot_t[s].location.copy()
+        for ob in held:
+            self._applied[("held", ob.name)] = ob.location.copy()
+
+    def _body_tree(self):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = self.body.evaluated_get(dg)
+        me = ev.to_mesh()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.transform(self.body.matrix_world)
+        bm.verts.ensure_lookup_table()
+        lay = bm.faces.layers.int.new("tp_v")
+        for fc in bm.faces:
+            fc[lay] = fc.verts[0].index
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in self.hand_vidx if i < len(bm.verts)], context="VERTS")
+        bm.faces.ensure_lookup_table()
+        tree = BVHTree.FromBMesh(bm)
+        self._bt_faces = [(self.vgroup.get(fc[lay], "-"), fc.calc_center_median().copy()) for fc in bm.faces]
+        bm.free()
+        ev.to_mesh_clear()
+        return tree
+
+    @staticmethod
+    def _mesh_tree(ob):
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.transform(ob.matrix_world)
+        tree = BVHTree.FromBMesh(bm) if bm.faces else None
+        bm.free()
+        ev.to_mesh_clear()
+        return tree
+
+    def _solve_reach(self, root_m, base, wrist, feet, fixed, held, held_pos, held_grips, Rh, rbias=None):
+        pb_root = self.arm.pose.bones["root"]
+        tgt0 = {("hand", s): wrist[s] for s in ("L", "R")}
+        tgt0.update({("foot", s): feet[s] for s in ("L", "R")})
+        r = {k: self.reach[k] * self.REACH_MARGIN for k in self.reach}
+
+        def apply_root(tv):
+            pb_root.matrix = self.aw.inverted() @ Matrix.Translation(tv) @ self.aw @ root_m
+
+        floor_tz = None
+        foot_lift = {"L": 0.0, "R": 0.0}
+        hand_lift = {"L": 0.0, "R": 0.0}
+        for _outer in range(5):
+            tgt = {k: v.copy() for k, v in tgt0.items()}
+            for s in ("L", "R"):
+                tgt[("foot", s)].z += foot_lift[s]
+                tgt[("hand", s)].z += hand_lift[s]
+            # 1) Rögzített végtagok: a medence (root) eltolása, hogy minden rögzített cél elérhető legyen.
+            t = rbias.copy() if rbias is not None else Vector()
+            for _ in range(80):
+                moved = False
+                for k, fx in fixed.items():
+                    if not fx:
+                        continue
+                    d = tgt[k] - (base[k] + t)
+                    if d.length > r[k] + 1e-5:
+                        t += d.normalized() * (d.length - r[k])
+                        moved = True
+                if floor_tz is not None and t.z < floor_tz:
+                    t.z = floor_tz
+                    moved = True
+                if not moved:
+                    break
+            # 2) Kézben tartott szabad súly (rúd): a súly a kezekkel együtt a hatótávon belülre kerül.
+            for ob in held:
+                sides = [s for s, o in held_grips.items() if o is ob and not fixed[("hand", s)]]
+                shift = Vector()
+                for _ in range(60):
+                    moved = False
+                    for s in sides:
+                        k = ("hand", s)
+                        d = (tgt[k] + shift) - (base[k] + t)
+                        if d.length > r[k]:
+                            shift -= d.normalized() * (d.length - r[k])
+                            moved = True
+                    if not moved:
+                        break
+                if len(sides) == 2:
+                    shift.x = 0.0
+                ob.location = held_pos[ob] + shift
+                for s in sides:
+                    tgt[("hand", s)] = tgt[("hand", s)] + shift
+            # 3) Szabad végtag (levegőben lévő kéz/láb, kézben tartott kézisúlyzó): hatótávon belülre.
+            for k, fx in fixed.items():
+                if fx or (k[0] == "hand" and held_grips.get(k[1]) is not None):
+                    continue
+                d = tgt[k] - (base[k] + t)
+                if d.length > r[k]:
+                    tgt[k] = base[k] + t + d.normalized() * r[k]
+            for s in ("L", "R"):
+                self.hand_t[s].location = tgt[("hand", s)]
+                self.hand_rot[s].location = tgt[("hand", s)] + Rh[s] @ self.palm_off[s]
+                self.foot_t[s].location = tgt[("foot", s)]
+            apply_root(t)
+            # 4) Padló: test (kéz és lábfej nélkül) a padló fölé a medence emelésével; lábfej a cél emelésével.
+            zb, zf, zh = self._eval_floor()
+            ok = True
+            for s in ("L", "R"):
+                if zh[s] < self.FLOOR_CLEAR:
+                    hand_lift[s] += self.FLOOR_CLEAR - zh[s] + 0.002
+                    ok = False
+            if zb < self.FLOOR_CLEAR:
+                floor_tz = t.z + (self.FLOOR_CLEAR - zb) + 0.002
+                ok = False
+            for s in ("L", "R"):
+                if zf[s] < self.FLOOR_CLEAR:
+                    foot_lift[s] += self.FLOOR_CLEAR - zf[s] + 0.002
+                    ok = False
+            if ok:
+                break
+
+    def _eval_floor(self):
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = self.body.evaluated_get(dg)
+        me = ev.to_mesh()
+        n = len(me.vertices)
+        co = np.empty(n * 3, dtype=np.float64)
+        me.vertices.foreach_get("co", co)
+        ev.to_mesh_clear()
+        co = co.reshape(n, 3)
+        mw = np.array(self.body.matrix_world, dtype=np.float64)
+        z = co @ mw[2, :3] + mw[2, 3]
+        if self._idx is None or len(self._idx["body"]) + sum(len(v) for k, v in self._idx.items() if k != "body") != n:
+            hand = {"L": [], "R": []}
+            foot = {"L": [], "R": []}
+            body = []
+            for i in range(n):
+                fs = self.foot_vside.get(i)
+                if fs:
+                    foot[fs].append(i)
+                elif i in self.hand_vidx:
+                    hand[self.hand_vside[i]].append(i)
+                else:
+                    body.append(i)
+            self._idx = {"body": np.array(body), "fL": np.array(foot["L"]), "fR": np.array(foot["R"]),
+                         "hL": np.array(hand["L"]), "hR": np.array(hand["R"])}
+        I = self._idx
+
+        def mn(k):
+            return float(z[I[k]].min()) if len(I[k]) else 9.0
+
+        return mn("body"), {"L": mn("fL"), "R": mn("fR")}, {"L": mn("hL"), "R": mn("hR")}
+
+    def frame_problems(self):
+        """Gyors önellenőrzés egy kockán: kontaktus-hiba, padló, kézben tartott súly a testben."""
+        bpy.context.view_layer.update()
+        for s in ("L", "R"):
+            for tip, ct in (("lowerarm02", self.hand_t[s]), ("lowerleg02", self.foot_t[s])):
+                if (self.aw @ self.arm.pose.bones[f"{tip}.{s}"].tail - ct.matrix_world.to_translation()).length > 0.012:
+                    return True
+        zb, zf, zh = self._eval_floor()
+        if min([zb] + list(zf.values()) + list(zh.values())) < 0.0:
+            return True
+        ws = []
+        for s in ("L", "R"):
+            ws += [o for o in self.hand_rot[s].children_recursive if o.type == "MESH"]
+        for ob in self.held:
+            ws += [o for o in [ob] + list(ob.children_recursive) if o.type == "MESH"]
+        bt = self._body_tree()
+        for m in ws:
+            tr = self._mesh_tree(m)
+            if tr is not None and bt.overlap(tr):
+                return True
+        for o in self._eq_meshes(self.held):
+            tr = self._mesh_tree(o)
+            if tr is None:
+                continue
+            for bi, _ei in bt.overlap(tr):
+                if self._bt_faces[bi][0].startswith(self.PUSH_GROUPS):
+                    return True
+        return False
+
+    def refine_inbetweens(self, passes=3, budget=36):
+        """A sablon kulcskockái közti (interpolált) kockákon is ellenőriz; hiba esetén korrekciós kulcsot tesz."""
+        scn = self.scn
+        for _p in range(passes):
+            added = 0
+            for f in range(scn.frame_start, scn.frame_end + 1):
+                if added >= budget:
+                    break
+                scn.frame_set(f)
+                if not self.frame_problems():
+                    continue
+                for s in ("L", "R"):
+                    self.hand_t[s].location = self.hand_rot[s].location.copy()
+                self._applied.clear()
+                self._intent.clear()
+                self.keyframe_all(f, self.held)
+                if f == scn.frame_start:
+                    self._copy_loop_key(scn.frame_end + 1, self.held)
+                added += 1
+                print(f"[REFINE] pass={_p} frame={f}")
+            self.smooth_fcurves(self.held)
+            if not added:
+                break
+        scn.frame_set(scn.frame_start)
+
+    def _quat_continuity(self, frame):
+        """Kvaternió-előjel igazítása a meglévő görbéhez (q és -q azonos forgás, de az interpoláció nem)."""
+        ad = self.arm.animation_data
+        if not ad or not ad.action:
+            return
+        fcs = {}
+        for fc in ad.action.fcurves:
+            if fc.data_path.endswith(".rotation_quaternion"):
+                fcs.setdefault(fc.data_path, {})[fc.array_index] = fc
+        for pb in self.arm.pose.bones:
+            d = fcs.get(f'pose.bones["{pb.name}"].rotation_quaternion')
+            if not d or len(d) < 4:
+                continue
+            prev = Quaternion([d[i].evaluate(frame) for i in range(4)])
+            q = pb.rotation_quaternion.copy()
+            if prev.dot(q) < 0.0:
+                pb.rotation_quaternion = -q
+
+    def _loop_objects(self, extra_objects=()):
+        return ([self.arm] + list(self.hand_t.values()) + list(self.hand_rot.values()) + list(self.foot_t.values())
+                + list(self.pole.values()) + list(self.held) + list(extra_objects))
+
+    def _copy_loop_key(self, frame, extra_objects=()):
+        """Hurokzárás: a frame_end+1 kulcs pontosan a kezdőkocka értékeit kapja (nincs új megoldás)."""
+        f0 = self.scn.frame_start
+        for ob in self._loop_objects(extra_objects):
+            ad = ob.animation_data if ob else None
+            if not ad or not ad.action:
+                continue
+            for fc in ad.action.fcurves:
+                fc.keyframe_points.insert(frame, fc.evaluate(f0), options={"FAST"})
+            for fc in ad.action.fcurves:
+                fc.update()
+
+    def keyframe_all(self, frame, extra_objects=(), solve=True):
+        if frame == self.scn.frame_end + 1 and frame > self.scn.frame_start:
+            self._copy_loop_key(frame, extra_objects)
+            return
+        if solve:
+            self.solve_frame(extra_objects)
+        self._quat_continuity(frame)
         for pb in self.arm.pose.bones:
             if pb.name.startswith("finger"):
                 continue

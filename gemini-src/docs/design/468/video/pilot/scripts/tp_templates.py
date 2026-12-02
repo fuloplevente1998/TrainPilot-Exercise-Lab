@@ -447,6 +447,7 @@ def build_bridge(rig, props, spec):
     if sub == "hip_thrust":
         props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.44)
         bar = props.build_barbell("EQ_Barbell", bar_len=2.05, plate_radius=0.19)
+        rig.hold(bar)
         extra.append(bar)
         rig.curl_fingers(deg=65.0, thumb_deg=50.0)
     else:
@@ -517,6 +518,7 @@ def build_bench_work(rig, props, spec):
     dbs = {}
     if use_bar:
         bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.165, ez_bar=ez_bar)
+        rig.hold(bar)
         extra.append(bar)
     elif two_hand_single_db:
         db = props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"], head_radius=0.075, handle_len=0.15)
@@ -630,6 +632,7 @@ def build_overhead(rig, props, spec):
     bar = None
     if sub == "barbell_ohp":
         bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.165)
+        rig.hold(bar)
         extra.append(bar)
     elif sub == "kb_press":
         kb = props.build_kettlebell("EQ_Kettlebell.L", parent=rig.hand_rot["L"])
@@ -803,10 +806,12 @@ def build_curl(rig, props, spec):
     bar = None
     if sub == "barbell":
         bar = props.build_barbell("EQ_Barbell", bar_len=1.50, plate_radius=0.13)
+        rig.hold(bar)
         extra.append(bar)
     elif sub == "preacher":
         props.build_preacher_bench()
         bar = props.build_barbell("EQ_Barbell", bar_len=1.40, plate_radius=0.12, ez_bar=True)
+        rig.hold(bar)
         extra.append(bar)
     elif sub == "concentration":
         props.build_bench(incline_deg=0.0, center_y=0.22, bench_h=0.45)
@@ -963,6 +968,7 @@ def build_rows_and_kickback(rig, props, spec):
         bar = None
         if sub in ("barbell", "pendlay"):
             bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=0.215 if sub == "pendlay" else 0.165)
+            rig.hold(bar)
             extra.append(bar)
         else:
             kb = props.build_kettlebell("EQ_Kettlebell.L", parent=rig.hand_rot["L"])
@@ -1132,6 +1138,7 @@ def build_squat_and_hinge(rig, props, spec):
             props.build_rack_and_bar(bar_z=1.34, width=1.22, y_pos=0.45, with_safety=True, safety_z=0.78)
         pr = 0.215 if sub in ("conventional", "sumo") else 0.19
         bar = props.build_barbell("EQ_Barbell", bar_len=2.10, plate_radius=pr)
+        rig.hold(bar)
         extra.append(bar)
     elif sub == "single_leg_squat":
         props.cylinder("EQ_SupportPost", 0.025, 1.35, axis="Z", loc=(-0.44, -0.18, 0.675), mat_key="steel")
@@ -1320,8 +1327,9 @@ def build_lunge(rig, props, spec):
             rig.pole["knee.R"].location = (-0.18, -0.85, _lerp(0.48, 0.90, u))
 
         elif sub == "bulgarian":
+            hip_y = -0.14
             hip_z = _lerp(0.94, 0.56, u)
-            rig.set_root_transform((0.0, -0.14, hip_z), pitch_deg=10.0)
+            rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=10.0)
             rig.pose_spine_and_head()
             rig.foot_t["L"].location = (0.18, -0.42, az)
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
@@ -1332,8 +1340,9 @@ def build_lunge(rig, props, spec):
 
         elif sub == "lateral_lunge":
             hip_x = _lerp(0.0, 0.34, u)
+            hip_y = 0.06
             hip_z = _lerp(0.96, 0.62, u)
-            rig.set_root_transform((hip_x, 0.06, hip_z), pitch_deg=18.0)
+            rig.set_root_transform((hip_x, hip_y, hip_z), pitch_deg=18.0)
             rig.pose_spine_and_head()
             rig.foot_t["L"].location = (_lerp(0.18, 0.56, u), -0.06, az)
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))

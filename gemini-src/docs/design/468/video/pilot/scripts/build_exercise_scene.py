@@ -38,6 +38,7 @@ def main():
 
     builder = tp_templates.TEMPLATE_BUILDERS[tpl]
     extra_objs = builder(rig, props, spec)
+    rig.refine_inbetweens()
 
     scn.frame_set(1)
     bpy.context.view_layer.update()
