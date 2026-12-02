@@ -161,10 +161,18 @@ def build_squat(rig, props, spec):
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
                 rig.pole[f"elbow.{s}"].location = (sx * 0.28, sh_y + 0.25, sh_z - 0.24)
         elif sub == "prisoner_squat":
+            # Ujjak lazán a tarkón: tenyér a fej hátsó felszínén, ujjak befelé (a másik kéz felé), könyök oldalra.
+            bpy.context.view_layer.update()
+            pbn = rig.arm.pose.bones
+            hb = rig.aw @ pbn["head"].head
+            hup = ((rig.aw @ pbn["head"].tail) - hb).normalized()
+            hc = hb + hup * 0.09
+            rgt = Vector((1.0, 0.0, 0.0))
+            hback = hup.cross(rgt).normalized()
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                rig.hand_t[s].location = (sx * 0.12, sh_y + 0.06, sh_z + 0.22)
-                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (-sx, 0.0, 0.0))
-                rig.pole[f"elbow.{s}"].location = (sx * 0.38, sh_y + 0.14, sh_z + 0.12)
+                rig.hand_t[s].location = hc + hback * 0.11 + rgt * (sx * 0.06) - hup * 0.03
+                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, -rgt * sx + hup * 0.1, -hback)
+                rig.pole[f"elbow.{s}"].location = hc + rgt * (sx * 0.55) + hback * 0.02 + hup * 0.06
         elif sub == "single_leg_squat":
             rig.hand_t["R"].location = (-0.44, -0.18, _lerp(1.06, 0.82, u))
             rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (-1.0, 0.0, 0.0))
