@@ -16,6 +16,7 @@ import tp_props  # noqa: E402
 import tp_templates  # noqa: E402
 import tp_support  # noqa: E402
 import tp_templates_fix  # noqa: E402
+import tp_camera  # noqa: E402
 
 
 def main():
@@ -44,6 +45,7 @@ def main():
     extra_objs = builder(rig, props, spec)
     rig.refine_inbetweens()
     tp_support.declare(scn, spec)  # ülő/fekvő sablon támasz-deklarációja (strict QA lebegés-kapu)
+    tp_camera.auto_frame(rig, spec)  # klipenkénti keretezés: teljes test + eszköz, takarásmentes irány
 
     scn.frame_set(1)
     bpy.context.view_layer.update()
