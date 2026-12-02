@@ -298,13 +298,20 @@ class PropFactory:
             bevel=0.012,
         )
 
-    def build_cable_station(self, anchor_locs, rope_ends=False, bar_width=0.0):
+    def build_cable_station(self, anchor_locs, rope_ends=False, bar_width=0.0, tower_y=None):
         """Csigás torony + dinamikusan feszülő kábel-szegmensek."""
         root = self.empty("EQ_CableStation", (0.0, 0.0, 0.0))
         # Torony elhelyezése az első horgony alapján
         a0 = Vector(anchor_locs[0])
         tx = 0.0 if abs(a0.x) < 0.25 else (a0.x + (0.14 if a0.x > 0 else -0.14))
         ty = a0.y - 0.12 if a0.y < -0.2 else (a0.y + 0.12 if a0.y > 0.2 else a0.y)
+        if tower_y is not None:
+            # Hátrébb álló torony (ülő/térdelő gyakorlatnál a láb/fej ne érjen a súlytoronyba),
+            # felső kar a toronytól a csigáig.
+            ty = tower_y
+            arm_len = abs(a0.y - ty) + 0.06
+            self.box("EQ_Cable_Arm", (0.08, arm_len, 0.08), loc=(tx, (a0.y + ty) / 2.0, a0.z + 0.08),
+                     parent=root, mat_key="dark")
         self.box("EQ_Cable_Base", (0.55, 0.55, 0.05), loc=(tx, ty, 0.025), parent=root, mat_key="dark")
         self.box("EQ_Cable_Column", (0.10, 0.12, 2.25), loc=(tx, ty, 1.125), parent=root, mat_key="dark")
         self.box("EQ_Cable_Stack", (0.26, 0.18, 1.35), loc=(tx, ty + (0.16 if ty < 0 else -0.16), 0.72), parent=root, mat_key="rubber")
@@ -328,7 +335,7 @@ class PropFactory:
             )
         elif rope_ends:
             handle_obj = [
-                self.cylinder(f"EQ_RopeEnd.{s}", 0.018, 0.16, axis="Z", parent=root, mat_key="rubber", verts=16)
+                self.cylinder(f"EQ_RopeEnd.{s}", 0.018, 0.16, axis="Y", parent=root, mat_key="rubber", verts=16)
                 for s in ("L", "R")
             ]
         return root, pulleys, cables, handle_obj

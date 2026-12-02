@@ -814,7 +814,8 @@ def build_curl(rig, props, spec):
         rig.hold(bar)
         extra.append(bar)
     elif sub == "concentration":
-        props.build_bench(incline_deg=0.0, center_y=0.22, bench_h=0.45)
+        # A pad elülső széle a térd mögött (a lábszár ne menjen át a padon): ülés a pad végén.
+        props.build_bench(incline_deg=0.0, center_y=0.60, bench_h=0.45)
         extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
     else:
         for s in ("L", "R"):
@@ -1415,8 +1416,9 @@ def build_calf(rig, props, spec):
             rig.keyframe_all(frame, extra)
 
     elif sub == "seated":
-        props.build_bench(incline_deg=0.0, center_y=0.14, bench_h=0.45)
-        knee_pad = props.cylinder("EQ_Calf_KneePad", 0.08, 0.54, axis="X", loc=(0.0, -0.34, 0.58), mat_key="pad")
+        # Ülés a pad elülső végén; a térdpárna a comb tetején (nem a combban).
+        props.build_bench(incline_deg=0.0, center_y=0.56, bench_h=0.45)
+        knee_pad = props.cylinder("EQ_Calf_KneePad", 0.08, 0.54, axis="X", loc=(0.0, -0.34, 0.70), mat_key="pad")
         extra.append(knee_pad)
         rig.curl_fingers(deg=55.0, thumb_deg=45.0)
         for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -1429,7 +1431,7 @@ def build_calf(rig, props, spec):
             rig.scn.frame_set(frame)
             rig.reset_pose()
             lift = 0.055 * u
-            knee_pad.location = (0.0, -0.34, 0.58 + lift)
+            knee_pad.location = (0.0, -0.34, 0.70 + lift)
             rig.set_root_transform((0.0, 0.10, 0.50), pitch_deg=4.0)
             rig.pose_spine_and_head()
             for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -1618,17 +1620,24 @@ def build_cable_and_band(rig, props, spec):
     else:
         bar_w = 0.84 if sub == "lat_pulldown" else (0.34 if sub in ("seated_row", "cable_curl") else 0.0)
         use_rope = ("face" in sub or "crunch" in sub or "triceps" in sub)
-        _, _, lines, handle_obj = props.build_cable_station(anchors, rope_ends=use_rope, bar_width=bar_w)
+        tower_y = -1.05 if sub in ("lat_pulldown", "cable_crunch") else None
+        _, _, lines, handle_obj = props.build_cable_station(anchors, rope_ends=use_rope, bar_width=bar_w, tower_y=tower_y)
         if isinstance(handle_obj, list):
+            # Kötélvégek a kézben (fogásponthoz kötve), nem a sablon előzetes kézpontján lebegve.
+            for r_ob, side_k in zip(handle_obj, ("L", "R")):
+                r_ob.parent = rig.hand_rot[side_k]
+                r_ob.location = (0.0, 0.0, 0.0)
             extra.extend(handle_obj)
         elif handle_obj is not None:
+            rig.hold(handle_obj)
             extra.append(handle_obj)
     extra.extend(lines)
 
     seated = sub in ("lat_pulldown", "seated_row")
     kneeling = sub == "cable_crunch"
     if seated:
-        props.build_bench(incline_deg=0.0, center_y=0.0, bench_h=0.45)
+        # Ülés a pad elülső végén (a lábszár ne menjen át a 1,24 m-es padon).
+        props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.45)
 
     rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -1768,17 +1777,22 @@ def build_cable_and_band(rig, props, spec):
             props.update_cable_segment(lines[0], anchors[0], rig.hand_t["L"].location)
             props.update_cable_segment(lines[1], anchors[1], rig.hand_t["R"].location)
 
-        if isinstance(handle_obj, list):
-            for r_ob, side_k in zip(handle_obj, ("L", "R")):
-                r_ob.location = rig.hand_t[side_k].location
-                r_ob.rotation_euler = rig.hand_rot[side_k].rotation_euler
-        elif handle_obj is not None:
+        if handle_obj is not None and not isinstance(handle_obj, list):
             handle_obj.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
 
-        for line_ob in lines:
-            line_ob.keyframe_insert("scale", frame=frame)
-
         rig.keyframe_all(frame, extra)
+        # A kábel/szalag vége a korrigált fogáspontot kövesse (a hurokkulcs a kezdőkocka másolata).
+        if frame <= rig.scn.frame_end:
+            bpy.context.view_layer.update()
+            gp = {k: rig.hand_rot[k].location.copy() for k in ("L", "R")}
+            if len(lines) == 1:
+                props.update_cable_segment(lines[0], anchors[0], gp["L"] if sub == "cable_lateral" else (gp["L"] + gp["R"]) / 2.0)
+            else:
+                props.update_cable_segment(lines[0], anchors[0], gp["L"])
+                props.update_cable_segment(lines[1], anchors[1], gp["R"])
+            for line_ob in lines:
+                for dp in ("location", "rotation_euler", "scale"):
+                    line_ob.keyframe_insert(dp, frame=frame)
 
     rig.smooth_fcurves(extra)
     cam_loc = (1.35, -2.55, 1.35) if tpl in ("cable-dual", "cable-side") or "face" in sub else (2.45, -1.75, 1.28)
@@ -1904,7 +1918,8 @@ def build_machines(rig, props, spec):
                     )
                 rig.keyframe_all(frame, extra)
         else:
-            props.build_bench(incline_deg=12.0, center_y=0.14, bench_h=0.52)
+            # Ülés a comb alatt, háttámla (78°) a medence mögött; korábban a 12°-os háttámla a törzsbe ért.
+            props.build_bench(incline_deg=78.0, center_y=0.40, bench_h=0.52)
             pivot_y = -0.34
             pivot_z = 0.52
             pivot = props.empty("EQ_MachinePivot", (0.0, pivot_y, pivot_z))
@@ -2010,15 +2025,18 @@ def build_machines(rig, props, spec):
                 rig.keyframe_all(frame, extra)
 
     elif tpl == "machine-pivot":
-        props.build_bench(incline_deg=80.0, center_y=0.08, bench_h=0.45)
+        # Háttámla a medence mögött (korábban a törzsön át állt).
+        props.build_bench(incline_deg=80.0, center_y=0.34, bench_h=0.45)
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
         for s, sx in (("L", 1.0), ("R", -1.0)):
             rig.foot_t[s].location = (sx * 0.20, -0.46, az)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
             rig.pole[f"knee.{s}"].location = (sx * 0.22, -0.52, 0.50)
 
+        # A markolat a kézben van (a fogásponthoz kötve, tengelye a hüvelyk–kisujj irányú);
+        # korábban függőleges hengerként az ujjak irányában átszúrta a kezet és az alkart.
         handles = {
-            s: props.cylinder(f"EQ_CamHandle.{s}", 0.018, 0.24, axis="Z", mat_key="steel")
+            s: props.cylinder(f"EQ_CamHandle.{s}", 0.018, 0.24, axis="Y", mat_key="steel", parent=rig.hand_rot[s])
             for s in ("L", "R")
         }
         extra.extend(handles.values())
@@ -2052,14 +2070,14 @@ def build_machines(rig, props, spec):
                     pdir = (-sx, 0.0, 0.0)
                     el = (sx * 0.40, hy + 0.26, 0.88)
 
-                handles[s].location = (hx, hy, hz)
                 rig.hand_t[s].location = (hx, hy, hz)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
                 rig.pole[f"elbow.{s}"].location = el
             rig.keyframe_all(frame, extra)
 
     else:  # machine-hip (abduction / adduction)
-        props.build_bench(incline_deg=78.0, center_y=0.08, bench_h=0.45)
+        # Háttámla a medence mögött (korábban a törzsön át állt).
+        props.build_bench(incline_deg=78.0, center_y=0.34, bench_h=0.45)
         pads = {
             s: props.box(f"EQ_ThighPad.{s}", (0.08, 0.24, 0.16), mat_key="pad")
             for s in ("L", "R")

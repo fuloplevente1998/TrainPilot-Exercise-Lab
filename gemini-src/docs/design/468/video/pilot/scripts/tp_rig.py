@@ -300,6 +300,8 @@ class AthleteRig:
     # Kulcskocka-szintű elérhetőség-, fogás- és padlókorrekció (közös a sablonoknak)
     # ------------------------------------------------------------------
     REACH_MARGIN = 0.985
+    WRIST_FLEX = 80.0
+    WRIST_DEV = 30.0
     TRUNK_GROUPS = ("spine", "pelvis", "upperleg", "breast", "neck", "head", "jaw", "clavicle", "shoulder", "lowerleg01")
     PUSH_GROUPS = TRUNK_GROUPS + ("foot", "toe", "lowerleg02")
     FLOOR_CLEAR = 0.004
@@ -322,6 +324,8 @@ class AthleteRig:
         # a CT_Hand (csuklócsont-vég) ebből számolódik, így rúd/markolat a tenyérbe kerül, nem a csuklóba.
         self.palm_off = {}
         self.grip_rot_db, self.grip_rot_kb = {}, {}
+        self.finger_local = {}
+        self.palm_local = {}
         for s in ("L", "R"):
             wm = b[f"wrist.{s}"].matrix_local
             wrist = b[f"wrist.{s}"].head_local
@@ -333,6 +337,8 @@ class AthleteRig:
             grip = wrist + (knuck - wrist) * 0.80 + palm * 0.028
             inv3 = wm.to_3x3().inverted()
             self.palm_off[s] = inv3 @ (grip - wrist)
+            self.finger_local[s] = (inv3 @ hy).normalized()
+            self.palm_local[s] = (inv3 @ palm).normalized()
             # Kézisúlyzó-markolat a hüvelyk–kisujj tengelyén, kettlebell teste az ujjak irányában.
             yl, zl = (inv3 @ th).normalized(), (inv3 @ hy).normalized()
             xl = yl.cross(zl).normalized()
@@ -438,7 +444,8 @@ class AthleteRig:
         for s in ("L", "R"):
             self.hand_rot[s].location = grips[s]
             for ch in self.hand_rot[s].children:
-                if ch.name.startswith("EQ_Dumbbell"):
+                if ch.name.startswith(("EQ_Dumbbell", "EQ_CamHandle", "EQ_RopeEnd")):
+                    ch.location = (0.0, 0.0, 0.0)
                     ch.rotation_euler = self.grip_rot_db[s]
                 elif ch.name.startswith("EQ_Kettlebell"):
                     ch.rotation_euler = self.grip_rot_kb[s]
@@ -491,7 +498,7 @@ class AthleteRig:
         rbias = Vector()
         fpush = {"L": Vector(), "R": Vector()}
         feet0 = {s: feet[s].copy() for s in ("L", "R")}
-        for _it in range(18):
+        for _it in range(26):
             for s in ("L", "R"):
                 feet[s] = feet0[s] + fpush[s]
             wr = {s: grips[s] + push[s] - Rh[s] @ self.palm_off[s] for s in ("L", "R")}
@@ -511,6 +518,30 @@ class AthleteRig:
                     groups.append((("held", ob), meshes_of([ob])))
             btree = self._body_tree()
             hit = False
+            # Csukló-határ: hajlítás/feszítés legfeljebb WRIST_FLEX, oldalra térés legfeljebb WRIST_DEV fok;
+            # a sablon világirányú kézforgatása a hatótáv-korrekció után ettől nagyon eltérhet.
+            for s in ("L", "R"):
+                pb = self.arm.pose.bones[f"lowerarm02.{s}"]
+                fa = (self.aw @ pb.tail) - (self.aw @ pb.head)
+                if fa.length < 1e-6:
+                    continue
+                fa.normalize()
+                f = (Rh[s] @ self.finger_local[s]).normalized()
+                pv = Rh[s] @ self.palm_local[s]
+                pv = (pv - f * pv.dot(f)).normalized()
+                tv = f.cross(pv)
+                a, b, c = fa.dot(f), fa.dot(pv), fa.dot(tv)
+                phi = math.asin(max(-1.0, min(1.0, c)))
+                th = math.atan2(b, a)
+                lp, lt = math.radians(self.WRIST_DEV), math.radians(self.WRIST_FLEX)
+                if abs(phi) > lp + 0.03 or abs(th) > lt + 0.03:
+                    phi2 = max(-lp, min(lp, phi))
+                    th2 = max(-lt, min(lt, th))
+                    lim = f * (math.cos(phi2) * math.cos(th2)) + pv * (math.cos(phi2) * math.sin(th2)) + tv * math.sin(phi2)
+                    q = lim.rotation_difference(fa)
+                    Rh[s] = q.to_matrix() @ Rh[s]
+                    self.hand_rot[s].rotation_euler = Rh[s].to_euler("XYZ", self.hand_rot[s].rotation_euler)
+                    hit = True
             # Alátámasztó eszköz (pad, ülés, háttámla, lábtartó) ne hatoljon a testbe:
             # törzs/comb átfedésnél a medence, lábfej átfedésnél a lábfej-cél tolódik az eszköz normálisa mentén.
             rdir, fdir = Vector(), {"L": Vector(), "R": Vector()}
@@ -537,8 +568,8 @@ class AthleteRig:
                         fdir[g[-1]] += n
                     elif g.startswith(self.TRUNK_GROUPS):
                         rdir += n
-            if rdir.length > 1e-6 and rbias.length < 0.16:
-                rbias += rdir.normalized() * 0.012
+            if rdir.length > 1e-6 and rbias.length < 0.28:
+                rbias += rdir.normalized() * 0.016
                 hit = True
             for s in ("L", "R"):
                 if fdir[s].length > 1e-6 and fpush[s].length < 0.16:
