@@ -1,8 +1,8 @@
 """TrainPilot #468 – Gumiszalag: két rögzítési pont (horgony és kéz) közt feszülő lapos szalag + horgony-objektum.
 
 A szalag lapos, vékony téglatest-szalag (EQ_Band.<i>, a strict QA a régi szabály szerint vékony vonalként
-kezeli), a hossza minden kulcskockán a horgony–fogáspont távolság (nyújtás), a szélessége a nyújtással
-enyhén keskenyedik (térfogat-megtartás közelítése). Egy horgonyhoz két szalagág tartozik (bal és jobb kéz).
+kezeli); a horgonyvége kulcskockázott, a kéz felőli végét Stretch To kényszer köti a fogásponthoz (CT_HandRot),
+így minden kockán (a köztes kockákon is) a horgony–kéz távolságra nyúlik, a szélessége keskenyedik. Egy horgonyhoz két szalagág tartozik (bal és jobb kéz).
 Horgony: alacsony/közepes horgonynál álló oszlop (EQ_BandPost.<i>), magas (fej feletti) horgonynál ajtókeret
 (EQ_BandDoor_*). Láb alatti horgonynál (band-foot) a talp a horgony, ott nincs oszlop.
 """
@@ -18,17 +18,29 @@ POST_W = 0.09
 DOOR_Z = 1.85  # e fölötti horgony ajtókeret felső tokjára kerül
 
 
-def _ribbon(props, name, parent):
+def _ribbon(props, name, parent, target):
+    """Szalag a lokális +Y mentén 0..1 m (origó a horgonyvégen); a Stretch To kényszer minden kockán a kéz
+    fogáspontjáig (CT_HandRot) feszíti és nyújtja, a szélesség térfogat-megtartással keskenyedik."""
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((BAND_W, BAND_T, 1.0, 1.0)))
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0.0, 0.5, 0.0)) @ Matrix.Diagonal((BAND_W, 1.0, BAND_T, 1.0)))
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     ob = bpy.data.objects.new(name, me)
-    return props._link(ob, parent, "band")
+    props._link(ob, parent, "band")
+    if target is not None:
+        c = ob.constraints.new("STRETCH_TO")
+        c.target = target
+        c.rest_length = 1.0
+        c.volume = "VOLUME_X"
+        c.bulge = 1.0
+        c.use_bulge_min, c.bulge_min = True, 0.6
+        c.use_bulge_max, c.bulge_max = True, 1.0
+        c.keep_axis = "SWING_Y"
+    return ob
 
 
-def build(props, anchors, tpl):
+def build(props, anchors, tpl, targets=None):
     """Horgony(ok) + szalagágak. Vissza: (szalag-objektumok, [(ob, horgony_index, kéz_oldal)])."""
     root = props.empty("EQ_BandSetup", (0.0, 0.0, 0.0))
     foot = tpl == "band-foot"
@@ -57,25 +69,23 @@ def build(props, anchors, tpl):
                           mat_key="dark", bevel=0.006)
         sides = ("L", "R") if len(anchors) == 1 else (("L",) if idx == 0 else ("R",))
         for s in sides:
-            b = _ribbon(props, f"EQ_Band.{idx}{s}", root)
+            b = _ribbon(props, f"EQ_Band.{idx}{s}", root, (targets or {}).get(s))
             segs.append((b, idx, s))
     return [b for b, _, _ in segs], segs
 
 
 def update(ob, p_start, p_end):
-    """A szalagot pontosan p_start és p_end közé feszíti; a szélesség a nyújtással keskenyedik."""
+    """A szalag horgonyvége p_start-ban; irány, hossz és szélesség a Stretch To kényszerből jön (a kéz felé).
+    Kényszer nélkül (célpont híján) a régi, kulcskockázott elhelyezés."""
     p0, p1 = Vector(p_start), Vector(p_end)
+    ob.location = p0
+    if ob.constraints:
+        ob.rotation_euler = (0.0, 0.0, 0.0)
+        ob.scale = (1.0, 1.0, 1.0)
+        return
     vec = p1 - p0
-    dist = max(vec.length, 1e-4)
-    if "tp_l0" not in ob:
-        ob["tp_l0"] = dist
-    w = max(0.6, min(1.0, math.sqrt(float(ob["tp_l0"]) / dist)))
-    ob.location = (p0 + p1) / 2.0
-    ob.scale = (w, 1.0, dist)
-    # A szalag szimmetrikus: a felső félgömbbe eső irányt használjuk, így a +Z-ből mért forgatás sosem
-    # közel 180° (lefelé mutató szalagnál a kulcskockák közt átforduló, a kézről leváló szalag lenne).
-    d = vec.normalized() if vec.z >= 0.0 else -vec.normalized()
-    ob.rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(d).to_euler("XYZ", ob.rotation_euler.copy())
+    ob.scale = (1.0, max(vec.length, 1e-4), 1.0)
+    ob.rotation_euler = Vector((0.0, 1.0, 0.0)).rotation_difference(vec.normalized()).to_euler()
 
 
 def update_all(segs, anchors, hand):

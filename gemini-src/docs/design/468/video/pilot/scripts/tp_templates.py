@@ -1744,7 +1744,7 @@ def build_cable_and_band(rig, props, spec):
     band_segs = None
     if is_band:
         # Lapos, feszülő szalagágak horgony -> kéz, horgony-objektummal (tp_band.py).
-        lines, band_segs = tp_band.build(props, anchors, tpl)
+        lines, band_segs = tp_band.build(props, anchors, tpl, rig.hand_rot)
     else:
         bar_w = 0.84 if sub == "lat_pulldown" else (0.34 if sub in ("seated_row", "cable_curl") else 0.0)
         use_rope = ("face" in sub or "crunch" in sub or "triceps" in sub)
