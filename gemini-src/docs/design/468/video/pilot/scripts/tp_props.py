@@ -238,21 +238,21 @@ class PropFactory:
     def build_hyperextension_bench(self, angle_deg=45.0):
         """45 fokos hátpad (hip pad + lábakasztó)."""
         root = self.empty("EQ_HyperBench", (0.0, 0.0, 0.0))
-        self.box("EQ_Hyper_Base", (0.56, 1.15, 0.05), loc=(0.0, 0.15, 0.025), parent=root, mat_key="dark")
-        beam = self.box("EQ_Hyper_Beam", (0.08, 1.05, 0.08), loc=(0.0, 0.15, 0.42), parent=root, mat_key="dark")
-        beam.rotation_euler = (math.radians(angle_deg), 0.0, 0.0)
-        pad = self.box("EQ_Hyper_HipPad", (0.44, 0.24, 0.10), loc=(0.0, -0.16, 0.78), parent=root, mat_key="pad", bevel=0.015)
+        self.box("EQ_Hyper_Base", (0.56, 1.15, 0.05), loc=(0.0, 0.46, 0.025), parent=root, mat_key="dark")
+        beam = self.box("EQ_Hyper_Beam", (0.08, 1.05, 0.08), loc=(0.0, 0.56, 0.277), parent=root, mat_key="dark")
+        beam.rotation_euler = (math.radians(-26.0), 0.0, 0.0)
+        pad = self.box("EQ_Hyper_HipPad", (0.44, 0.24, 0.10), loc=(0.0, 0.13, 0.56), parent=root, mat_key="pad", bevel=0.015)
         pad.rotation_euler = (math.radians(-(90.0 - angle_deg)), 0.0, 0.0)
-        self.cylinder("EQ_Hyper_AnkleRoller", 0.065, 0.50, axis="X", loc=(0.0, 0.44, 0.22), parent=root, mat_key="pad")
-        self.box("EQ_Hyper_FootPlate", (0.48, 0.22, 0.04), loc=(0.0, 0.50, 0.10), parent=root, mat_key="steel")
+        self.cylinder("EQ_Hyper_AnkleRoller", 0.065, 0.50, axis="X", loc=(0.0, 0.55, 0.24), parent=root, mat_key="pad")
+        self.box("EQ_Hyper_FootPlate", (0.48, 0.22, 0.04), loc=(0.0, 0.40, 0.10), parent=root, mat_key="steel")
         return root
 
     def build_preacher_bench(self):
         """Scott-pad bicepszhajlításhoz."""
         root = self.empty("EQ_PreacherBench", (0.0, 0.0, 0.0))
         self.box("EQ_Preacher_Base", (0.58, 0.96, 0.05), loc=(0.0, 0.05, 0.025), parent=root, mat_key="dark")
-        self.box("EQ_Preacher_SeatPost", (0.07, 0.07, 0.46), loc=(0.0, 0.34, 0.25), parent=root, mat_key="dark")
-        self.box("EQ_Preacher_Seat", (0.34, 0.32, 0.065), loc=(0.0, 0.34, 0.49), parent=root, mat_key="pad", bevel=0.012)
+        self.box("EQ_Preacher_SeatPost", (0.07, 0.07, 0.50), loc=(0.0, 0.34, 0.27), parent=root, mat_key="dark")
+        self.box("EQ_Preacher_Seat", (0.34, 0.32, 0.065), loc=(0.0, 0.34, 0.53), parent=root, mat_key="pad", bevel=0.012)
         # Párna 12 cm-rel közelebb az üléshez: a hónalj a párna felső végén, a könyök a párnán (a karhossz elérje).
         self.box("EQ_Preacher_PadPost", (0.07, 0.07, 0.76), loc=(0.0, -0.10, 0.40), parent=root, mat_key="dark")
         pad = self.box("EQ_Preacher_Pad", (0.52, 0.34, 0.07), loc=(0.0, -0.10, 0.80), parent=root, mat_key="pad", bevel=0.014)
@@ -377,14 +377,15 @@ class PropFactory:
         # Nyereg/váz a valós ülésmagassághoz (a medence nem süllyed a nyeregbe, a comb nem a vázcsőben).
         seat_post = self.cylinder("EQ_Bike_SeatTube", 0.024, 0.59, axis="Z", loc=(0.0, 0.23, 0.555), parent=root, mat_key="dark")
         seat_post.rotation_euler = (math.radians(-16.0), 0.0, 0.0)
-        head_post = self.cylinder("EQ_Bike_HeadTube", 0.026, 0.64, axis="Z", loc=(0.0, -0.38, 0.62), parent=root, mat_key="dark")
+        head_post = self.cylinder("EQ_Bike_HeadTube", 0.026, 0.84, axis="Z", loc=(0.0, -0.38, 0.70), parent=root, mat_key="dark")
         head_post.rotation_euler = (math.radians(18.0), 0.0, 0.0)
         down_tube = self.cylinder("EQ_Bike_DownTube", 0.026, 0.56, axis="Z", loc=(0.0, -0.16, 0.45), parent=root, mat_key="dark")
         down_tube.rotation_euler = (math.radians(-48.0), 0.0, 0.0)
 
         # Nyereg és kormány
         self.box("EQ_Bike_Saddle", (0.16, 0.25, 0.05), loc=(0.0, 0.28, 0.87), parent=root, mat_key="pad", bevel=0.015)
-        self.cylinder("EQ_Bike_Handlebar", 0.016, 0.44, axis="X", loc=(0.0, -0.46, 0.96), parent=root, mat_key="steel")
+        self.cylinder("EQ_Bike_Stem", 0.022, 0.14, axis="Y", loc=(0.0, -0.45, 1.10), parent=root, mat_key="dark")
+        self.cylinder("EQ_Bike_Handlebar", 0.016, 0.44, axis="X", loc=(0.0, -0.39, 1.13), parent=root, mat_key="steel")
 
         # Hajtókar középpont: (0, 0.04, 0.30)
         crank = self.empty("EQ_Bike_Crank", (0.0, 0.04, 0.30), parent=root, size=0.04)
