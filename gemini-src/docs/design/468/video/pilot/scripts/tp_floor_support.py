@@ -178,6 +178,22 @@ def toes_down(rig, s, beta_deg=12.0, surface_z=0.0):
     rig.ground_foot(s, surface_z=surface_z)
 
 
+def toe_pivot(rig, s, beta_deg, contact_xy, surface_z=0.0):
+    """Lábujjon támaszkodó láb, amely a lábujjhegy körül gördül: a lábfej beta szögben, a legalsó pontja
+    (lábujjhegy) a rögzített contact_xy helyen marad (nem csúszik), a boka ehhez igazodik."""
+    toes_down(rig, s, beta_deg, surface_z)
+    R = rig.foot_t[s].rotation_euler.to_matrix()
+    p = min((R @ q for q in rig.foot_rest[s]), key=lambda v: v.z)
+    loc = rig.foot_t[s].location
+    rig.foot_t[s].location = (contact_xy[0] - p.x, contact_xy[1] - p.y, loc.z)
+
+
+def toe_contact(rig, s):
+    R = rig.foot_t[s].rotation_euler.to_matrix()
+    p = min((R @ q for q in rig.foot_rest[s]), key=lambda v: v.z)
+    return (rig.foot_t[s].location + p).xy
+
+
 def key(rig, frame, elbows=None, knees=None, extra=()):
     """Kulcskocka: megoldás, majd a könyök/térd pólusának irány-követése és újramegoldás."""
     if frame == rig.scn.frame_end + 1 and frame > rig.scn.frame_start:
@@ -226,7 +242,9 @@ PUSH = {
     # dy: a váll a csuklótól a láb felé (m) a felső helyzetben (negatív: a váll a kéz előtt); zb: váll-magasság lent
     "standard": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.175),
     "close": dict(hx=0.15, fd=(0.0, -1.0), flare=22.0, zb=0.185),
-    "diamond": dict(hx=0.062, fd=(-0.8, -0.6), flare=30.0, zb=0.20),
+    # diamond: a csukló-határ miatt fent a kéz a váll előtt; lent a test a lábujjhegyen előregördül (roll), így
+    # a mellkas (nem az arc) ér a kezek fölé
+    "diamond": dict(hx=0.062, fd=(-0.8, -0.6), flare=30.0, zb=0.20, roll=(12.0, -22.0)),
     "pseudo_planche": dict(hx=0.35, fd=(1.0, 0.18), flare=15.0, zb=0.24, lean=0.15),
     "incline": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0),
     "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.215),
@@ -330,6 +348,17 @@ def build_pushup(rig, props, spec):
     zb = cfg.get("zb")
     if sub == "incline":
         zb = surf + 0.19
+    roll = cfg.get("roll")
+    TC = {}
+    if roll:
+        TC = {s: toe_contact(rig, s) for s in "LR"}
+        for s in "LR":
+            toe_pivot(rig, s, roll[1], TC[s])
+        A_bot = _mid({s: rig.foot_t[s].location.copy() for s in "LR"})
+        A_bot.x = 0.0
+        pz = A_bot.z
+        for s in "LR":
+            toe_pivot(rig, s, roll[0], TC[s])
     a_bot = math.asin(max(-0.99, min(0.99, (zb - pz) / Lb)))
     for s, sx in (("L", 1.0), ("R", -1.0)):
         rig.pole[f"knee.{s}"].location = (sx * foot_x, Ay - 0.4, -0.3)
@@ -339,6 +368,11 @@ def build_pushup(rig, props, spec):
         rig.scn.frame_set(frame)
         rig.reset_pose()
         a = _lerp(a_top, a_bot, u)
+        if roll:
+            for s in "LR":
+                toe_pivot(rig, s, _lerp(roll[0], roll[1], u), TC[s])
+            A = _mid({s: rig.foot_t[s].location.copy() for s in "LR"})
+            A.x = 0.0
         S = A + Vector((0.0, -math.cos(a), math.sin(a))) * Lb
         H, up = _line_body(c, S, A)
         set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-20.0)

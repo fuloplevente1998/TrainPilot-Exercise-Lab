@@ -192,10 +192,11 @@ def build_mountain_climber(rig, props, spec):
                 continue
             hp = hips[s]
             # comb: a hátra nyújtott helyzetből előre (a térd a mellkas alá, ~165°), lábszár: egyenes → hátra-fel → le
-            th = _lerp(th_b, math.radians(-166.0), u)
+            uu = 0.5 - 0.5 * math.cos(math.pi * u)  # a comb gyorsan lendül át a függőlegesen (a térd ott a legalacsonyabb)
+            th = _lerp(th_b, math.radians(-166.0), uu)
             ab = 0.11 * math.sin(math.pi * u)
             K = hp + Vector((sx * ab, T * math.cos(th), T * math.sin(th)))
-            psi = _lerp(th_b, math.radians(-26.0), u) + math.radians(55.0) * math.sin(math.pi * u)
+            psi = _lerp(th_b, math.radians(-26.0), uu) + math.radians(55.0) * math.sin(math.pi * uu)
             Af = K + Vector((0.0, Sh * math.cos(psi), Sh * math.sin(psi)))
             Af.x = sx * 0.12 + sx * ab * 0.5
             rig.foot_t[s].location = Af
