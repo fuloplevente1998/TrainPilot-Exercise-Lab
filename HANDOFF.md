@@ -31,5 +31,12 @@
 - Új kód külön modulba (`tp_rig.py` >1000 sor). Push csak saját ágra; PR/merge csak engedéllyel.
 - Vizuális ellenőrzés kontaktlappal kötelező (előtte/utána + szúrópróba érintetlen klipeken).
 
+## Tokentakarékos munkarend (kötelező)
+- Kódkeresés: `docs/CODEMAP.md` + `rg -n` + célzott sortartomány; nagy fájlt (tp_templates.py, tp_rig.py) ne olvass végig.
+- CI-eredmény: csak `tools/ci_report.sh <run_id> <alap_run_id>` (vár, összegez, regressziót listáz) – ne kézi artifact-parse.
+- Képek: csak az érintett klipek UTÁNA-lapja + max 4 szúrópróba; az előtte-képek a review/stills alatt vannak. 6 klip/montázs, ne egyesével.
+- Csomag ≤10 klip; körönként célzott ids-futás; teljes 140-es strict csak a csomag végén.
+- Mechanikus hurok (szerkesztés→CI→összegzés) olcsó modellel; drága modell csak két sikertelen kör után, csak az adott alproblémára.
+
 ## Nyitott döntés
 - `EQ_SeatHandleTube`, `EQ_CalfLeverBracket` (3. csomag új tárgyai) névválasztása a támasz-kapu miatt – felhasználói jóváhagyásra vár.
