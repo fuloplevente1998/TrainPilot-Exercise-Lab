@@ -361,8 +361,13 @@ def build_leg_press(rig, props, spec):
         rig.pose_spine_and_head(head_pitch_deg=26.0)
         rig.rest_body_on([seat], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
 
-    ang, gl, gu = fit_backrest(rig, pose, (34.0, 38.0, 42.0, 46.0, 50.0))
-    print(f"[LEGPRESS] backrest={ang} low_gap={gl:.3f} up_gap={gu:.3f}")
+    # Első becslés: lábfej a lemez felé (különben az álló nyugalmi lábcél a combot az ülésbe húzza, és az ültetés
+    # a medencét ~12 cm-rel a párna fölé tenné).
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.15, -0.42, 1.02)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, w, -r)
+        rig.pole[f"knee.{s}"].location = (sx * 0.25, -0.10, 1.40)
+    pose()
     hips = {s: joint_position(rig, "upperleg01", s) for s in ("L", "R")}
     Hm = (hips["L"] + hips["R"]) * 0.5
     T, Sh = thigh(rig, "L"), shin(rig, "L")
@@ -401,6 +406,39 @@ def build_leg_press(rig, props, spec):
             return plate_dist_calf(_lerp(-14.0, 24.0, u), "L")
         return plate_dist_flat(_lerp(84.0, 158.0, u), "L")
 
+    def set_legs(u):
+        Pd = plate_at(u)
+        knee_dir = {}
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            if s in work:
+                if calf:
+                    A, f, e = foot_calf(_lerp(-14.0, 24.0, u), s, Pd)
+                else:
+                    A = Hm + r * Pd - r * ANKLE_H + w * KW + Vector((fx[s], 0.0, 0.0))
+                    f, e = w, -r
+                rig.foot_t[s].location = A
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, f, e)
+                knee_dir[s] = (w + Vector((sx * 0.25, 0.0, 0.0))).normalized()
+                rig.pole[f"knee.{s}"].location = (hips[s] + A) * 0.5 + knee_dir[s] * 0.5
+            else:
+                # Pihenő láb: talp a padlón a térd alatt (függőleges sípcsont).
+                kz = az + shin(rig, s) * 0.97
+                dz = hips[s].z - kz
+                dy = math.sqrt(max(0.0, (thigh(rig, s) * 0.97) ** 2 - dz * dz))
+                rig.foot_t[s].location = (sx * 0.22, hips[s].y - dy - 0.03, az)
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (sx * 0.1, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = (sx * 0.24, hips[s].y - dy - 0.4, kz + 0.1)
+                knee_dir[s] = None
+        return Pd, knee_dir
+
+    # Háttámla a lemezen álló lábakkal pózolt háthoz (két kör: a csípő helye a lábak helyétől függ).
+    for _ in range(2):
+        set_legs(0.0)
+        ang, gl, gu = fit_backrest(rig, pose, (34.0, 38.0, 42.0, 46.0, 50.0))
+        h2 = {s: joint_position(rig, "upperleg01", s) for s in ("L", "R")}
+        hips.update(h2)
+        Hm = (hips["L"] + hips["R"]) * 0.5
+    print(f"[LEGPRESS] backrest={ang} low_gap={gl:.3f} up_gap={gu:.3f}")
     Pmin, Pmax = plate_at(0.0), plate_at(1.0)
     # Szán + talplemez (kulcsozott), két vezetősín + tartóoszlopok (statikus)
     sled = props.empty("EQ_LegPressSled", Hm + r * Pmin)
@@ -428,32 +466,16 @@ def build_leg_press(rig, props, spec):
 
     for frame, u, _ in dense_timeline(P, 3):
         rig.scn.frame_set(frame)
+        Pd, knee_dir = set_legs(u)
         pose()
-        Pd = plate_at(u)
         sled.location = Hm + r * Pd
-        knee_dir = {}
-        for s, sx in (("L", 1.0), ("R", -1.0)):
-            if s in work:
-                if calf:
-                    A, f, e = foot_calf(_lerp(-14.0, 24.0, u), s, Pd)
-                else:
-                    A = Hm + r * Pd - r * ANKLE_H + w * KW + Vector((fx[s], 0.0, 0.0))
-                    f, e = w, -r
-                rig.foot_t[s].location = A
-                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, f, e)
-                knee_dir[s] = (w + Vector((sx * 0.25, 0.0, 0.0))).normalized()
-                rig.pole[f"knee.{s}"].location = (hips[s] + A) * 0.5 + knee_dir[s] * 0.5
-            else:
-                # Pihenő láb: talp a padlón a térd alatt (függőleges sípcsont).
-                kz = az + shin(rig, s) * 0.97
-                dz = hips[s].z - kz
-                dy = math.sqrt(max(0.0, (thigh(rig, s) * 0.97) ** 2 - dz * dz))
-                rig.foot_t[s].location = (sx * 0.22, hips[s].y - dy - 0.03, az)
-                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (sx * 0.1, -1.0, 0.0), (0.0, 0.0, 1.0))
-                rig.pole[f"knee.{s}"].location = (sx * 0.24, hips[s].y - dy - 0.4, kz + 0.1)
-                knee_dir[s] = None
         for s in ("L", "R"):
             hold_handle(rig, s, grips[s])
+        if __import__("os").environ.get("TP_DEBUG_M"):
+            bpy.context.view_layer.update()
+            bk = bpy.data.objects["EQ_Bench_BackPad"]
+            print(f"[LEGPRESS] f{frame} back_gap_trunk={rig.signed_gap([bk]):.3f} low={rig.signed_gap([bk], LOW_BACK):.3f} "
+                  f"seat={rig.signed_gap([seat]):.3f} root={tuple(round(x, 3) for x in joint_position(rig, 'root'))}")
         tp_limbs.keyframe_tracked(rig, frame, extra, direction=knee_dir)
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.55, -1.10, 1.25), default_aim=(0.0, -0.20, 0.78), default_lens=40)
