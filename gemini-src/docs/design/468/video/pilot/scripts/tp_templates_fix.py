@@ -413,6 +413,11 @@ for _key, _fn in ((("hold-floor", "plank"), "build_plank"), (("hold-floor", "sid
                   (("cycle-body", "mountain_climber"), "build_mountain_climber"),
                   (("cycle-body", "bear_crawl"), "build_bear_crawl"), (("core-quadruped", "bird_dog"), "build_bird_dog")):
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_floor_hold"), fn)(rig, props, spec))(_fn)
+# Gépek és padok (edzői átnézés 3. csomag) – tp_machines.py
+for _key, _fn in ((("curl-supported", "preacher"), "build_preacher"),
+                  (("machine-linear", "leg_press"), "build_leg_press"), (("machine-linear", "leg_press_calf"), "build_leg_press"),
+                  (("machine-linear", "single_leg_press"), "build_leg_press")):
+    OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_machines"), fn)(rig, props, spec))(_fn)
 OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
 
 

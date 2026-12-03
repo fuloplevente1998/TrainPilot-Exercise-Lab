@@ -16,8 +16,6 @@ STRAIGHT = ("lowerleg02", "lowerarm02")
 KEEP_FREE = {
     ("machine-assisted", "assisted"): ("lowerleg02",),
     ("machine-hip", "abduction"): ("lowerleg02",),
-    ("machine-linear", "single_leg_press"): ("lowerleg02",),
-    ("curl-supported", "preacher"): ("lowerleg02",),
     ("dip", "bench_dip"): ("lowerarm02",),
     ("extension-overhead", "oh_triceps"): ("lowerarm02",),
 }
