@@ -49,7 +49,14 @@ def _rest(rig):
     hp = {s: h(f"upperleg01.{s}") for s in "LR"}
     S0 = (sh["L"] + sh["R"]) * 0.5
     H0 = (hp["L"] + hp["R"]) * 0.5
-    # kézháló a csukló helyi keretében a BEÁLLÍTOTT ujjtartással (pózolt háló, pózolt csuklócsont)
+    # kézháló a csukló helyi keretében a BEÁLLÍTOTT ujjtartással; az IK/forgatás-kényszerek ideiglenesen
+    # kikapcsolva (nyugalmi kar), különben a csuklóhoz súlyozott alkar-csúcsok a kezdeti IK-húzással torzulnak
+    muted = []
+    for pbn in rig.arm.pose.bones:
+        for con in pbn.constraints:
+            if con.type in ("IK", "COPY_ROTATION") and con.influence > 0.0:
+                muted.append((con, con.influence))
+                con.influence = 0.0
     bpy.context.view_layer.update()
     dg = bpy.context.evaluated_depsgraph_get()
     ev = rig.body.evaluated_get(dg)
@@ -62,6 +69,9 @@ def _rest(rig):
         s = rig.hand_vside[i]
         loc[s].append(inv[s] @ (mw @ me.vertices[i].co - pw[s].to_translation()))
     ev.to_mesh_clear()
+    for con, inf in muted:
+        con.influence = inf
+    bpy.context.view_layer.update()
     c = {
         "sh": sh, "hp": hp, "S0": S0, "H0": H0, "dsh": (S0 - H0).length,
         "up_len": b["upperarm01.L"].length + b["upperarm02.L"].length,
@@ -75,10 +85,24 @@ def _rest(rig):
     return c
 
 
+def curl_symmetric(rig, deg, thumb_deg):
+    """Ujjhajlítás mindkét kézen azonos irányban. A rig.curl_fingers azonos előjelű X-forgatása a tükrözött jobb
+    kézen nyújt (mérve: +20° a bal középső ujjbegyét 38 mm-rel a tenyér felé, a jobbét 28 mm-rel kifelé vitte),
+    ezért itt a jobb oldal ellentétes előjelet kap."""
+    for s, sg in (("L", 1.0), ("R", -1.0)):
+        for f in range(1, 6):
+            for j in range(1, 4):
+                n = f"finger{f}-{j}.{s}"
+                if n in rig.arm.pose.bones:
+                    pb = rig.arm.pose.bones[n]
+                    pb.rotation_mode = "XYZ"
+                    pb.rotation_euler = (math.radians(sg * (thumb_deg if f == 1 else deg)), 0.0, 0.0)
+
+
 def prep(rig):
     """Sablon-előkészítés: nyújtott ujjak (a lapos tenyér teljes felülete a felületen; a kézháló-alapú magasság
     pontos), és a felkar/comb második (csavarás-) szegmense is egyenes – a hajlítás a könyökben/térdben."""
-    rig.curl_fingers(deg=FINGER_DEG, thumb_deg=THUMB_DEG)
+    curl_symmetric(rig, FINGER_DEG, THUMB_DEG)
     rig.__dict__.pop("_fs_rest", None)
     for pb in rig.arm.pose.bones:
         if pb.name.startswith(("upperarm02", "upperleg02")):
@@ -201,11 +225,11 @@ PUSH = {
     # hx: fogáspont fél-szélesség; fd: ujjirány (L oldal, x tükrözve); flare: könyökszög a törzshöz;
     # dy: a váll a csuklótól a láb felé (m) a felső helyzetben (negatív: a váll a kéz előtt); zb: váll-magasság lent
     "standard": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.175),
-    "close": dict(hx=0.15, fd=(0.0, -1.0), flare=22.0, zb=0.170),
-    "diamond": dict(hx=0.062, fd=(-0.62, -0.78), flare=30.0, zb=0.185),
-    "pseudo_planche": dict(hx=0.21, fd=(0.55, 0.835), flare=15.0, zb=0.20, lean=0.13),
+    "close": dict(hx=0.15, fd=(0.0, -1.0), flare=22.0, zb=0.185),
+    "diamond": dict(hx=0.062, fd=(-0.8, -0.6), flare=30.0, zb=0.20),
+    "pseudo_planche": dict(hx=0.35, fd=(1.0, 0.18), flare=15.0, zb=0.24, lean=0.15),
     "incline": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0),
-    "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0, zb=0.17),
+    "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.215),
     "modified": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0, zb=0.17),
 }
 
@@ -216,20 +240,36 @@ def _fdir(cfg, sx):
     return v.normalized()
 
 
-def _top_shoulder(rig, c, W, sides, ext=EXT_MAX, k=0.975, lean=None):
-    """Felső helyzet (nyújtott kar): a váll a csuklók fölött úgy, hogy a csuklófeszítés ext fok legyen.
-    lean: kötelező vállelőtolás (pseudo planche: a váll a csukló ELÉ, m)."""
+def _top_shoulder(rig, c, W, sides, ext=EXT_MAX, k=0.975, lean=None, dev=28.0):
+    """Felső helyzet (nyújtott kar): a váll-közép a csuklók fölött. A váll a lehető legelőrébb (a kéz a mellkas
+    alatt), amíg a nyújtott kar mellett a csuklófeszítés <= ext és az oldalra térés <= dev fok (a megoldó csukló-
+    határa alatt, így a tenyér nem billen). lean: kötelező vállelőtolás a csukló elé (pseudo planche, m)."""
     r = c["arm"] * k
     Wm = _mid(W)
     hx = abs(W["L"].x - W["R"].x) * 0.5
-    dx = hx - abs(c["sh"]["L"].x)
+    sxs = abs(c["sh"]["L"].x)
+    dx = hx - sxs
+
+    def shoulder(dy):
+        dz = math.sqrt(max(1e-6, r * r - dx * dx - dy * dy))
+        return Vector((0.0, Wm.y + dy, Wm.z + dz))
+
     if lean is not None:
-        dy = -lean
-    else:
-        # a kar a csuklótól a vállig: ujjirány (-Y) és az alkar szöge = ext → a váll a csukló mögött dy-nal
-        dy = r * math.cos(math.radians(ext))
-    dz = math.sqrt(max(1e-6, r * r - dx * dx - dy * dy))
-    return Vector((0.0, Wm.y + dy, Wm.z + dz))
+        return shoulder(-lean)
+    best = None
+    for i in range(0, 61):
+        dy = -0.18 + i * 0.006
+        S = shoulder(dy)
+        ok = True
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            Ss = Vector((sx * sxs, S.y, S.z))
+            e, d = wrist_angles(rig, s, Ss, W[s])
+            if abs(e) > ext or abs(d) > dev:
+                ok = False
+        if ok:
+            best = S
+            break
+    return best if best is not None else shoulder(r * math.cos(math.radians(ext)))
 
 
 def build_pushup(rig, props, spec):
@@ -265,7 +305,10 @@ def build_pushup(rig, props, spec):
     else:
         fsurf = 0.0
         if sub == "decline":
-            fsurf = 0.45 + 0.0325
+            bench = props.build_bench(incline_deg=0.0, center_y=0.0, bench_h=0.45)
+            bpy.context.view_layer.update()
+            pad = bpy.data.objects["EQ_Bench_Pad"]
+            fsurf = max((pad.matrix_world @ Vector(v)).z for v in pad.bound_box)
         for s, sx in (("L", 1.0), ("R", -1.0)):
             rig.foot_t[s].location = (sx * foot_x, 0.9, fsurf + 0.2)
             toes_down(rig, s, 12.0, surface_z=fsurf)
@@ -282,7 +325,8 @@ def build_pushup(rig, props, spec):
             rig.foot_t[s].location.y = Ay
     if sub == "decline":
         # a lábujj a pad közeli végén (12 cm-re a széltől)
-        props.build_bench(incline_deg=0.0, center_y=Ay + 0.62 - 0.12, bench_h=0.45)
+        bench.location.y = Ay + 0.62 - 0.10
+        bpy.context.view_layer.update()
     zb = cfg.get("zb")
     if sub == "incline":
         zb = surf + 0.19
@@ -297,7 +341,7 @@ def build_pushup(rig, props, spec):
         a = _lerp(a_top, a_bot, u)
         S = A + Vector((0.0, -math.cos(a), math.sin(a))) * Lb
         H, up = _line_body(c, S, A)
-        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-12.0)
+        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-20.0)
         knees = None
         if knee_mode:
             # térd a padlón (A), a lábszár hátra-felfelé ~40°-ban (keresztbe tett boka nélkül, csípőszélesen)
@@ -308,7 +352,9 @@ def build_pushup(rig, props, spec):
             knees = {"L": Vector((0.0, 0.0, -1.0)), "R": Vector((0.0, 0.0, -1.0))}
         elbows = {s: _elbow_dir(sx, cfg["flare"]) for s, sx in (("L", 1.0), ("R", -1.0))}
         if sub == "pseudo_planche":
-            elbows = {s: Vector((sx * 0.25, 1.0, 0.1)).normalized() for s, sx in (("L", 1.0), ("R", -1.0))}
+            # ujjak oldalra (kissé hátra), könyök a törzs mellett hátra-felfelé, a csuklótól befelé: így a lapos
+            # tenyér mellett a csuklófeszítés és az oldalra térés a megoldó csukló-határán belül marad
+            elbows = {s: Vector((-sx * 0.15, 0.6, 0.8)).normalized() for s, sx in (("L", 1.0), ("R", -1.0))}
         key(rig, frame, elbows=elbows, knees=knees)
     rig.smooth_fcurves()
     _cam(rig, sub)
@@ -316,54 +362,49 @@ def build_pushup(rig, props, spec):
 
 
 def build_pike(rig, props, spec):
-    """Pike fekvőtámasz: fordított V (nyújtott láb, csípő fent), a fej a két tenyér elé ereszkedik."""
+    """Pike fekvőtámasz: fordított V (nyújtott láb, csípő fent, a kar a törzs vonalában), lent a könyök hátra
+    hajlik és a fej a két tenyér elé ereszkedik."""
     P = spec.get("params", {})
     c = _rest(rig)
     prep(rig)
-    hand_y = -0.52
+    hand_y = -0.48
     W = {}
     for s, sx in (("L", 1.0), ("R", -1.0)):
         flat_hand(rig, s, (0.0, -1.0, 0.0), 0.0, (sx * 0.22, hand_y))
         W[s] = wrist_of(rig, s)
     Wm = _mid(W)
     for s, sx in (("L", 1.0), ("R", -1.0)):
-        rig.foot_t[s].location = (sx * 0.12, 0.62, 0.2)
-        toes_down(rig, s, 40.0)
+        rig.foot_t[s].location = (sx * 0.12, 0.5, 0.2)
+        toes_down(rig, s, 35.0)
     az = rig.foot_t["L"].location.z
-    leg = c["leg"] * 0.97
-    arm = c["arm"] * 0.975
-    # felső helyzet: kar+törzs egy egyenes a csuklótól a csípőig, nyújtott láb a csípőtől a bokáig
+    leg = c["leg"] * 0.983
     hx = 0.22 - abs(c["sh"]["L"].x)
-    A = Vector((0.0, 0.0, az))
-    # a csípő pályája: a láb hossza körül forog a boka körül; a felső helyzetben a test ~fordított V
-    top_ang = math.radians(62.0)  # a láb szöge a padlóhoz
-    bot_ang = math.radians(58.0)
-    a_arm = math.sqrt(max(1e-6, arm * arm - hx * hx))
-    # boka-Y úgy, hogy a felső helyzetben |H - W| = karhossz + törzshossz
-    Hrel = Vector((0.0, -math.cos(top_ang), math.sin(top_ang))) * leg
-    Hz = az + Hrel.z
-    L1 = a_arm + c["dsh"]
-    dy = math.sqrt(max(1e-6, L1 * L1 - (Hz - Wm.z) ** 2))
-    Ay = Wm.y + dy - Hrel.y
-    A.y = Ay
+    L1 = math.sqrt(max(1e-6, (c["arm"] * 0.975) ** 2 - hx * hx)) + c["dsh"]
+    # felső helyzet: a kar+törzs egyenes (W→H) ~50°-ban a padlóhoz, a láb (H→A) nyújtva
+    ang_w = math.radians(50.0)
+    H_top = Vector((0.0, Wm.y + L1 * math.cos(ang_w), Wm.z + L1 * math.sin(ang_w)))
+    dzh = H_top.z - az
+    Ay = H_top.y + math.sqrt(max(1e-6, leg * leg - dzh * dzh))
+    A = Vector((0.0, Ay, az))
     for s in "LR":
         rig.foot_t[s].location.y = Ay
         rig.pole[f"knee.{s}"].location = (0.0, Ay - 0.3, -0.5)
+    # alsó helyzet: a csípő a boka körül kissé előre-le, a váll a csukló elé-fölé (fej a tenyerek elé)
+    a_top = math.atan2(dzh, Ay - H_top.y)
+    a_bot = a_top - math.radians(7.0)
+    S_bot = Vector((0.0, Wm.y - 0.06, Wm.z + 0.27))
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)
         rig.reset_pose()
-        ang = _lerp(top_ang, bot_ang, u)
-        H = A + Vector((0.0, -math.cos(ang), math.sin(ang))) * leg
-        # lent: a váll a csukló elé-fölé kerül, a fej a tenyerek elé (a könyök hátra hajlik)
+        a = _lerp(a_top, a_bot, u)
+        H = A + Vector((0.0, -math.cos(a), math.sin(a))) * leg
         S_top = H + (Wm - H).normalized() * c["dsh"]
-        Sz = _lerp(S_top.z, Wm.z + 0.29, u)
-        Sy = _lerp(S_top.y, Wm.y - 0.10, u)
-        S = Vector((0.0, Sy, Sz))
+        S = S_top.lerp(S_bot, u)
+        S = H + (S - H).normalized() * c["dsh"]
         up = (S - H).normalized()
-        front = Vector((0.0, -up.z, up.y)) * -1.0
-        set_trunk(rig, H, up, (0.0, up.z, -up.y) if up.z > 0 else (0.0, -abs(up.z), -1.0), head_deg=-10.0)
-        elbows = {s: _elbow_dir(sx, 30.0, up=0.6) for s, sx in (("L", 1.0), ("R", -1.0))}
-        key(rig, frame, elbows=elbows, knees={"L": Vector((0.0, 0.0, -1.0)), "R": Vector((0.0, 0.0, -1.0))})
+        set_trunk(rig, H, up, (0.0, -up.z, up.y), head_deg=-25.0)
+        elbows = {s: Vector((sx * 0.45, 1.0, 0.3)).normalized() for s, sx in (("L", 1.0), ("R", -1.0))}
+        key(rig, frame, elbows=elbows, knees={"L": Vector((0.0, -1.0, 0.0)), "R": Vector((0.0, -1.0, 0.0))})
     rig.smooth_fcurves()
     _cam(rig, "pike")
     return []
@@ -416,7 +457,7 @@ def build_archer(rig, props, spec):
         S.x = xs
         Af = A.copy()
         H, up = _line_body(c, S, Af)
-        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-12.0)
+        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-20.0)
         elbows = {}
         for s, sx in (("L", 1.0), ("R", -1.0)):
             if s == far and u > 0.05:
@@ -473,7 +514,7 @@ def build_plyo_pushup(rig, props, spec):
             a = math.asin(min(0.99, (S_top.z + extra - az) / Lb))
             S = A + Vector((0.0, -math.cos(a), math.sin(a))) * Lb
         H, up = _line_body(c, S, A)
-        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-12.0)
+        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-20.0)
         for s in "LR":
             g = G0[s].copy()
             g.z += lift
