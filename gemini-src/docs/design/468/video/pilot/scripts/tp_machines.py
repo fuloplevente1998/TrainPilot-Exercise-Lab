@@ -990,3 +990,37 @@ def build_assisted_pullup(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(1.45, -2.75, 1.48), default_aim=(0.0, 0.0, 1.25), default_lens=40)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Fej fölötti tricepsznyújtás (két kéz egy súlyzón): a könyök a fej mellett fent marad (felkar ~függőleges), az
+# alkar a könyök körül fordul a fej mögé. A fogás a könyökből és az alkarhosszból (egyenes alkar), a súlyzó a
+# bal kézben, a jobb kéz mellette zár (mint az eredeti sablonban).
+# ------------------------------------------------------------------------------
+def build_oh_triceps(rig, props, spec):
+    P = spec.get("params", {})
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig, ("upperarm02", "upperleg02"))
+    db = props.build_dumbbell("EQ_Dumbbell.C", parent=rig.hand_rot["L"], head_radius=0.075, handle_len=0.15)
+    extra.append(db)
+    grip_fingers(rig, 66.0, 52.0)
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.17, 0.0, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.19, -0.95, 0.50)
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=1.0)
+        rig.pose_spine_and_head(spine_pitch_deg=-3.0, head_pitch_deg=4.0)
+        hz = _lerp(1.98, 1.56, u)
+        hy = _lerp(-0.02, 0.15, u)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = (sx * 0.055, hy, hz)
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.16, -0.06, 1.72)
+        tp_limbs.keyframe_tracked(rig, frame, extra, elbows={"L": Vector((0.25, -1.0, 0.6)), "R": Vector((-0.25, -1.0, 0.6))})
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.75, 1.38), default_aim=(0.0, 0.0, 1.22), default_lens=42)
+    return extra
