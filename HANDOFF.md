@@ -1,17 +1,85 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot: 2026-12-03. Munkaág: **`fix/coach-review`** (HEAD lásd `git log -1`); a `main` (d147a6a) ennél régebbi, merge csak a felhasználó engedélyével.
+Állapot 2026-12-03. Munkaág **`codex/coach-pkg4`**. A teljes QA-val ellenőrzött kód `4bb382efdf3959f064a93b066d9a86571e2a9679`.
 
-## Mi kész a fix/coach-review ágon
+## A fix/coach-review alapról örökölt munka
 - Gemini-sablonok (`gemini-src/docs/design/468/video/pilot/scripts/`), szigorú QA (`tools/strict_qa.py`): **140/140 PASS** (run 47104724274).
 - Texturált közös karakter `docs/design/468/video/pilot/shared/character-textured.blend` (CC0, forrás: `shared/textures/SOURCES.md`); workflowk alapja `character=textured`.
 - Semleges szürke stúdióháttér: `scripts/tp_backdrop.py`.
 - Automatikus kamera (`tp_camera.py`), gumiszalag (`tp_band.py`), kerékpár (`tp_bike.py`), támasz-deklaráció (`tp_support.py`).
 - Edzői átnézés javító csomagjai: **1. guggolás/kitörés** (`tp_squat.py`, `tp_lunge.py`, `tp_limbs.py` – térdpálya, egyenes sípcsont/alkar), **2. fekvőtámasz/plank** (`tp_floor_support.py`, `tp_floor_hold.py`), **3. gépek/padok** (`tp_machines.py`, `tp_benches.py`). Bekötés: `tp_templates_fix.py` OVERRIDES.
 
+## A 4. és 5. csomag eredménye
+
+Az alap `fix/coach-review` ága a `95b17a013fdc96cb1446162fe536ff349e8bc361` commitnál 140/140 szigorú PASS-t adott texturált karakterrel. Az érintett klipekről és három kontrollról készült kiinduló kontaktlap. [Alap QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47126855851) · [Alap kontaktlap](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47127060190)
+
+| Csomag | Ellenőrzött kód | Célzott szigorú QA | Teljes szigorú QA | Kontaktlap |
+|---|---|---|---|---|
+| 4. Fogás és súlyirány | `35c08c068d4a15d533a5c6dbb1c30e463ce98d75` | [47209294237](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47209294237) · 20/20 → 19/20 a próbaváltozaton | [47210210899](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47210210899) · 140/140 → 140/140 a visszaállítás után | [47211034892](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47211034892) |
+| 5. Variánsok, járás, ugrások | `666885300d6ad3d735ddb350d9258141c30b4b16` | [47211330900](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47211330900) · 18/18 → 18/18 | [47211898266](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47211898266) · 140/140 → 140/140 | [47212817890](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47212817890) |
+| 5. Kocogás finomítása | `4bb382efdf3959f064a93b066d9a86571e2a9679` | [47213321559](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47213321559) · 1/1 → 1/1 | [47213557666](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47213557666) · 140/140 → 140/140 | [47214306144](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47214306144) |
+
+### 4. csomag
+
+Módosított modulok · `tp_barbell_grip.py`, `tp_benches.py`, `tp_cables.py`, `tp_kettlebell.py`, `tp_templates.py`, `tp_templates_fix.py`.
+
+| Klip | Javítás |
+|---|---|
+| `kb-press` | A kettlebell az alkar külső oldalára kerül a vállnál és fej fölött is. |
+| `kb-clean` | A golyó a vállhoz kerül, a fogás fordulása követi a felvételt. A fogási rés 26,4 → 15,8 mm, a kézcél eltérése 101,3 → 59,8 mm. |
+| `kb-goblet-squat` | Középen tartott kettlebell, biztosabb kétkezes fogás. A kézcél eltérése 116,3 → 15,0 mm. |
+| `kb-swing` | A súly a csípőhajlítás során a lábak közé lendül, majd a nyújtás viszi előre. |
+| `kb-deadlift` | Kétkezes fogásból, a lábak között a talajról indul a kettlebell. |
+| `barbell-floor-press` | Zárt, tükrözött rúdfogás és az alkarhoz igazított csukló. A földi támasz megmarad. |
+| `bench-press` | A kéztartás követi az alkar vonalát, a két kéz zárt. |
+| `incline-bench-press` | Zárt fogás a ferdepados nyomáspályán. |
+| `close-grip-bench` | Zárt fogás a szűk kézszélesség megtartásával. |
+| `barbell-overhead-press` | Az alkar irányát követő zárt fogás állva. A maximális kézcél-eltérés változatlanul 118,6 mm. |
+| `cable-crunch` | A főkábel a kötél elágazásához, a két ág a fogott véghez kapcsolódik. |
+| `cable-curl` | A kábel vége a fogott rúd közepét követi. |
+| `cable-fly` | Két csigaváz, két vezetett markolat és közelítő kezek. |
+| `cable-lateral-raise` | A kéz markolatot fog, a kábel a markolat szeméhez kapcsolódik. |
+| `cable-pallof-press` | Mellkas magasságába került oldalcsiga és kézpálya. |
+| `cable-triceps` | A két kötélvég a kézzel együtt mozog a csigától. |
+| `face-pull` | A csiga az archoz húzás magasságába került. Mindkét kötélág a kézhez fut. |
+| `lat-pulldown` | A főkábel a lehúzórúdhoz kapcsolódik a teljes pályán. |
+| `seated-cable-row` | A főkábel az ülő evező markolatához kapcsolódik a teljes pályán. |
+| `barbell-front-squat` | Az új front rack beállításoknál a rúdtengely 68, majd 82 kockán érintette a test hálóját. Az Actions 22. kockától 82 átfedő kockát jelzett az utolsó jelöltön. A 140/140-et tartó korábbi póz került az ágra. |
+
+A teljes futások kapunkénti eredménye 140/140 a kontaktus, padló, test–eszköz átfedés, hurok, fogási rés, alátámasztási rés, megoldó-eltérés és keretezés esetén. A lebegés 41/41 alkalmazható klipen felelt meg, 99 klipnél nem alkalmazható.
+
+A 4. csomag mind a 20 érintett klipjét és a három kontrollt vizuálisan összevetettem az alaplapokkal. A kontrollok `db-curl`, `bodyweight-squat`, `pushup`. A csigás jelenetekben külön, helyi geometriai mérés is készült a kiértékelt kábelvégekről. A kilenc klip összes kockáján a legnagyobb eltérés a horgonytól vagy a kiértékelt végponttól 0,0004 mm volt.
+
+### 5. csomag
+
+Módosított modulok · `tp_benches.py`, `tp_gait.py`, `tp_jumps.py`, `tp_lunge.py`, `tp_machine_finish.py`, `tp_machines.py`, `tp_templates_fix.py`, `tp_variants.py`.
+
+| Klip | Javítás |
+|---|---|
+| `pendlay-row` | A tárcsák a talajon állnak az indító és a visszaengedett pózban. |
+| `rdl` | A rúd hosszú karon marad, hajlítottabb térddel és hátrafelé vezetett csípővel. |
+| `stiff-leg-deadlift` | Nyújtottabb térd és hosszabb csípődöntés különbözteti meg a román változattól. |
+| `dip` | Felső támaszból indul, a kéz a korláton marad, a könyök hátrafelé hajlik. |
+| `hanging-leg-raise` | Közel nyújtott, szimmetrikus lábak fordulnak előre a csípőből. |
+| `inline-skating` | Saját négykerekű korcsolya, oldalra-hátra tolás, váltott sikló támasz. |
+| `walking` | Profilközeli nézet, saroktól az előlábig gördülő támasz és laza ellenoldali karlendítés. |
+| `hiking` | A sétától elkülönített lépésmagasság és karlendítés. |
+| `jogging` | Rövidebb lépés és rövid, váltott repülőfázis. |
+| `running` | Hosszabb lépés, kifejezettebb repülőfázis és kontrollált ellenoldali karlendítés. |
+| `box-jump` | Kétlábas felugrás, mélyebb tompítás, felállás, majd külön lábakkal lelépés. |
+| `lunge-jump` | Oldalibb nézet teszi láthatóvá a meglévő lábcserét és a kitörésbe érkezést. |
+| `squat-jump` | Külön talajfogási és tompítási póz, folyamatosabb felállás, oldalibb kamera. |
+| `jumping-jacks` | Külön repülős nyitás és zárás, hajlított térdű érkezés. |
+| `plyo-pushup` | A 2. csomagban szereplő elrugaszkodás és hajlított könyökű érkezés ellenőrző klipje. |
+| `preacher-curl` | A Scott-párna lejtő alja 45 mm-rel hosszabb, hogy a könyök felé is legyen támasz. |
+| `hack-squat` | Mélyebb alsó szánhelyzet és oldalibb nézet. |
+| `hip-abduction-machine` | A combpárnához látható fém konzollal csatlakozik a gépkar. |
+
+Az 5. csomag 18 érintett klipjét és ugyanazt a három kontrollt hasonlítottam össze a kiinduló kontaktlapokkal. A dobozra ugrásnál látható a kétlábas érkezés és a külön lábakkal történő lelépés. A guggolásból felugrás 36. kockáján külön pózmérésben mindkét talp 267,7 mm-re volt a padlótól. A Pendlay tárcsái a kezdő- és végponti mintán a talajt érték. A kocogásnál a rövidebb támaszfázis a levegőben alacsonyabban lévő talp legnagyobb padlótávolságát 8,7-ről 18,7 mm-re emelte. A 18 klipes kontaktlap után csak a kocogás változott. A friss kocogáslapon a 95%-os mintán mindkét cipő elemelkedik, és a futó- és gyaloglópóztól eltérő lépés jól olvasható. A két utolsó teljes QA nyers összesítőjében a másik 139 klip eredménysora azonos. Az ismétlés tempója és a mozgó hurok képi folytonossága teljes videós ellenőrzésre vár.
+
 ## Hátra van
-- **4. csomag – fogás és súlyirány:** kettlebell (kb-press fordított súly, kb-clean, kb-goblet-squat, kb-swing, kb-deadlift: golyó az alkaron/rack), rudas nyomások (terhelés a tenyértő fölött), csigák (kábel–kéz folyamatos kapcsolat: cable-*, face-pull, lat-pulldown), barbell-front-squat front rack (vízszintes felkar).
-- **5. csomag – variánsok, mozgás, egyéb:** pendlay-row (talajról indul), stiff-leg-deadlift vs rdl (térdszög/csípőút), dip, hanging-leg-raise (nyújtott láb), inline-skating (korcsolya, siklás), walking/hiking/jogging/running (profil, támaszváltás, repülőfázis), ugrások érkezése, a 3. csomag maradékai (preacher párnaél, hack-squat mélység, hip-abduction kar).
+
+- **`barbell-front-squat`** · az ütközésmentes, korábbi front rack póz további anatómiai finomítása.
 - **Közös rig-hibák (külön, ellenőrzött lépés):** `tp_rig.wrist_euler_for_dirs` palm-paramétere a kézhát irányát adja; `curl_fingers` a jobb kézen nyújt (megkerülés: `tp_floor_support.curl_symmetric`).
 - Végül: merge `main`-be (engedéllyel) → teljes render `render-final.yml` (16 minta, CRF 28, ids=all) → app oldali beépítés (MP4 H.264, ~7–8 MB összesen).
 
