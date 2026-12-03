@@ -1290,3 +1290,114 @@ def build_cable_crunch(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Ülő csigás gépek. Lehúzó: a comb a térdrögzítő párna alatt, fent teljesen nyújtott kar (a rúd a váll fölött a
+# karhossz ~93 %-án), lent a rúd a felső mellkas előtt. Evezőgép: az ülés hátrébb, a talp a torony előtti ferde
+# lábtámaszon (enyhén hajlított térd), előrenyúlásból (törzs ~16° előre, nyújtott kar) a hasig húz (törzs ~függőleges).
+# ------------------------------------------------------------------------------
+def build_cable_seated(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "lat_pulldown")
+    lat = sub == "lat_pulldown"
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig)
+    anchors = [(0.0, -0.45, 2.15)] if lat else [(0.0, -1.00, 0.42)]
+    _, _, lines, bar = props.build_cable_station(anchors, rope_ends=False, bar_width=0.84 if lat else 0.34,
+                                                 tower_y=-1.05 if lat else None)
+    rig.hold(bar)
+    extra.append(bar)
+    extra.extend(lines)
+    grip_fingers(rig, 68.0, 52.0)
+    props.build_bench(incline_deg=0.0, center_y=0.46 if lat else 0.62, bench_h=0.45)
+    pad = bpy.data.objects["EQ_Bench_Pad"]
+    bpy.context.view_layer.update()
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    reach = rig.reach[("hand", "L")]
+    front = pad.matrix_world.to_translation().y - pad.dimensions.y * 0.5
+    hip_y = front + 0.16
+    if lat:
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.foot_t[s].location = (sx * 0.18, hip_y - T - 0.04, az)
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+            rig.pole[f"knee.{s}"].location = (sx * 0.20, hip_y - T - 0.5, 0.55)
+        knee_dir = None
+    else:
+        # ferde lábtámasz (a talp síkja ~70°-ban), a torony előtt, a vázhoz kötve
+        fy = -0.62
+        fpn = Vector((0.0, math.cos(math.radians(70.0)), math.sin(math.radians(70.0)) * 0.0 + 0.34)).normalized()
+        fpn = Vector((0.0, 0.94, 0.34)).normalized()  # a támasz felülete a test felé-fel
+        foot_c = Vector((0.0, fy, 0.24))
+        fr = props.box("EQ_RowFootRest", (0.50, 0.04, 0.30), loc=foot_c, mat_key="steel")
+        fr.rotation_euler = Matrix((Vector((1.0, 0.0, 0.0)), fpn, Vector((1.0, 0.0, 0.0)).cross(fpn))).transposed().to_euler()
+        rod(props, "EQ_RowFootRestTube", foot_c - fpn * 0.03 + Vector((0.0, 0.0, -0.10)), Vector((0.0, fy - 0.05, 0.03)), 0.03, "dark")
+        toe_d = Vector((1.0, 0.0, 0.0)).cross(fpn)  # a támasz síkjában felfelé
+        if toe_d.z < 0:
+            toe_d = -toe_d
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            A = foot_c + Vector((sx * 0.14, 0.0, 0.0)) + fpn * (ANKLE_H + 0.022) - toe_d * 0.03
+            rig.foot_t[s].location = A
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe_d, fpn)
+            rig.pole[f"knee.{s}"].location = A + Vector((sx * 0.06, 0.25, 0.55))
+        knee_dir = {"L": Vector((0.0, -0.2, 1.0)), "R": Vector((0.0, -0.2, 1.0))}
+
+    def pose(u):
+        rig.reset_pose()
+        pitch = _lerp(4.0, -4.0, u) if lat else _lerp(16.0, -4.0, u)
+        rig.set_root_transform((0.0, hip_y, 0.58), pitch_deg=pitch)
+        rig.pose_spine_and_head(head_pitch_deg=8.0 if lat else 0.0, scap_retract_deg=10.0 * u)
+        rig.rest_body_on([pad], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
+
+    thigh_pad = None
+    if lat:
+        rig.scn.frame_set(1)
+        pose(0.0)
+        Km = (joint_position(rig, "lowerleg01", "L") + joint_position(rig, "lowerleg01", "R")) * 0.5
+        thigh_pad = props.cylinder("EQ_ThighHoldPad", 0.06, 0.50, axis="X", loc=(0.0, Km.y + 0.10, Km.z + 0.20), mat_key="pad")
+        bpy.context.view_layer.update()
+        rig.fit_equipment(thigh_pad, [thigh_pad], (0.0, 0.0, -1.0), gap=0.012, groups=("upperleg",))
+        c = thigh_pad.location
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rod(props, f"EQ_ThighHoldTube.{s}", Vector((sx * 0.25, c.y, c.z)), Vector((sx * 0.31, c.y, c.z)), 0.02, "dark")
+            rod(props, f"EQ_ThighHoldPost.{s}", Vector((sx * 0.31, c.y, c.z)), Vector((sx * 0.31, c.y, 0.03)), 0.025, "dark")
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        pose(u)
+        S = (joint_position(rig, "upperarm01", "L") + joint_position(rig, "upperarm01", "R")) * 0.5
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            if lat:
+                gx = 0.40
+                # a csukló a váll fölött a karhossz 95 %-án, a fogáspont a tenyérközépen (+~6 cm az ujjak felé)
+                top = S + Vector((0.0, -0.10, math.sqrt(max(0.0, (reach * 0.95) ** 2 - (gx - 0.18) ** 2 - 0.10 ** 2)) + 0.06))
+                bot = S + Vector((0.0, -0.16, -0.06))
+                g = top.lerp(bot, u)
+                g.x = sx * gx
+                fd, pd = (0.0, 0.0, 1.0), (0.0, -1.0, 0.0)
+                el = Vector((sx * 0.50, S.y + 0.10, g.z - 0.20))
+            else:
+                gx = 0.06
+                d0 = Vector((0.0, -1.0, -0.22)).normalized()
+                start = S + d0 * (reach * 0.93)
+                belly = joint_position(rig, "spine03") + Vector((0.0, -0.20, -0.02))
+                g = start.lerp(belly, u)
+                g.x = sx * gx
+                fd, pd = (0.0, -1.0, 0.0), (-sx, 0.0, 0.0)
+                el = Vector((sx * 0.26, g.y + 0.40, g.z - 0.05))
+            rig.hand_t[s].location = g
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fd, pd)
+            rig.pole[f"elbow.{s}"].location = el
+        bar.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
+        bpy.context.view_layer.update()
+        props.update_cable_segment(lines[0], anchors[0], bar.location)
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction=knee_dir, sides=("L", "R") if knee_dir else ())
+        if frame <= rig.scn.frame_end:
+            bpy.context.view_layer.update()
+            props.update_cable_segment(lines[0], anchors[0], bar.location)
+            for dp in ("location", "rotation_euler", "scale"):
+                lines[0].keyframe_insert(dp, frame=frame)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
+    return extra
