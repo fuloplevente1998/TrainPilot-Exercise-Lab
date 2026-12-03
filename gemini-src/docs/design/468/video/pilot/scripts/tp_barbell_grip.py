@@ -1,4 +1,4 @@
-"""Kétkezes rúdfogások a nyomásokhoz és az elülső guggoláshoz."""
+"""Kétkezes rúdfogások a nyomásokhoz."""
 
 import math
 
@@ -23,18 +23,3 @@ def press_grip(rig):
             normal = Vector((0.0, -fingers.z, fingers.y))
             hand.rotation_euler = rig.wrist_euler_for_dirs(side, fingers, normal)
         rig.hand_t[side].location = grip
-
-
-def front_rack(rig, bar, top, up, back):
-    """A vállon megtartott rúd, előremutató könyökkel és alátámasztó ujjakkal."""
-    bp = top + up * 0.020 - back * 0.101
-    bar.location = (0.0, bp.y, bp.z)
-    elbows = {}
-    for side, sign in (("L", 1.0), ("R", -1.0)):
-        rig.hand_t[side].location = (sign * 0.33, bp.y, bp.z)
-        rig.hand_rot[side].rotation_euler = rig.wrist_euler_for_dirs(
-            side, (0.0, 0.50, 0.866), (0.0, -0.866, 0.50)
-        )
-        rig.pole[f"elbow.{side}"].location = (sign * 0.17, bp.y - 0.34, bp.z - 0.02)
-        elbows[side] = Vector((0.0, -1.0, 0.0))
-    return elbows
