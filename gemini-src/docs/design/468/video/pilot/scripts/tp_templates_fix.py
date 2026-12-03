@@ -445,5 +445,19 @@ for _key, _fn in ((("press-overhead", "kb_press"), "build_press"),
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_kettlebell"), fn)(rig, props, spec))(_fn)
 
 
+# Variánsok, járás és ugrások (edzői átnézés 5. csomag).
+for _sub in ("walking", "hiking", "jogging", "running"):
+    OVERRIDES[("cycle-gait", _sub)] = lambda rig, props, spec: __import__("tp_gait").build_gait(rig, props, spec)
+for _key, _mod, _fn in ((("cycle-skate", "inline_skating"), "tp_gait", "build_skate"),
+                        (("plyometric", "box_jump"), "tp_jumps", "build_box_jump"),
+                        (("cycle-body", "jumping_jacks"), "tp_jumps", "build_jumping_jacks"),
+                        (("row-free", "pendlay"), "tp_variants", "build_pendlay"),
+                        (("hinge-bar", "rdl"), "tp_variants", "build_barbell_hinge"),
+                        (("hinge-bar", "stiff_leg"), "tp_variants", "build_barbell_hinge"),
+                        (("dip", "dip"), "tp_variants", "build_dip"),
+                        (("hang", "hanging_leg"), "tp_variants", "build_hanging_leg_raise")):
+    OVERRIDES[_key] = (lambda mod, fn: lambda rig, props, spec: getattr(__import__(mod), fn)(rig, props, spec))(_mod, _fn)
+
+
 def override(spec):
     return OVERRIDES.get((spec.get("template"), spec.get("params", {}).get("subvariant")))

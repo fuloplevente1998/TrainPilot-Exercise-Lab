@@ -160,7 +160,10 @@ def build_preacher(rig, props, spec):
     R3 = pad.matrix_world.to_3x3()
     n = (R3 @ Vector((0.0, 0.0, 1.0))).normalized()  # a párna felszíne (előre-fel)
     t = (R3 @ Vector((0.0, -1.0, 0.0))).normalized()  # a lejtőn lefelé, a testtől el
-    half_t = pad.dimensions.y * 0.5
+    top_edge = pad.dimensions.y * 0.5
+    from tp_machine_finish import extend_preacher_support
+
+    extend_preacher_support(pad)
     up_len = {s: upper_arm(rig, s) for s in ("L", "R")}
 
     lean = {"root": 18.0, "spine": 10.0}
@@ -205,7 +208,7 @@ def build_preacher(rig, props, spec):
         pad.location = pad.location + n * (n.dot(Sm - p0) - ARM_ABOVE_PAD)
         bpy.context.view_layer.update()
         rig.fit_equipment(pad, [pad], -t, gap=0.012, groups=("breast", "spine"))
-        p_top = pad.matrix_world @ Vector((0.0, half_t, pad.dimensions.z * 0.5))
+        p_top = pad.matrix_world @ Vector((0.0, top_edge, pad.dimensions.z * 0.5))
         off = t.dot(p_top - Sm)
         print(f"[PREACHER] lean={root_deg} top_edge_down_slope={off:.3f} pad={tuple(round(x, 3) for x in pad.location)}")
         if best is None or off < best[1]:
@@ -836,7 +839,12 @@ def build_hip(rig, props, spec):
         c = Vector((Hj.x, Hj.y, z_hub))
         hub(props, f"EQ_HipAxisHub.{s}", c, (0.0, 0.0, 1.0), radius=0.045, length=0.06)
         # párna alsó éle (helyi -Z) – a kar a forgásponttól ide fut, az ülés alatt
-        t1 = _tip(props, f"EQ_HipArmTip.{s}", pad, (0.0, 0.0, -0.09))
+        tip = (0.0, 0.0, -0.09)
+        if sub == "abduction":
+            from tp_machine_finish import build_abduction_bracket
+
+            tip = build_abduction_bracket(props, pad, sx)
+        t1 = _tip(props, f"EQ_HipArmTip.{s}", pad, tip)
         stretch_lever(props, f"EQ_HipArm.{s}", c, t1, radius=0.02)
         rest = bpy.data.objects.get(f"EQ_FootRest.{s}")
         if rest is not None:

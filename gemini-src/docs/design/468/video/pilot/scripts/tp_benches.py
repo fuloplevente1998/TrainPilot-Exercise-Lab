@@ -683,7 +683,7 @@ def build_hack_squat(rig, props, spec):
     fup = Vector((0.0, math.sin(plate_tilt), math.cos(plate_tilt)))
     A0 = Vector((0.0, -0.05, 0.12 + ANKLE_H))  # bokák közepe
     d_top = (T + Sh) * 0.965
-    d_bot = math.sqrt(T * T + Sh * Sh - 2.0 * T * Sh * math.cos(math.radians(92.0)))
+    d_bot = math.sqrt(T * T + Sh * Sh - 2.0 * T * Sh * math.cos(math.radians(82.0)))
     # a csípő a bokától a sín irányában (kissé hátrébb: a lábfej a csípővonal előtt)
     line_dir = (up_t + Vector((0.0, 0.10, 0.0))).normalized()
 
@@ -759,5 +759,5 @@ def build_hack_squat(rig, props, spec):
             rig.pole[f"elbow.{s}"].location = g + Vector((sx * 0.30, 0.0, -0.30)) + nrm * 0.2
         tp_limbs.keyframe_tracked(rig, frame, extra)
     rig.smooth_fcurves(extra)
-    rig.setup_camera(default_loc=(2.55, -1.35, 1.25), default_aim=(0.0, 0.10, 0.85), default_lens=40)
+    rig.setup_camera(default_loc=(2.75, -1.15, 1.25), default_aim=(0.0, 0.10, 0.85), default_lens=40)
     return extra

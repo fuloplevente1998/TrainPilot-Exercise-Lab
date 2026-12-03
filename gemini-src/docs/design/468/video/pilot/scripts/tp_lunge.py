@@ -224,7 +224,7 @@ def build_leg_plyo(rig, props, spec):
         # (kocka, guggolás 0..1, emelés m): állás → guggolás → elrugaszkodás → repülés → talajfogás → puha
         # tompítás (hajlított térd) → felállás
         K = [(1, 0.0, 0.0), (18, 1.0, 0.0), (27, 0.25, 0.06), (36, 0.0, 0.34), (45, 0.12, 0.02),
-             (54, 0.62, 0.0), (66, 0.62, 0.0), (88, 0.0, 0.0), (109, 0.0, 0.0)]
+             (49, 0.35, 0.0), (55, 0.64, 0.0), (64, 0.50, 0.0), (86, 0.0, 0.0), (109, 0.0, 0.0)]
         for f, crouch, lift in K:
             frame = F(f)
             rig.scn.frame_set(frame)
@@ -250,5 +250,5 @@ def build_leg_plyo(rig, props, spec):
             tp_limbs.keyframe_tracked(rig, frame, extra, direction=toes)
 
     rig.smooth_fcurves(extra)
-    rig.setup_camera(default_loc=(1.65, -2.65, 1.32), default_aim=(0.0, -0.15, 0.92), default_lens=38)
+    rig.setup_camera(default_loc=(2.65, -1.65, 1.32), default_aim=(0.0, -0.15, 0.92), default_lens=38)
     return extra
