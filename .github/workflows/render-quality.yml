@@ -1,0 +1,82 @@
+name: DB shrug studio quality comparison
+on:
+  push:
+    branches: [ci/render-pilot]
+    paths: ['.github/workflows/render-quality.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        samples: [16, 32]
+    env:
+      ID: db-shrug
+      SAMPLES: ${{ matrix.samples }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fuloplevente1998/Native-AI-Studio
+          ref: 9efdc7ae6b47c155113e89e1f7d61fd927690d3c
+          path: source-assets
+          sparse-checkout: docs/design/468/video/pilot/shared
+          persist-credentials: false
+      - name: Install pinned Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          echo '4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6  /tmp/blender.tar.xz' | sha256sum -c -
+          mkdir -p /tmp/blender
+          tar -xJf /tmp/blender.tar.xz -C /tmp/blender --strip-components=1
+          /tmp/blender/blender --version
+      - name: Build, QA and diagnostic render
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out/frames
+          exec > >(tee out/run.log) 2>&1
+          D="docs/design/468/video/pilot/$ID"
+          A="source-assets/docs/design/468/video/pilot/shared"
+          B=/tmp/blender/blender
+          echo '6630a6c99b8a09cacda4dc957d518409da1b195685fbe1daa579e41333e3ff9e  '"$A/character.blend" | sha256sum -c -
+          sha256sum "$A/studio.blend" | tee out/studio-sha256.txt
+          # Studio hash discrepancy is known; use exact pinned source for diagnostic only.
+          "$B" -b "$A/character.blend" --python-exit-code 1 --python "$D/build_scene.py" -- "$A/studio.blend" "$PWD/out/scene.blend" "$D/spec.json"
+          "$B" -b out/scene.blend --python-exit-code 1 --python "$D/qa_geometry.py" -- "$PWD/out/qa-geometry.json"
+          "$B" -b out/scene.blend --python-exit-code 1 --python "$D/qa_biomech.py" -- "$PWD/out/qa-biomech.json"
+          "$B" -b out/scene.blend --python-exit-code 1 --python-expr "import bpy; s=bpy.context.scene; s.cycles.device='CPU'; s.cycles.samples=int(__import__('os').environ['SAMPLES']); s.cycles.use_denoising=True; s.cycles.adaptive_threshold=0.01; floor=bpy.data.objects.get('Stúdiópadló'); mat=bpy.data.materials.new('Neutral studio'); mat.use_nodes=True; bs=mat.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=(0.32,0.32,0.32,1); bs.inputs['Roughness'].default_value=0.85; floor.data.materials.clear() if floor else None; floor.data.materials.append(mat) if floor else None; s.view_settings.exposure=0; s.render.image_settings.file_format='PNG'" -o "$PWD/out/frames/frame_####" -a
+          ffmpeg -v error -y -framerate 24 -start_number 1 -i out/frames/frame_%04d.png -an -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart out/clip.mp4
+          POSTER=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["output_spec"]["poster_s"])' "$D/spec.json")
+          ffmpeg -v error -y -ss "$POSTER" -i out/clip.mp4 -frames:v 1 -c:v libwebp out/poster.webp
+          ffprobe -v error -count_frames -show_streams -show_format -of json out/clip.mp4 > out/ffprobe.json
+          ffmpeg -v error -xerror -i out/clip.mp4 -f null -
+          python3 - <<'PY'
+          import json
+          from fractions import Fraction
+          g=json.load(open('out/qa-geometry.json'))['summary']
+          b=json.load(open('out/qa-biomech.json'))['summary']
+          s=json.load(open('out/ffprobe.json'))['streams']
+          assert len(s)==1 and s[0]['codec_name']=='h264' and s[0]['pix_fmt']=='yuv420p'
+          assert (s[0]['width'],s[0]['height'])==(784,576)
+          assert Fraction(s[0]['avg_frame_rate'])==Fraction(s[0]['r_frame_rate'])==24
+          assert g['verdict_geometry']=='PASS', g
+          assert b['verdict_biomech_prefilter']=='PASS', b
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: db-shrug-quality-${{ matrix.samples }}
+          path: |
+            out/*.json
+            out/*.log
+            out/*.txt
+            out/*.mp4
+            out/*.webp
+          retention-days: 7
