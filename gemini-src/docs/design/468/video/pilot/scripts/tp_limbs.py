@@ -15,7 +15,6 @@ STRAIGHT = ("lowerleg02", "lowerarm02")
 # Kulcs: (template, subvariant) -> a szabadon hagyott szegmens előtagja.
 KEEP_FREE = {
     ("machine-assisted", "assisted"): ("lowerleg02",),
-    ("machine-hip", "abduction"): ("lowerleg02",),
     ("dip", "bench_dip"): ("lowerarm02",),
     ("extension-overhead", "oh_triceps"): ("lowerarm02",),
 }

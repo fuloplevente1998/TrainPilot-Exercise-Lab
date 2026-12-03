@@ -760,3 +760,90 @@ def build_knee_seated(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.15), default_aim=(0.0, -0.15, 0.72), default_lens=42)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Hason fekvő lábhajlító: a meglévő sablon (tp_templates_fix.build_lying_leg_curl) mozgása, kiegészítve a térd
+# vonalában látható forgástengely-agyakkal és oszloppal, valamint a párna térdig érő combtámaszával (a comb eleje
+# nem lóg túl a rövid padon). A térdpárna-szakasz a comb alá illesztve (rés), a térd előtt 5 cm-rel végződik.
+# ------------------------------------------------------------------------------
+def build_lying_curl(rig, props, spec):
+    from tp_templates_fix import build_lying_leg_curl
+    lock_twist(rig, ("upperarm02", "upperleg02"))
+    extra = build_lying_leg_curl(rig, props, spec)
+    piv = bpy.data.objects["EQ_MachinePivot"]
+    pad = bpy.data.objects["EQ_Bench_Pad"]
+    rig.scn.frame_set(1)
+    bpy.context.view_layer.update()
+    K = piv.matrix_world.to_translation()
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        c = Vector((sx * 0.36, K.y, K.z))
+        hub(props, f"EQ_KneeAxisHub.{s}", c, (1.0, 0.0, 0.0), radius=0.05, length=0.06)
+        rod(props, f"EQ_KneeAxisPost.{s}", c + Vector((sx * 0.03, 0.0, 0.0)), Vector((sx * 0.39, K.y, 0.03)), 0.025, "dark")
+    pe = pad.matrix_world @ Vector((0.0, pad.dimensions.y * 0.5, 0.0))
+    ln = (K.y - 0.05) - pe.y
+    if ln > 0.02:
+        top = pad.matrix_world @ Vector((0.0, 0.0, pad.dimensions.z * 0.5))
+        kp = props.box("EQ_Bench_KneePad", (0.30, ln, pad.dimensions.z), loc=(0.0, pe.y + ln * 0.5, pe.z), mat_key="pad", bevel=0.012)
+        bpy.context.view_layer.update()
+        best = 9.0
+        for f in range(rig.scn.frame_start, rig.scn.frame_end + 1, 4):
+            rig.scn.frame_set(f)
+            best = min(best, rig.signed_gap([kp], ("upperleg", "lowerleg01")))
+        kp.location.z -= max(0.0, 0.008 - best)
+        print(f"[LYINGCURL] knee pad len={ln:.3f} gap={best:.3f} top={top.z:.3f}")
+    rig.scn.frame_set(1)
+    return extra
+
+
+# ------------------------------------------------------------------------------
+# Csípőközelítő/-távolító gép: a meglévő mozgás (közelítő: tp_templates_fix.build_hip_adduction, távolító:
+# tp_templates.build_machines), kiegészítve a gép függőleges forgástengelyével a csípőízület alatt (agy az ülés
+# alatt) és a combpárnát (közelítőnél a lábtartót is) a forgásponthoz kötő karral: a párna és a lábtámasz a
+# gépkarral együtt fordul, nem szabadon lebeg. A kar Stretch To kényszerrel a párnához kötött (élő kiértékelés).
+# ------------------------------------------------------------------------------
+def _tip(props, name, parent, loc):
+    return props.empty(name, loc, parent=parent, size=0.02)
+
+
+def build_hip(rig, props, spec):
+    sub = spec.get("params", {}).get("subvariant")
+    if sub == "adduction":
+        from tp_templates_fix import build_hip_adduction
+        extra = build_hip_adduction(rig, props, spec)
+    else:
+        from tp_templates import build_machines
+        extra = build_machines(rig, props, spec)
+        # egyenes sípcsonttal a comb külső felszíne a köztes kockákon ~1–2 mm-rel a párnába ért: a párna kulcsai
+        # 8 mm-rel kijjebb (a párna továbbra is a combon, a QA támasz-kapuja méri)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            ad = bpy.data.objects[f"EQ_ThighPad.{s}"].animation_data
+            for fc in (ad.action.fcurves if ad and ad.action else []):
+                if fc.data_path == "location" and fc.array_index == 0:
+                    for kp in fc.keyframe_points:
+                        kp.co[1] += sx * 0.008
+                        kp.handle_left[1] += sx * 0.008
+                        kp.handle_right[1] += sx * 0.008
+                    fc.update()
+    seat = bpy.data.objects["EQ_Bench_Seat"]
+    rig.scn.frame_set(1)
+    bpy.context.view_layer.update()
+    sc = seat.matrix_world.to_translation()
+    z_hub = sc.z - seat.dimensions.z * 0.5 - 0.06
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        pad = bpy.data.objects[f"EQ_ThighPad.{s}"]
+        Hj = joint_position(rig, "upperleg01", s)
+        c = Vector((Hj.x, Hj.y, z_hub))
+        hub(props, f"EQ_HipAxisHub.{s}", c, (0.0, 0.0, 1.0), radius=0.045, length=0.06)
+        # párna alsó éle (helyi -Z) – a kar a forgásponttól ide fut, az ülés alatt
+        t1 = _tip(props, f"EQ_HipArmTip.{s}", pad, (0.0, 0.0, -0.09))
+        stretch_lever(props, f"EQ_HipArm.{s}", c, t1, radius=0.02)
+        rest = bpy.data.objects.get(f"EQ_FootRest.{s}")
+        if rest is not None:
+            t2 = _tip(props, f"EQ_HipRestTip.{s}", rest, (0.0, 0.04, 0.0))
+            st = props.empty(f"EQ_HipStrutRoot.{s}", (0.0, 0.0, -0.09), parent=pad, size=0.02)
+            ob = stretch_lever(props, f"EQ_HipStrut.{s}", Vector(), t2, radius=0.016)
+            ob.parent = st
+            ob.location = (0.0, 0.0, 0.0)
+        rod(props, f"EQ_HipAxisPost.{s}", c - Vector((0.0, 0.0, 0.03)), Vector((c.x, c.y, 0.03)), 0.025, "dark")
+    return extra
