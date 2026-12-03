@@ -74,7 +74,7 @@ def build_gait(rig, props, spec):
         # ciklusszám, támaszarány, féllépés, lábemelés, törzsdőlés, medence, karlendítés, könyökszög
         "walking": (2, 0.60, 0.24, 0.077, 3.0, 0.893, 0.33, 0.23),
         "hiking": (2, 0.64, 0.22, 0.122, 11.0, 0.876, 0.48, 0.55),
-        "jogging": (3, 0.44, 0.23, 0.199, 8.0, 0.896, 0.41, 1.18),
+        "jogging": (3, 0.41, 0.23, 0.199, 8.0, 0.896, 0.41, 1.18),
         "running": (3, 0.38, 0.34, 0.347, 13.0, 0.907, 0.67, 1.33),
     }
     repeats, stance, stride, lift, lean, hip, swing, bend = settings[sub]
