@@ -423,7 +423,8 @@ for _key, _fn in ((("curl-supported", "preacher"), "build_preacher"),
                   (("machine-knee", "single_seated_curl"), "build_knee_seated"), (("machine-knee", "lying_curl"), "build_lying_curl"),
                   (("machine-hip", "adduction"), "build_hip"), (("machine-hip", "abduction"), "build_hip"),
                   (("dip", "bench_dip"), "build_bench_dip"), (("machine-assisted", "assisted"), "build_assisted_pullup"),
-                  (("extension-overhead", "oh_triceps"), "build_oh_triceps")):
+                  (("extension-overhead", "oh_triceps"), "build_oh_triceps"),
+                  (("hinge-supported", "hyper_45"), "build_back_extension")):
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_machines"), fn)(rig, props, spec))(_fn)
 OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
 

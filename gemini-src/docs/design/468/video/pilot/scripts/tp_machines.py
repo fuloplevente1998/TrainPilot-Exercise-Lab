@@ -1024,3 +1024,92 @@ def build_oh_triceps(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.35, -1.75, 1.38), default_aim=(0.0, 0.0, 1.22), default_lens=42)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# 45°-os hátnyújtó pad: a láb egyenes vonalban 45°-ban előredőlve; talp a ferde lábtartón, a sarok fölötti
+# lábszár hátul a bokahenger alatt, a comb eleje (a csípőhajlat alatt) a csípőpárnán. A mozgás csak a csípőben:
+# a törzs a láb vonalából (egyenes 45°) ~85°-kal előre-lefelé hajlik, majd vissza. A pad a testhez épül (a láb
+# vonala, a combpárna, a henger és a lábtartó a valós szegmenshosszakból), vázgerendával összekötve.
+# ------------------------------------------------------------------------------
+def build_back_extension(rig, props, spec):
+    P = spec.get("params", {})
+    extra = []
+    lock_twist(rig)
+    rig.curl_fingers(deg=15.0, thumb_deg=15.0)
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    LL = (T + Sh) * 0.985
+    a = math.radians(45.0)
+    l = Vector((0.0, -math.sin(a), math.cos(a)))  # a láb tengelye (bokától a csípő felé)
+    f = Vector((0.0, -math.cos(a), -math.sin(a)))  # a test eleje (előre-le)
+    toe = f.copy()
+    ankle_z = 0.30
+    A = {s: Vector((sx * 0.13, 0.52, ankle_z)) for s, sx in (("L", 1.0), ("R", -1.0))}
+    Hm = Vector((0.0, 0.52, ankle_z)) + l * LL
+    # lábtartó: a talp alatt, a lábra merőlegesen (normálisa l)
+    sole_c = Vector((0.0, 0.52, ankle_z)) - l * (ANKLE_H + 0.02) + toe * 0.05
+    fp = props.box("EQ_Hyper_FootPlate", (0.48, 0.26, 0.04), loc=sole_c, mat_key="steel")
+    fp.rotation_euler = Matrix((Vector((1.0, 0.0, 0.0)), -toe, l)).transposed().to_euler()
+    # bokahenger: a sarok fölött a lábszár mögött
+    rc = Vector((0.0, 0.52, ankle_z)) + l * 0.10 - f * (SHIN_R + 0.065 + 0.004)
+    props.cylinder("EQ_Hyper_AnkleRoller", 0.065, 0.50, axis="X", loc=rc, mat_key="pad")
+    # csípőpárna: a comb eleje alatt; felső éle ~8 cm-rel a csípőízület alatt (a törzs efölött hajlik át)
+    pc = Hm - l * 0.21 + f * (0.085 + 0.05)
+    hp = props.box("EQ_Hyper_HipPad", (0.44, 0.10, 0.26), loc=pc, mat_key="pad", bevel=0.015)
+    hp.rotation_euler = Matrix((Vector((1.0, 0.0, 0.0)), f, l)).transposed().to_euler()  # helyi Y = f (vastagság)
+    # váz: talplemez, a lábtartótól a párnáig futó gerenda, oszlopok
+    beam_lo = sole_c + f * 0.10 - l * 0.05
+    beam_hi = pc + f * 0.10
+    rod(props, "EQ_Hyper_BeamTube", beam_lo, beam_hi, 0.035, "dark")
+    rod(props, "EQ_Hyper_RollerPost", rc + Vector((0.27, 0.0, 0.0)), Vector((0.27, rc.y, 0.03)), 0.022, "dark")
+    rod(props, "EQ_Hyper_RollerPost2", rc + Vector((-0.27, 0.0, 0.0)), Vector((-0.27, rc.y, 0.03)), 0.022, "dark")
+    rod(props, "EQ_Hyper_FrontPost", beam_hi, Vector((0.0, beam_hi.y, 0.03)), 0.035, "dark")
+    rod(props, "EQ_Hyper_RearPost", beam_lo, Vector((0.0, beam_lo.y, 0.03)), 0.035, "dark")
+    props.box("EQ_Hyper_Base", (0.56, abs(beam_hi.y - rc.y) + 0.30, 0.04), loc=(0.0, (beam_hi.y + rc.y) * 0.5, 0.02), mat_key="dark")
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = A[s]
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe, l)
+    bpy.context.view_layer.update()
+    hp_obj = hp
+
+    def pose(u):
+        # u=0: lent (törzs ~85°-kal a láb vonala előtt), u=1: egyenes 45°-os vonal
+        bend = _lerp(84.0, 0.0, u)
+        rig.reset_pose()
+        rig.set_root_transform(Hm, pitch_deg=45.0 + bend * 0.75)
+        rig.pose_spine_and_head(spine_pitch_deg=bend * 0.25, head_pitch_deg=-10.0)
+        shift_root_to(rig, "upperleg01", Hm)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.pole[f"knee.{s}"].location = (A[s] + Hm) * 0.5 + f * 0.6
+        ch = joint_position(rig, "spine03")
+        up = (joint_position(rig, "neck01") - joint_position(rig, "spine01")).normalized()
+        fwd = Vector((0.0, -up.z, up.y)) if up.y >= -1 else up
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            # karok keresztben a mellkason: a kéz az ellenoldali váll elé
+            rig.hand_t[s].location = ch + up * 0.10 + fwd * 0.15 + Vector((-sx * 0.10, 0.0, 0.0))
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (-sx, 0.0, 0.0), -fwd)
+            rig.pole[f"elbow.{s}"].location = ch + fwd * 0.35 + Vector((sx * 0.35, 0.0, 0.0)) - up * 0.15
+        bpy.context.view_layer.update()
+
+    # a párna a combhoz (normálisa -f irányban, a combtól el): rés 6 mm a nyújtott helyzetben
+    rig.scn.frame_set(1)
+    pose(1.0)
+    rig.fit_equipment(hp_obj, [hp_obj], -f, gap=0.006, groups=("upperleg",))
+    # lent a has/mellkas a párna felső éle fölött hajlik át: ha átfedne, a párna a comb mentén lejjebb kerül
+    pose(0.0)
+    for _ in range(8):
+        m = rig.signed_gap([hp_obj], ("pelvis", "spine", "breast", "clavicle", "neck", "head"))
+        if m >= 0.010:
+            break
+        hp_obj.location = hp_obj.location - l * (0.012 - min(m, 0.0))
+        bpy.context.view_layer.update()
+    pose(1.0)
+    rig.fit_equipment(hp_obj, [hp_obj], -f, gap=0.006, groups=("upperleg",))
+    print(f"[BACKEXT] hip={tuple(round(x, 3) for x in Hm)} pad={tuple(round(x, 3) for x in hp_obj.location)}")
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        pose(u)
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction={"L": f, "R": f})
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.65, 1.08), default_aim=(0.0, 0.05, 0.68), default_lens=44)
+    return extra
