@@ -413,7 +413,8 @@ for _key, _fn in ((("hold-floor", "plank"), "build_plank"), (("hold-floor", "sid
                   (("cycle-body", "mountain_climber"), "build_mountain_climber"),
                   (("cycle-body", "bear_crawl"), "build_bear_crawl"), (("core-quadruped", "bird_dog"), "build_bird_dog")):
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_floor_hold"), fn)(rig, props, spec))(_fn)
-# Gépek és padok (edzői átnézés 3. csomag) – tp_machines.py
+# Gépek és padok (edzői átnézés 3. csomag) – tp_machines.py, tp_benches.py
+_BENCH_FNS = {"build_bench_dip", "build_assisted_pullup", "build_oh_triceps", "build_back_extension", "build_seated_calf", "build_cable_crunch", "build_cable_seated", "build_chest_supported_row", "build_concentration_curl", "build_hack_squat"}
 for _key, _fn in ((("curl-supported", "preacher"), "build_preacher"),
                   (("machine-linear", "leg_press"), "build_leg_press"), (("machine-linear", "leg_press_calf"), "build_leg_press"),
                   (("machine-linear", "single_leg_press"), "build_leg_press"),
@@ -431,7 +432,8 @@ for _key, _fn in ((("curl-supported", "preacher"), "build_preacher"),
                   (("row-supported", "chest_supported"), "build_chest_supported_row"),
                   (("curl-supported", "concentration"), "build_concentration_curl"),
                   (("machine-linear", "hack_squat"), "build_hack_squat")):
-    OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_machines"), fn)(rig, props, spec))(_fn)
+    _mod = "tp_benches" if _fn in _BENCH_FNS else "tp_machines"
+    OVERRIDES[_key] = (lambda mod, fn: lambda rig, props, spec: getattr(__import__(mod), fn)(rig, props, spec))(_mod, _fn)
 OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
 
 
