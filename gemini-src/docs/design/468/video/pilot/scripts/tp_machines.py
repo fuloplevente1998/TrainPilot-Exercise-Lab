@@ -847,3 +847,146 @@ def build_hip(rig, props, spec):
             ob.location = (0.0, 0.0, 0.0)
         rod(props, f"EQ_HipAxisPost.{s}", c - Vector((0.0, 0.0, 0.03)), Vector((c.x, c.y, 0.03)), 0.025, "dark")
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Közös: a medence eltolása, hogy a vállak közepe egy célpontba kerüljön (a póz többi része változatlan).
+# ------------------------------------------------------------------------------
+def shift_root_to(rig, bone_pair, target, iters=3):
+    pb = rig.arm.pose.bones["root"]
+    for _ in range(iters):
+        bpy.context.view_layer.update()
+        c = (joint_position(rig, bone_pair, "L") + joint_position(rig, bone_pair, "R")) * 0.5
+        d = Vector(target) - c
+        if d.length < 1e-4:
+            break
+        pb.matrix = rig.aw.inverted() @ Matrix.Translation(d) @ rig.aw @ pb.matrix
+    bpy.context.view_layer.update()
+
+
+# ------------------------------------------------------------------------------
+# Padon tolódzkodás (bench dip): lapos tenyér a pad elülső élén (ujjak előre), a csípő közvetlenül a pad előtt
+# süllyed, a könyök hátrafelé hajlik (~90°-ig). A vállak helye a kéz fölött a karhosszból (nyújtott fent, a váll a
+# csukló fölött), így az egyenes alkar mellett sincs elérési hiba. Láb a padlón, térd ~90°.
+# ------------------------------------------------------------------------------
+def build_bench_dip(rig, props, spec):
+    from tp_floor_support import curl_symmetric, flat_hand, wrist_of, FINGER_DEG, THUMB_DEG
+    P = spec.get("params", {})
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig)
+    bench_h = 0.45
+    props.build_bench(incline_deg=0.0, center_y=0.72, bench_h=bench_h)
+    pad = bpy.data.objects["EQ_Bench_Pad"]
+    bpy.context.view_layer.update()  # a szülő (EQ_Bench) eltolása a világmátrixba
+    edge_y = pad.matrix_world.to_translation().y - pad.dimensions.y * 0.5
+    curl_symmetric(rig, FINGER_DEG, THUMB_DEG)
+    grips = {}
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        grips[s] = flat_hand(rig, s, fdir=(0.0, -1.0, 0.0), surface_z=bench_h, xy=(sx * 0.21, edge_y + 0.085))
+    reach = rig.reach[("hand", "L")]
+    W = {s: wrist_of(rig, s) for s in ("L", "R")}
+    Wm = (W["L"] + W["R"]) * 0.5
+    up_len, fo_len = upper_arm(rig, "L"), forearm(rig, "L")
+
+    def shoulder_target(u):
+        # fent: a váll ~a csukló fölött (0,965·kar); lent: könyök ~90° → váll–csukló = sqrt(U² + F²)
+        top = reach * 0.965
+        bot = math.sqrt(up_len ** 2 + fo_len ** 2) * 1.02
+        dd = _lerp(top, bot, u)
+        dy = _lerp(-0.12, -0.15, u)  # a váll a kéz előtt (a far a pad éle előtt, nem a padban)
+        return Wm + Vector((0.0, dy, math.sqrt(max(0.0, dd * dd - dy * dy))))
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.15, edge_y - 0.78, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.18, edge_y - 0.80, 0.70)
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, edge_y - 0.16, 0.50), pitch_deg=10.0)
+        rig.pose_spine_and_head(head_pitch_deg=-6.0)
+        st = shoulder_target(u)
+        shift_root_to(rig, "upperarm01", st)
+        # a far/hát a pad éle előtt (rés >= 1,5 cm): ha nem, a váll előrébb (a kar enyhén hátrafelé dől)
+        for _ in range(6):
+            m = rig.signed_gap([pad, bpy.data.objects["EQ_Bench_FrontLeg"]], ("pelvis", "spine", "upperleg"))
+            if m >= 0.015:
+                break
+            st = st + Vector((0.0, -(0.015 - m) - 0.004, 0.0))
+            shift_root_to(rig, "upperarm01", st)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.hand_t[s].location = grips[s]
+            rig.pole[f"elbow.{s}"].location = joint_position(rig, "upperarm01", s) + Vector((sx * 0.06, 0.50, -0.15))
+        tp_limbs.keyframe_tracked(rig, frame, extra, elbows={"L": Vector((0.15, 1.0, 0.0)), "R": Vector((-0.15, 1.0, 0.0))})
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.75, 1.15), default_aim=(0.0, 0.0, 0.72), default_lens=40)
+    return extra
+
+
+# ------------------------------------------------------------------------------
+# Rásegítéses húzódzkodógép: térdelőpárna a gép függőleges vezetőoszlopán futó szánhoz kötve (a párna nem lebeg),
+# lent teljes függés (a váll–csukló távolság a karhossz ~96 %-a), fent az áll a rúd fölött. Térdelés: a comb a
+# csípőből lefelé, a lábszár vízszintesen hátra a párnán (egyenes sípcsont).
+# ------------------------------------------------------------------------------
+def build_assisted_pullup(rig, props, spec):
+    P = spec.get("params", {})
+    extra = []
+    lock_twist(rig, ("upperarm02", "upperleg02", "lowerleg02"))
+    bar_z = 2.12
+    props.build_rack_and_bar(bar_z=bar_z, width=1.18, y_pos=0.0)
+    grip_fingers(rig, 70.0, 55.0)
+    gx = 0.38
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.hand_t[s].location = (sx * gx, 0.0, bar_z)
+        rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+    bpy.context.view_layer.update()
+    W = {s: rig.hand_t[s].location - rig.hand_rot[s].rotation_euler.to_matrix() @ rig.palm_off[s] for s in ("L", "R")}
+    reach = rig.reach[("hand", "L")]
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    knee_ang = math.radians(12.0)  # comb a függőlegestől előre
+    col_y = 0.52
+    sled = props.empty("EQ_AssistSled", (0.0, 0.0, 0.0))
+    padw = props.box("EQ_AssistPad", (0.44, 0.34, 0.07), loc=(0.0, 0.0, 0.0), parent=sled, mat_key="pad", bevel=0.012)
+    props.box("EQ_AssistArm", (0.10, col_y - 0.10, 0.05), loc=(0.0, (col_y - 0.10) * 0.5 + 0.10, -0.02), parent=sled, mat_key="dark")
+    props.box("EQ_AssistCarriage", (0.14, 0.10, 0.20), loc=(0.0, col_y, -0.02), parent=sled, mat_key="dark")
+    rod(props, "EQ_AssistColumnPost", Vector((0.0, col_y + 0.07, 0.03)), Vector((0.0, col_y + 0.07, 1.62)), 0.035, "steel")
+    props.box("EQ_AssistColumnBase", (0.40, 0.30, 0.04), loc=(0.0, col_y + 0.07, 0.02), mat_key="dark")
+    extra.append(sled)
+
+    def place(u):
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.04, 1.2), pitch_deg=_lerp(4.0, -6.0, u))
+        rig.pose_spine_and_head(head_pitch_deg=_lerp(4.0, 14.0, u), scap_retract_deg=10.0 * u)
+        # lent: a váll–csukló távolság 0,96·kar; fent: a vállak ~ a rúd magasságában (áll a rúd fölött)
+        Wm = (W["L"] + W["R"]) * 0.5
+        lo = Wm.z - math.sqrt(max(0.0, (reach * 0.975) ** 2 - (gx - 0.18) ** 2 - 0.10 ** 2))
+        hi = bar_z - 0.19  # fent az áll a rúd magasságában, a fej a rúd mögött (nem a rúdban)
+        z = _lerp(lo, hi, u)
+        shift_root_to(rig, "upperarm01", Vector((0.0, _lerp(0.10, 0.20, u), z)))  # fent a mellkas a rúd alá-mögé
+        hips = {s: joint_position(rig, "upperleg01", s) for s in ("L", "R")}
+        K = {}
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            K[s] = hips[s] + Vector((sx * 0.02, -T * math.sin(knee_ang), -T * math.cos(knee_ang)))
+            A = K[s] + Vector((0.0, Sh * 0.985, 0.03))
+            rig.foot_t[s].location = A
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.25, -1.0), (0.0, 1.0, 0.25))
+            rig.pole[f"knee.{s}"].location = K[s] + Vector((0.0, -0.5, -0.05))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.44, 0.18, 1.82)
+        Km = (K["L"] + K["R"]) * 0.5
+        # a párna a lábszár alatt (térdtől hátra), felszíne a lábszár alatt ~5 cm-rel (lábszár sugara)
+        sled.location = Vector((0.0, Km.y + 0.17, Km.z - 0.055 - 0.035))
+        bpy.context.view_layer.update()
+        m = rig.signed_gap([padw], ("lowerleg", "upperleg"))
+        if m < 0.006 or m > 0.02:
+            sled.location.z -= 0.010 - m
+            bpy.context.view_layer.update()
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        place(u)
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction={"L": Vector((0.0, -1.0, 0.0)), "R": Vector((0.0, -1.0, 0.0))})
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(1.45, -2.75, 1.48), default_aim=(0.0, 0.0, 1.25), default_lens=40)
+    return extra

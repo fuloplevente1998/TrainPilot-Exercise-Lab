@@ -14,9 +14,6 @@ STRAIGHT = ("lowerleg02", "lowerarm02")
 # ezekben az adott végtag a régi (szabad) IK-n marad, amíg a sablon illesztése át nem kerül az egyenes láncra.
 # Kulcs: (template, subvariant) -> a szabadon hagyott szegmens előtagja.
 KEEP_FREE = {
-    ("machine-assisted", "assisted"): ("lowerleg02",),
-    ("dip", "bench_dip"): ("lowerarm02",),
-    ("extension-overhead", "oh_triceps"): ("lowerarm02",),
 }
 
 
