@@ -11,7 +11,6 @@ Négykézláb: bear crawl – térd a csípő alatt, végig látható kis térdr
 """
 import math
 
-import bpy
 from mathutils import Vector
 
 import tp_floor_support as fs
@@ -95,7 +94,7 @@ def build_side_plank(rig, props, spec):
     E = Vector((0.0, ey, ELBOW_Z))
     _forearm_hand(rig, "R", E, Vector((1.0, -0.12, 0.0)).normalized(), c)
     S_R = Vector((0.0, ey, ELBOW_Z + c["up_len"] * 0.99))
-    S_mid = S_R + Vector((0.0, 0.0, shw * 0.5))
+    S_mid = S_R + Vector((0.0, 0.0, shw * 0.5))  # pontosítva lent (a döntött test oldaltengelye nem pont +Z)
     # lábak egymáson: a jobb lábfej külső élén a padlón, a bal rajta
     toe = (1.0, 0.0, 0.0)
     for s in "LR":
@@ -108,8 +107,11 @@ def build_side_plank(rig, props, spec):
     stack = 0.088
     A_mid = Vector((0.0, 0.0, azR + stack * 0.5))
     Lb = c["dsh"] + c["leg"] * 0.975
-    a = math.asin((S_mid.z - A_mid.z) / Lb)
-    Ay = ey + Lb * math.cos(a)
+    for _ in range(3):
+        a = math.asin((S_mid.z - A_mid.z) / Lb)
+        left = Vector((0.0, math.sin(a), math.cos(a)))  # up × front, up = (0, -cos a, sin a), front = +X
+        S_mid = S_R + left * (shw * 0.5)
+    Ay = S_mid.y + Lb * math.cos(a)
     A_mid.y = Ay
     rig.foot_t["R"].location = (0.0, Ay, azR)
     rig.foot_t["L"].location = (0.0, Ay, azR + stack)
@@ -129,7 +131,7 @@ def build_side_plank(rig, props, spec):
         rig.hand_t["L"].location = hl + rig.hand_rot["L"].rotation_euler.to_matrix() @ rig.palm_off["L"]
         rig.pole["elbow.L"].location = Sw["L"] + Vector((0.0, 0.3, 0.2))
         knees = {"L": Vector((1.0, 0.0, 0.0)), "R": Vector((1.0, 0.0, 0.0))}
-        fs.key(rig, f, elbows={"R": Vector((0.0, 0.7, -0.7))}, knees=knees)
+        fs.key(rig, f, elbows={"R": Vector((-0.7, 0.0, -0.7))}, knees=knees)  # könyök a váll alatt
     rig.smooth_fcurves()
     rig.setup_camera(default_loc=(2.35, -1.75, 0.72), default_aim=(0.0, 0.0, 0.26), default_lens=42)
     return []
@@ -234,7 +236,6 @@ def build_bear_crawl(rig, props, spec):
     S0, H0, W0 = _quad_base(rig, c, HOVER_KNEE_Z, hip_gap=-0.01)
     G0 = {s: rig.hand_t[s].location.copy() for s in "LR"}
     sh = c["shin"] * 0.985
-    T = c["thigh"] * 0.985
     # lábujjon támaszkodó láb, sarok fent; a boka a térd mögött
     F0 = {}
     for s, sx in (("L", 1.0), ("R", -1.0)):

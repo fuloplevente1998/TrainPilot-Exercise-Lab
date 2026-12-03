@@ -446,11 +446,8 @@ def build_archer(rig, props, spec):
         u = max(uL, uR)
         side = 1.0 if uL >= uR else -1.0
         xs = side * shift_max * u
-        # a nyújtott (túloldali) kar hossza korlátozza a mélységet
-        far = "R" if side > 0 else "L"
-        sxf = -side
-        Wf = W[far]
-        # váll-magasság: a nyújtott kar a hatótávon belül
+        far = "R" if side > 0 else "L"  # a nyújtott (túloldali) kar
+        # váll-magasság lent: a nyújtott kar még elér (hatótávon belül marad)
         z_lo = 0.215
         Sz = _lerp(S_top.z, z_lo, u)
         a = math.asin((Sz - az) / Lb)
