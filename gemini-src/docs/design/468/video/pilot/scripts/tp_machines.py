@@ -1401,3 +1401,117 @@ def build_cable_seated(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Mellkastámaszos kézisúlyzós evezés: az eredeti sablon testhelyzete és párnája (a mellkas a párnán), de lent a
+# súlyzó a váll alatt nyújtott karral lóg (csukló a karhossz ~95 %-án, a fej a padló fölött), fent a könyök hátra,
+# a súlyzó a bordák mellett – hosszú húzóút. Sűrített kulcsok.
+# ------------------------------------------------------------------------------
+def build_chest_supported_row(rig, props, spec):
+    P = spec.get("params", {})
+    az = rig.ankle_rest_z
+    extra = []
+    props.box("EQ_ChestPad_Base", (0.40, 0.50, 0.04), loc=(0.0, -0.25, 0.02), mat_key="dark")
+    props.box("EQ_ChestPad_Post", (0.06, 0.06, 0.40), loc=(0.0, -0.25, 0.20), mat_key="dark")
+    cpad = props.box("EQ_ChestPad", (0.30, 0.60, 0.065), loc=(0.0, -0.294, 0.490), mat_key="pad", bevel=0.012)
+    cpad.rotation_euler = (math.radians(-34.8), 0.0, 0.0)
+    for s in ("L", "R"):
+        extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
+    grip_fingers(rig, 65.0, 50.0)
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.24, 0.42, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.26, 0.14, 0.48)
+    reach = rig.reach[("hand", "L")]
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.12, 0.56), pitch_deg=55.0)
+        rig.pose_spine_and_head(head_pitch_deg=-22.0, scap_retract_deg=10.0 * u)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            S = joint_position(rig, "upperarm01", s)
+            bot = S + Vector((sx * 0.04, -0.03, -(reach * 0.95) - 0.07))
+            topp = Vector((sx * 0.24, S.y + 0.10, 0.66))
+            g = bot.lerp(topp, u)
+            g.z = max(g.z, 0.12)  # a súlyzófej a padló fölött
+            rig.hand_t[s].location = g
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+            rig.pole[f"elbow.{s}"].location = (sx * 0.30, 0.05, 0.96)
+        rig.keyframe_all(frame, extra)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.35, -1.75, 1.15), default_aim=(0.0, 0.0, 0.72), default_lens=42)
+    return extra
+
+
+# ------------------------------------------------------------------------------
+# Koncentrált bicepszhajlítás: ülés a pad végén, terpesz; a bal felkar függőlegesen lóg, a könyök hátsó része a bal
+# comb belső oldalán támaszkodik (a comb a könyökhöz igazítva), az alkar ~12°-ról (közel nyújtott) ~125°-ig hajlik.
+# A jobb kéz a jobb térden.
+# ------------------------------------------------------------------------------
+def build_concentration_curl(rig, props, spec):
+    P = spec.get("params", {})
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig)
+    props.build_bench(incline_deg=0.0, center_y=0.60, bench_h=0.45)
+    pad = bpy.data.objects["EQ_Bench_Pad"]
+    extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
+    grip_fingers(rig, 68.0, 52.0)
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    U, F = upper_arm(rig, "L"), forearm(rig, "L")
+    bpy.context.view_layer.update()
+
+    def pose():
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.12, 0.55), pitch_deg=36.0)
+        rig.pose_spine_and_head(spine_pitch_deg=12.0, head_pitch_deg=-20.0)
+        rig.rest_body_on([pad], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
+
+    # becsült láb (terpesz), ültetés, majd a bal comb a könyökhöz
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.36, -0.36, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (sx * 0.3, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.45, -0.70, 0.55)
+    rig.scn.frame_set(1)
+    pose()
+    S = joint_position(rig, "upperarm01", "L")
+    E = S + Vector((-0.02, -0.02, -U * 0.99))
+    H = joint_position(rig, "upperleg01", "L")
+    # a comb belső felszíne a könyök hátsó-külső oldalán: a combtengely ~ 11 cm-rel a könyöktől kifelé-lefelé
+    P_th = E + Vector((0.105, 0.03, -0.05))
+    td = (P_th - H)
+    td.z = min(td.z, 0.0)
+    td.normalize()
+    K = H + td * T
+    feet = {}
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        Ks = K if s == "L" else Vector((-K.x, K.y, K.z))
+        feet[s] = Vector((Ks.x + sx * 0.03, Ks.y - 0.03, az))
+        rig.foot_t[s].location = feet[s]
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (sx * 0.3, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = Ks + Vector((sx * 0.15, -0.5, 0.15))
+    print(f"[CONC] S={tuple(round(x, 3) for x in S)} E={tuple(round(x, 3) for x in E)} K={tuple(round(x, 3) for x in K)}")
+    fwd = Vector((-0.30, -1.0, 0.0)).normalized()
+    down = Vector((0.0, 0.0, -1.0))
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        pose()
+        S = joint_position(rig, "upperarm01", "L")
+        E = S + Vector((-0.02, -0.02, -U * 0.99))
+        a = math.radians(_lerp(12.0, 125.0, u))
+        d = (down * math.cos(a) + fwd * math.sin(a)).normalized()
+        palm = (-down * math.sin(a) + fwd * math.cos(a)).normalized()
+        g, rot = forearm_grip(rig, "L", E, d, palm)
+        rig.hand_t["L"].location = g
+        rig.hand_rot["L"].rotation_euler = rot
+        rig.pole["elbow.L"].location = E + Vector((0.10, 0.20, -0.10))
+        KR = joint_position(rig, "lowerleg01", "R")
+        rig.hand_t["R"].location = KR + Vector((0.0, 0.0, 0.10))
+        rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, -0.3), (0.0, 0.0, 1.0))
+        rig.pole["elbow.R"].location = KR + Vector((-0.30, 0.20, 0.40))
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction={"L": Vector((0.3, -1.0, 0.2)), "R": Vector((-0.3, -1.0, 0.2))},
+                                  elbows={"L": Vector((0.3, 1.0, -0.2))})
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.25, -1.65, 1.05), default_aim=(0.0, -0.05, 0.72), default_lens=44)
+    return extra
