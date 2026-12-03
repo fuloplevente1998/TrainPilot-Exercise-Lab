@@ -613,3 +613,150 @@ def build_pivot(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(1.35, -2.45, 1.25), default_aim=(0.0, -0.15, 0.72), default_lens=42)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Ülő térdgépek (lábnyújtó, ülő lábhajlító, egylábas ülő lábhajlító): a gép forgástengelye a térdízület vonalában
+# (látható agy a térd mellett), a kar a forgáspontból a görgőig; a görgő a lábszár elején (nyújtó) ill. a bokája
+# mögött (hajlító). Az ülés eleje a térdhajlat mögött, ülő hajlítónál combrögzítő párna a térd fölött. A lábszár a
+# forgáspont körüli szögből: boka = térd + sípcsonthossz·irány (egyenes sípcsont), a lábfej természetes szögben.
+# ------------------------------------------------------------------------------
+ROLLER_R = 0.075
+SHIN_R = 0.050  # lábszár/boka sugara a görgő felőli oldalon
+
+
+def _knee_lever(props, name, hub_x, L, off, sides=("L", "R")):
+    """Forgó kar-szerelvény: üres a forgásponton, gyermekei a két oldalsó kar és a görgő (helyi -Z a lábszár
+    irányában, helyi -Y a lábszár elülső oldala). off > 0: görgő elöl, < 0: hátul."""
+    piv = props.empty(name, (0.0, 0.0, 0.0))
+    if len(sides) == 2:
+        roll = props.cylinder("EQ_RollerPad", ROLLER_R, 0.54, axis="X", loc=(0.0, -off, -L), parent=piv, mat_key="pad")
+    else:  # egylábas: rövid görgő csak a dolgozó láb mögött, a kar is csak azon az oldalon
+        sx0 = 1.0 if sides[0] == "L" else -1.0
+        roll = props.cylinder("EQ_RollerPad", ROLLER_R, 0.24, axis="X", loc=(sx0 * 0.15, -off, -L), parent=piv, mat_key="pad")
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        if s not in sides:
+            continue
+        a, b = Vector((sx * hub_x, 0.0, 0.0)), Vector((sx * hub_x, -off, -L))
+        ob = rod(props, f"EQ_LeverArm.{s}", a, b, 0.020)
+        ob.parent = piv
+        re = 0.25 if len(sides) == 2 else 0.25 + 0.01
+        props.box(f"EQ_LeverEnd.{s}", (hub_x - re, 0.04, 0.04), loc=(sx * (hub_x + re) * 0.5, -off, -L), parent=piv, mat_key="steel")
+    return piv, roll
+
+
+def build_knee_seated(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "leg_extension")
+    ext = sub == "leg_extension"
+    single = sub == "single_seated_curl"
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig)
+    grip_fingers(rig, 64.0, 50.0)
+    props.build_bench(incline_deg=80.0, center_y=0.40, bench_h=0.50)
+    seat = bpy.data.objects["EQ_Bench_Seat"]
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    HUB_X = 0.29
+
+    def shin_dir(phi):
+        # phi: a lábszár szöge a függőlegestől előre (fok); 0 = függőleges (térd ~90°)
+        p = math.radians(phi)
+        return Vector((0.0, -math.sin(p), -math.cos(p))), Vector((0.0, -math.cos(p), math.sin(p)))
+
+    # nyújtó: -4° → 72°, hajlító: 62° (közel nyújtott) → -6° (térd ~95°, a vádli az ülés eleje előtt)
+    phi_of = (lambda u: _lerp(-4.0, 72.0, u)) if ext else (lambda u: _lerp(62.0, -6.0, u))
+    hips = {}
+    K = {}
+
+    def pose():
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.16, 0.66), pitch_deg=-8.0)
+        rig.pose_spine_and_head(head_pitch_deg=4.0)
+        rig.rest_body_on([seat], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
+
+    def set_legs(u, idle_only=False):
+        d, fr = shin_dir(phi_of(u))
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            if single and s == "R":
+                # pihenő láb: függőleges lábszár, talp a váz lábtartóján
+                A = K[s] + Vector((sx * 0.03, 0.0, -Sh))
+                rig.foot_t[s].location = A
+                rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+                rig.pole[f"knee.{s}"].location = K[s] + Vector((0.0, -0.5, 0.1))
+                continue
+            if idle_only:
+                continue
+            A = K[s] + d * Sh
+            # lábfej ~95°-ra a lábszárhoz (nem merev lefelé lógó lábujj)
+            toe = (fr * math.cos(math.radians(5.0)) + d * math.sin(math.radians(5.0))).normalized()
+            rig.foot_t[s].location = A
+            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe, -d)
+            rig.pole[f"knee.{s}"].location = K[s] + fr * 0.4 + Vector((0.0, 0.0, 0.3))
+
+    # Kiinduló becslés: lábszár függőleges a térd alatt, majd ülés + háttámla; a térd helye a pózolt combból.
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.13, -0.32, az + 0.05)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+    for _ in range(2):
+        fit_backrest(rig, pose, (74.0, 78.0, 82.0))
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            hips[s] = joint_position(rig, "upperleg01", s)
+            K[s] = hips[s] + Vector((sx * 0.035, -T * math.cos(math.radians(4.0)), -T * math.sin(math.radians(4.0))))
+        set_legs(0.0)
+    Km = (K["L"] + K["R"]) * 0.5
+    # Ülés eleje a térdhajlat mögött ~6 cm-rel (rövidebb ülésnél a comb a levegőben lenne, hosszabbnál a térd az
+    # ülés élén törne): az ülés hosszát nem változtatjuk, a pad eltolása a háttámlát is vinné, ezért csak ellenőrzés.
+    front = seat.matrix_world.to_translation().y - seat.dimensions.y * 0.5
+    print(f"[KNEE] knee_y={Km.y:.3f} seat_front={front:.3f} (térd az ülés előtt {front - Km.y:.3f})")
+    if front - Km.y > 0.08:
+        # combtámasz-hosszabbítás az ülés síkjában a térdhajlat mögött 6 cm-ig (a comb végig alátámasztva)
+        sc = seat.matrix_world.to_translation()
+        ln = front - (Km.y + (0.06 if ext else 0.09))
+        sf = props.box("EQ_Bench_SeatFront", (seat.dimensions.x, ln + 0.01, seat.dimensions.z),
+                       loc=(0.0, front - ln * 0.5 + 0.005, sc.z), mat_key="pad", bevel=0.012)
+        bpy.context.view_layer.update()
+        rig.fit_equipment(sf, [sf], (0.0, 0.0, 1.0), gap=0.008 if ext else 0.022, groups=("upperleg", "lowerleg01"))
+        sf.location.z = min(sf.location.z, sc.z)
+    off = (ROLLER_R + SHIN_R) * (1.0 if ext else -1.0)
+    L = Sh - (0.07 if ext else 0.03)
+    piv, roll = _knee_lever(props, "EQ_MachinePivot", HUB_X, L, off, ("L",) if single else ("L", "R"))
+    piv.location = Km
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        hub(props, f"EQ_KneeAxisHub.{s}", Vector((sx * HUB_X, Km.y, Km.z)), (1.0, 0.0, 0.0), radius=0.05, length=0.07)
+        top = Vector((sx * (HUB_X + 0.035), Km.y, Km.z))
+        rod(props, f"EQ_KneeAxisPost.{s}", top + Vector((sx * 0.03, 0.0, 0.0)), Vector((sx * (HUB_X + 0.065), Km.y, 0.03)), 0.025, "dark")
+    extra.append(piv)
+    thigh_pad = None
+    if not ext:
+        # combrögzítő párna a térd fölött (a combra illesztve), két oszlopon a vázhoz
+        c = Km + Vector((0.0, 0.10, 0.0))
+        thigh_pad = props.box("EQ_ThighHoldPad", (0.44, 0.12, 0.07), loc=(0.0, c.y, c.z + 0.20), mat_key="pad", bevel=0.015)
+        rig.scn.frame_set(1)
+        pose()
+        set_legs(0.0)
+        bpy.context.view_layer.update()
+        rig.fit_equipment(thigh_pad, [thigh_pad], (0.0, 0.0, -1.0), gap=0.026, groups=("upperleg",))  # hajlításkor a comb felszíne domborodik
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            p = thigh_pad.location
+            rod(props, f"EQ_ThighHoldPost.{s}", Vector((sx * 0.22, p.y, p.z)), Vector((sx * HUB_X, p.y, Km.z)), 0.018, "dark")
+    if single:
+        A = K["R"] + Vector((-0.03, 0.0, -Sh))
+        fz = A.z - ANKLE_H - 0.025 - 0.010  # 1 cm rés: a talp a lábtartón, nem benne
+        props.box("EQ_IdleFootRest", (0.20, 0.30, 0.05), loc=(A.x, A.y - 0.05, fz), mat_key="steel")
+        rod(props, f"EQ_IdleFootRestStrut", Vector((A.x + 0.08, A.y - 0.05, fz)), Vector((-HUB_X - 0.06, A.y - 0.05, fz)), 0.018, "dark")
+    hand = seat_handles(props, rig, seat, dy=0.02, dz=0.06)
+    knee_dir = {s: Vector((0.0, -0.3, 1.0)).normalized() for s in ("L", "R")}
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        set_legs(u)
+        pose()
+        phi = phi_of(u)
+        piv.rotation_euler = (math.radians(-phi), 0.0, 0.0)
+        for s in ("L", "R"):
+            hold_handle(rig, s, hand[s])
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction=knee_dir)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.45, -1.75, 1.15), default_aim=(0.0, -0.15, 0.72), default_lens=42)
+    return extra
