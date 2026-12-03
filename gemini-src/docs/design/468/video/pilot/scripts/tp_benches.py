@@ -7,6 +7,7 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
+import tp_cables
 import tp_limbs
 from tp_machines import (ANKLE_H, BALL_F, SHIN_R, dense_timeline, forearm, grip_fingers, hub, lock_twist, rod,
                          shin, stretch_lever, thigh, upper_arm)
@@ -412,12 +413,9 @@ def build_cable_crunch(rig, props, spec):
     extra = []
     lock_twist(rig)
     anchors = [(0.0, -0.45, 2.15)]
-    _, _, lines, ropes = props.build_cable_station(anchors, rope_ends=True, bar_width=0.0, tower_y=-1.05)
-    for r_ob, sk in zip(ropes, ("L", "R")):
-        r_ob.parent = rig.hand_rot[sk]
-        r_ob.location = (0.0, 0.0, 0.0)
+    root, pulleys, lines, ropes = props.build_cable_station(anchors, rope_ends=True, tower_y=-1.05)
+    tp_cables.connect(rig, props, root, pulleys, lines, ropes, "cable_crunch")
     extra.extend(ropes)
-    extra.extend(lines)
     grip_fingers(rig, 70.0, 55.0)
     T, Sh = thigh(rig, "L"), shin(rig, "L")
     Ky = 0.10
@@ -443,15 +441,7 @@ def build_cable_crunch(rig, props, spec):
             rig.hand_t[s].location = g
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (up + fwd * 0.4).normalized(), Vector((sx, 0.0, 0.0)))
             rig.pole[f"elbow.{s}"].location = g + Vector((sx * 0.25, 0.0, 0.0)) + fwd * 0.25 - up * 0.35
-        bpy.context.view_layer.update()
-        props.update_cable_segment(lines[0], anchors[0], (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0)
         tp_limbs.keyframe_tracked(rig, frame, extra, direction={"L": Vector((0.0, -1.0, 0.0)), "R": Vector((0.0, -1.0, 0.0))})
-        if frame <= rig.scn.frame_end:
-            bpy.context.view_layer.update()
-            gp = (rig.hand_rot["L"].location + rig.hand_rot["R"].location) / 2.0
-            props.update_cable_segment(lines[0], anchors[0], gp)
-            for dp in ("location", "rotation_euler", "scale"):
-                lines[0].keyframe_insert(dp, frame=frame)
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
     return extra
@@ -470,11 +460,10 @@ def build_cable_seated(rig, props, spec):
     extra = []
     lock_twist(rig)
     anchors = [(0.0, -0.45, 2.15)] if lat else [(0.0, -1.00, 0.42)]
-    _, _, lines, bar = props.build_cable_station(anchors, rope_ends=False, bar_width=0.84 if lat else 0.34,
+    root, pulleys, lines, bar = props.build_cable_station(anchors, bar_width=0.84 if lat else 0.34,
                                                  tower_y=-1.05 if lat else None)
-    rig.hold(bar)
+    tp_cables.connect(rig, props, root, pulleys, lines, bar, sub)
     extra.append(bar)
-    extra.extend(lines)
     grip_fingers(rig, 68.0, 52.0)
     props.build_bench(incline_deg=0.0, center_y=0.46 if lat else 0.62, bench_h=0.45)
     pad = bpy.data.objects["EQ_Bench_Pad"]
@@ -555,14 +544,7 @@ def build_cable_seated(rig, props, spec):
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fd, pd)
             rig.pole[f"elbow.{s}"].location = el
         bar.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
-        bpy.context.view_layer.update()
-        props.update_cable_segment(lines[0], anchors[0], bar.location)
         tp_limbs.keyframe_tracked(rig, frame, extra, direction=knee_dir, sides=("L", "R") if knee_dir else ())
-        if frame <= rig.scn.frame_end:
-            bpy.context.view_layer.update()
-            props.update_cable_segment(lines[0], anchors[0], bar.location)
-            for dp in ("location", "rotation_euler", "scale"):
-                lines[0].keyframe_insert(dp, frame=frame)
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
     return extra

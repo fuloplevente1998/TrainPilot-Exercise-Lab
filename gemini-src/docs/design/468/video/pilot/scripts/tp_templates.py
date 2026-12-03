@@ -11,6 +11,7 @@ from mathutils import Euler, Matrix, Vector
 from tp_pose_targets import forearm_grip, joint_position
 import tp_support
 import tp_band
+import tp_cables
 
 
 def _rep_timeline(P):
@@ -530,6 +531,9 @@ def build_bridge(rig, props, spec):
 # 5. PADOS / TALAJOS NYOMÁS, TÁROGATÁS, ÁTHÚZÁS, KOPONYATÖRŐ (12 gyakorlat)
 # ==============================================================================
 def build_bench_work(rig, props, spec):
+    from tp_barbell_grip import press_grip
+    from tp_floor_support import curl_symmetric
+
     P = spec.get("params", {})
     tpl = spec["template"]
     sub = P.get("subvariant", "barbell_flat")
@@ -564,7 +568,11 @@ def build_bench_work(rig, props, spec):
             dbs[s] = props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s])
             extra.append(dbs[s])
 
-    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+    bar_press = bar is not None and tpl in ("press-bench", "press-floor")
+    if bar_press:
+        curl_symmetric(rig, 66.0, 52.0)
+    else:
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
     # Lábak a padlón a pad két oldalán
     for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -619,6 +627,8 @@ def build_bench_work(rig, props, spec):
                     rig.hand_t[s].location = (sx * gx, cur_y, cur_z)
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
                     rig.pole[f"elbow.{s}"].location = (sx * 0.44, cur_y - 0.12, sh_z - 0.06)
+            if bar_press:
+                press_grip(rig)
 
         elif tpl == "fly-bench":
             # Tárogatás széles köríven (u=0: nyitott ív oldalt; u=1: zárt mellkas fölött)
@@ -667,6 +677,9 @@ def build_bench_work(rig, props, spec):
 # 6. FEJ FÖLÉ NYOMÁS ÉS FEJ MÖGÖTTI TRICEPSZ (6 gyakorlat)
 # ==============================================================================
 def build_overhead(rig, props, spec):
+    from tp_barbell_grip import press_grip
+    from tp_floor_support import curl_symmetric
+
     P = spec.get("params", {})
     tpl = spec["template"]
     sub = P.get("subvariant", "db_ohp")
@@ -691,7 +704,10 @@ def build_overhead(rig, props, spec):
         for s in ("L", "R"):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
-    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+    if bar is not None:
+        curl_symmetric(rig, 66.0, 52.0)
+    else:
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
     for s, sx in (("L", 1.0), ("R", -1.0)):
         rig.foot_t[s].location = (sx * 0.17, 0.0, az)
@@ -739,6 +755,8 @@ def build_overhead(rig, props, spec):
                     rig.hand_t[s].location = (hx, hy, hz)
                     rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), p_dir)
                     rig.pole[f"elbow.{s}"].location = el_loc
+            if bar is not None:
+                press_grip(rig)
 
         elif tpl == "extension-overhead":
             # Fej mögötti tricepsznyújtás: u=0 fent, u=1 fej mögött lent
@@ -1723,7 +1741,9 @@ def build_cable_and_band(rig, props, spec):
     extra = []
 
     # Horgonypontok meghatározása
-    if tpl == "cable-high" or sub in ("band_lat_pulldown", "band_pushdown"):
+    if sub == "face_pull":
+        anchors = [(0.0, -0.73, 1.59)]
+    elif tpl == "cable-high" or sub in ("band_lat_pulldown", "band_pushdown"):
         anchors = [(0.0, -0.45, 2.15)]
     elif sub == "cable_lateral":
         anchors = [(-0.88, -0.10, 0.25)]
@@ -1731,7 +1751,9 @@ def build_cable_and_band(rig, props, spec):
         anchors = [(0.0, -0.95, 0.45)]
     elif tpl == "cable-dual":
         anchors = [(0.88, 0.15, 1.45), (-0.88, 0.15, 1.45)]
-    elif tpl == "cable-side" or sub == "band_pallof":
+    elif tpl == "cable-side":
+        anchors = [(0.98, 0.0, 1.34)]
+    elif sub == "band_pallof":
         anchors = [(0.92, -0.15, 1.12)]
     elif tpl == "band-foot":
         anchors = [(0.16, -0.10, 0.03), (-0.16, -0.10, 0.03)]
@@ -1746,20 +1768,18 @@ def build_cable_and_band(rig, props, spec):
         # Lapos, feszülő szalagágak horgony -> kéz, horgony-objektummal (tp_band.py).
         lines, band_segs = tp_band.build(props, anchors, tpl, rig.hand_rot)
     else:
-        bar_w = 0.84 if sub == "lat_pulldown" else (0.34 if sub in ("seated_row", "cable_curl") else 0.0)
+        bar_w = {"lat_pulldown": 0.84, "seated_row": 0.34, "cable_curl": 0.34, "cable_pallof": 0.20}.get(sub, 0.0)
         use_rope = ("face" in sub or "crunch" in sub or "triceps" in sub)
         tower_y = -1.05 if sub in ("lat_pulldown", "cable_crunch") else None
-        _, _, lines, handle_obj = props.build_cable_station(anchors, rope_ends=use_rope, bar_width=bar_w, tower_y=tower_y)
+        root, pulleys, lines, handle_obj = props.build_cable_station(
+            anchors, rope_ends=use_rope, bar_width=bar_w, tower_y=tower_y)
+        tp_cables.connect(rig, props, root, pulleys, lines, handle_obj, sub)
         if isinstance(handle_obj, list):
-            # Kötélvégek a kézben (fogásponthoz kötve), nem a sablon előzetes kézpontján lebegve.
-            for r_ob, side_k in zip(handle_obj, ("L", "R")):
-                r_ob.parent = rig.hand_rot[side_k]
-                r_ob.location = (0.0, 0.0, 0.0)
             extra.extend(handle_obj)
         elif handle_obj is not None:
-            rig.hold(handle_obj)
             extra.append(handle_obj)
-    extra.extend(lines)
+    if is_band:
+        extra.extend(lines)
 
     seated = sub in ("lat_pulldown", "seated_row")
     kneeling = sub == "cable_crunch"
@@ -1767,7 +1787,11 @@ def build_cable_and_band(rig, props, spec):
         # Ülés a pad elülső végén (a lábszár ne menjen át a 1,24 m-es padon).
         props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.45)
 
-    rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+    if is_band:
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+    else:
+        from tp_floor_support import curl_symmetric
+        curl_symmetric(rig, deg=66.0, thumb_deg=52.0)
 
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)
@@ -1835,14 +1859,14 @@ def build_cable_and_band(rig, props, spec):
                 elif "pallof" in sub:
                     hy = _lerp(-0.18, -0.54, u)
                     hx = sx * 0.05
-                    hz = 1.16
+                    hz = 1.16 if is_band else 1.34
                     fdir = (0.0, -1.0, 0.0)
                     pdir = (-sx, 0.0, 0.0)
-                    el = (sx * 0.24, hy + 0.24, 1.12)
+                    el = (sx * 0.24, hy + 0.24, hz - 0.04)
                 elif sub == "cable_fly":
                     ang = _lerp(math.radians(65.0), math.radians(10.0), u)
-                    hx = sx * (0.12 + 0.50 * math.sin(ang))
-                    hy = -0.10 - 0.50 * math.cos(ang)
+                    hx = sx * (0.05 + 0.55 * math.sin(ang))
+                    hy = -0.04 - 0.46 * math.cos(ang)
                     hz = 1.32
                     fdir = (0.0, -1.0, 0.0)
                     pdir = (-sx, 0.0, 0.0)
@@ -1903,32 +1927,15 @@ def build_cable_and_band(rig, props, spec):
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
                 rig.pole[f"elbow.{s}"].location = el
 
-        # Kábelek / gumiszalagok és fogantyúk frissítése minden kulcskockán
-        bpy.context.view_layer.update()
         if band_segs:
-            tp_band.update_all(band_segs, anchors, {k: rig.hand_t[k].location for k in ("L", "R")})
-        elif len(lines) == 1:
-            target_pt = rig.hand_t["L"].location if sub == "cable_lateral" else (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
-            props.update_cable_segment(lines[0], anchors[0], target_pt)
-        else:
-            props.update_cable_segment(lines[0], anchors[0], rig.hand_t["L"].location)
-            props.update_cable_segment(lines[1], anchors[1], rig.hand_t["R"].location)
-
-        if handle_obj is not None and not isinstance(handle_obj, list):
-            handle_obj.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
-
-        rig.keyframe_all(frame, extra)
-        # A kábel/szalag vége a korrigált fogáspontot kövesse (a hurokkulcs a kezdőkocka másolata).
-        if frame <= rig.scn.frame_end:
             bpy.context.view_layer.update()
-            gp = {k: rig.hand_rot[k].location.copy() for k in ("L", "R")}
-            if band_segs:
-                tp_band.update_all(band_segs, anchors, gp)
-            elif len(lines) == 1:
-                props.update_cable_segment(lines[0], anchors[0], gp["L"] if sub == "cable_lateral" else (gp["L"] + gp["R"]) / 2.0)
-            else:
-                props.update_cable_segment(lines[0], anchors[0], gp["L"])
-                props.update_cable_segment(lines[1], anchors[1], gp["R"])
+            tp_band.update_all(band_segs, anchors, {k: rig.hand_t[k].location for k in ("L", "R")})
+        elif handle_obj is not None and not isinstance(handle_obj, list):
+            handle_obj.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
+        rig.keyframe_all(frame, extra)
+        if band_segs and frame <= rig.scn.frame_end:
+            bpy.context.view_layer.update()
+            tp_band.update_all(band_segs, anchors, {k: rig.hand_rot[k].location for k in ("L", "R")})
             for line_ob in lines:
                 for dp in ("location", "rotation_euler", "scale"):
                     line_ob.keyframe_insert(dp, frame=frame)

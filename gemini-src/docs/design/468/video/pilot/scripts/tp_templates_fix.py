@@ -436,6 +436,14 @@ for _key, _fn in ((("curl-supported", "preacher"), "build_preacher"),
     OVERRIDES[_key] = (lambda mod, fn: lambda rig, props, spec: getattr(__import__(mod), fn)(rig, props, spec))(_mod, _fn)
 OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
 
+# Kettlebell-fogások és a súly pályája (edzői átnézés 4. csomag).
+for _key, _fn in ((("press-overhead", "kb_press"), "build_press"),
+                  (("kb-ballistic", "clean"), "build_clean"),
+                  (("kb-ballistic", "swing"), "build_swing"),
+                  (("hinge-free", "kb_deadlift"), "build_deadlift"),
+                  (("squat-free", "kb_goblet"), "build_goblet")):
+    OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_kettlebell"), fn)(rig, props, spec))(_fn)
+
 
 def override(spec):
     return OVERRIDES.get((spec.get("template"), spec.get("params", {}).get("subvariant")))
