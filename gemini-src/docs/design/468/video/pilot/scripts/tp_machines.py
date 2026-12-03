@@ -1515,3 +1515,102 @@ def build_concentration_curl(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.25, -1.65, 1.05), default_aim=(0.0, -0.05, 0.72), default_lens=44)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Hack guggolás gép: a hát a ~40°-ban hátradőlő háttámlán, a vállpárnák a váll tetején; a szán (háttámla +
+# vállpárnák) két párhuzamos vezetősínen fut a háttámla síkjában. A talp az alul-elöl lévő ferde lemezen, a térd a
+# lábfej irányában; fent közel nyújtott térd, lent ~90°. Oldalsó 3/4 nézet (a szánút és a térd látható).
+# ------------------------------------------------------------------------------
+def build_hack_squat(rig, props, spec):
+    P = spec.get("params", {})
+    extra = []
+    lock_twist(rig)
+    grip_fingers(rig, 64.0, 50.0)
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    al = math.radians(40.0)
+    up_t = Vector((0.0, math.sin(al), math.cos(al)))  # a háttámla/sín iránya (felfelé-hátra)
+    nrm = Vector((0.0, -math.cos(al), math.sin(al)))  # a háttámla felszíne a test felé
+    plate_tilt = math.radians(18.0)
+    toe = Vector((0.0, -math.cos(plate_tilt), math.sin(plate_tilt)))
+    fup = Vector((0.0, math.sin(plate_tilt), math.cos(plate_tilt)))
+    A0 = Vector((0.0, -0.05, 0.12 + ANKLE_H))  # bokák közepe
+    d_top = (T + Sh) * 0.965
+    d_bot = math.sqrt(T * T + Sh * Sh - 2.0 * T * Sh * math.cos(math.radians(92.0)))
+    # a csípő a bokától a sín irányában (kissé hátrébb: a lábfej a csípővonal előtt)
+    line_dir = (up_t + Vector((0.0, 0.10, 0.0))).normalized()
+
+    def hip_at(u):
+        return A0 + line_dir * _lerp(d_top, d_bot, u)
+
+    # talplemez
+    pc = A0 - fup * (ANKLE_H + 0.02) + toe * 0.05
+    plate = props.box("EQ_FootPlate", (0.62, 0.40, 0.05), loc=pc, mat_key="steel")
+    plate.rotation_euler = Matrix((Vector((1.0, 0.0, 0.0)), -toe, fup)).transposed().to_euler()
+    props.box("EQ_HackBase", (0.80, 1.30, 0.05), loc=(0.0, 0.45, 0.025), mat_key="dark")
+    rod(props, "EQ_FootPlatePost", pc - fup * 0.03, Vector((0.0, pc.y, 0.05)), 0.03, "dark")
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = A0 + Vector((sx * 0.16, 0.0, 0.0))
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (toe + Vector((sx * 0.12, 0.0, 0.0))).normalized(), fup)
+
+    def pose(u):
+        rig.reset_pose()
+        H = hip_at(u)
+        rig.set_root_transform(H, pitch_deg=-40.0)
+        rig.pose_spine_and_head(head_pitch_deg=30.0)
+        shift_root_to(rig, "upperleg01", H)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            rig.pole[f"knee.{s}"].location = (H + A0) * 0.5 + Vector((sx * 0.20, -0.6, 0.1))
+
+    # szán: háttámla + vállpárnák, a háthoz/vállhoz illesztve (a medencéhez képest állandó helyzet)
+    sled = props.empty("EQ_HackSled", (0.0, 0.0, 0.0))
+    back = props.box("EQ_HackBackPad", (0.42, 0.07, 0.78), mat_key="pad", bevel=0.012)
+    back.parent = sled
+    rot = Matrix((Vector((1.0, 0.0, 0.0)), -nrm, up_t)).transposed()
+    back.rotation_euler = rot.to_euler()
+    sp = {}
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        sp[s] = props.box(f"EQ_ShoulderPad.{s}", (0.11, 0.20, 0.07), mat_key="pad", bevel=0.01)
+        sp[s].parent = sled
+        sp[s].rotation_euler = rot.to_euler()
+    rig.scn.frame_set(1)
+    pose(0.0)
+    H0 = hip_at(0.0)
+    sled.location = H0
+    back.location = up_t * 0.30 - nrm * 0.20
+    bpy.context.view_layer.update()
+    rig.fit_equipment(back, [back], nrm, gap=0.008, groups=("spine", "pelvis", "clavicle", "shoulder"))
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        Sj = joint_position(rig, "upperarm01", s)
+        sp[s].location = (Sj - H0) + up_t * 0.20 - nrm * 0.02
+        sp[s].location.x = sx * 0.17
+        bpy.context.view_layer.update()
+        rig.fit_equipment(sp[s], [sp[s]], -up_t, gap=0.010, groups=("clavicle", "shoulder", "spine", "neck"))
+    # vezetősínek a háttámla mögött + kar a szántól a sínekig
+    bl = back.location.copy()
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        r0 = Vector((sx * 0.30, 0.0, 0.0)) + H0 + bl - nrm * 0.09 - up_t * 0.75
+        r1 = Vector((sx * 0.30, 0.0, 0.0)) + hip_at(0.0) + bl - nrm * 0.09 + up_t * 0.55
+        r0.x = r1.x = sx * 0.30
+        rod(props, f"EQ_HackRail.{s}", r0, r1, 0.025)
+        rod(props, f"EQ_HackRailPost.{s}", r1, Vector((r1.x, r1.y, 0.05)), 0.03, "dark")
+        rod(props, f"EQ_HackRailFoot.{s}", r0, Vector((r0.x, r0.y, 0.05)), 0.03, "dark")
+        car = props.box(f"EQ_HackCarriage.{s}", (0.07, 0.10, 0.22), loc=Vector((sx * 0.30, 0.0, 0.0)) + bl - nrm * 0.09 - Vector((0.0, 0.0, 0.0)), parent=sled, mat_key="dark")
+        car.location.x = sx * 0.30
+        car.rotation_euler = rot.to_euler()
+        props.box(f"EQ_HackCarriageArm.{s}", (0.10, 0.04, 0.04), loc=Vector((sx * 0.24, 0.0, 0.0)) + bl - nrm * 0.06, parent=sled, mat_key="dark")
+    extra.append(sled)
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        pose(u)
+        sled.location = hip_at(u)
+        bpy.context.view_layer.update()
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            g = sp[s].matrix_world @ Vector((0.0, -0.13, 0.0)) + nrm * 0.03
+            rig.hand_t[s].location = g
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, up_t, Vector((-sx, 0.0, 0.0)))
+            rig.pole[f"elbow.{s}"].location = g + Vector((sx * 0.30, 0.0, -0.30)) + nrm * 0.2
+        tp_limbs.keyframe_tracked(rig, frame, extra)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.55, -1.35, 1.25), default_aim=(0.0, 0.10, 0.85), default_lens=40)
+    return extra
