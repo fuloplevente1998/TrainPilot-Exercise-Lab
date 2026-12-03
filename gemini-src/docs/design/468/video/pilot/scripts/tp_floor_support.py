@@ -247,7 +247,7 @@ PUSH = {
     "diamond": dict(hx=0.062, fd=(-0.8, -0.6), flare=30.0, zb=0.20, roll=(12.0, -22.0)),
     "pseudo_planche": dict(hx=0.35, fd=(1.0, 0.18), flare=15.0, zb=0.24, lean=0.15),
     "incline": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0),
-    "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.215),
+    "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.255, head=-30.0),  # lefelé dőlő test: az arc ne érjen le
     "modified": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0, zb=0.17),
 }
 
@@ -375,7 +375,7 @@ def build_pushup(rig, props, spec):
             A.x = 0.0
         S = A + Vector((0.0, -math.cos(a), math.sin(a))) * Lb
         H, up = _line_body(c, S, A)
-        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=-20.0)
+        set_trunk(rig, H, up, (0.0, 0.0, -1.0), head_deg=cfg.get("head", -20.0))
         knees = None
         if knee_mode:
             # térd a padlón (A), a lábszár hátra-felfelé ~40°-ban (keresztbe tett boka nélkül, csípőszélesen)
