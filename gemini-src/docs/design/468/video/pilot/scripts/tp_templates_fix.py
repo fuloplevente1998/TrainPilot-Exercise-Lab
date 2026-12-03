@@ -409,6 +409,10 @@ for _key in (("plyometric", "squat_jump"), ("plyometric", "lunge_jump")):
 # Fekvőtámasz és plank család (edzői átnézés 2. csomag) – tp_floor_support.py
 for _sub in ("standard", "incline", "decline", "diamond", "close", "modified", "pseudo_planche", "pike", "archer"):
     OVERRIDES[("pushup", _sub)] = lambda rig, props, spec: __import__("tp_floor_support").build_pushup(rig, props, spec)
+for _key, _fn in ((("hold-floor", "plank"), "build_plank"), (("hold-floor", "side_plank"), "build_side_plank"),
+                  (("cycle-body", "mountain_climber"), "build_mountain_climber"),
+                  (("cycle-body", "bear_crawl"), "build_bear_crawl"), (("core-quadruped", "bird_dog"), "build_bird_dog")):
+    OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_floor_hold"), fn)(rig, props, spec))(_fn)
 OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
 
 

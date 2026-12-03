@@ -416,15 +416,16 @@ def build_archer(rig, props, spec):
     P = spec.get("params", {})
     c = _rest(rig)
     prep(rig)
-    hx = float(P.get("hand_x", 0.44))
+    hx = float(P.get("hand_x", 0.44)) + 0.07  # hand_x: a csukló; a fogáspont a kifelé néző ujjak felé esik
     hand_y = -0.58
     W = {}
     for s, sx in (("L", 1.0), ("R", -1.0)):
-        flat_hand(rig, s, Vector((sx * 0.5, -0.866, 0.0)), 0.0, (sx * hx, hand_y))
+        # ujjak ~60°-ban kifelé: a nyújtott (oldalra nyúló) karnál így az oldalra térés a csukló-határon belül
+        flat_hand(rig, s, Vector((sx * 0.87, -0.5, 0.0)), 0.0, (sx * hx, hand_y))
         W[s] = wrist_of(rig, s)
     Wm = _mid(W)
     r = c["arm"] * 0.975
-    dxs = hx - abs(c["sh"]["L"].x)
+    dxs = abs(W["L"].x) - abs(c["sh"]["L"].x)
     dy = 0.10
     S_top = Vector((0.0, Wm.y + dy, Wm.z + math.sqrt(max(1e-6, r * r - dxs * dxs - dy * dy))))
     for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -438,7 +439,7 @@ def build_archer(rig, props, spec):
     for s in "LR":
         rig.foot_t[s].location.y = Ay
         rig.pole[f"knee.{s}"].location = (0.0, Ay - 0.4, -0.3)
-    shift_max = 0.20
+    shift_max = 0.21
     for frame, uL, uR in _alternate_timeline(P):
         rig.scn.frame_set(frame)
         rig.reset_pose()
@@ -463,7 +464,8 @@ def build_archer(rig, props, spec):
             if s == far and u > 0.05:
                 elbows[s] = Vector((0.0, 0.3, 1.0)).normalized()  # nyújtott kar: könyök felfelé (nyújtva)
             else:
-                elbows[s] = _elbow_dir(sx, 40.0)
+                # terhelt kar: a könyök hátra-befelé (az ujjiránnyal szemben), az alkar az ujjak felé dől
+                elbows[s] = Vector((-sx * 0.4, 0.75, 0.55)).normalized()
         key(rig, frame, elbows=elbows)
     rig.smooth_fcurves()
     _cam(rig, "archer")
