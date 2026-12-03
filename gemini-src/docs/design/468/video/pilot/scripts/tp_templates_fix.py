@@ -406,6 +406,11 @@ for _key in (("lunge-step", "walking_lunge"), ("lunge-step", "reverse_lunge"), (
 for _key in (("plyometric", "squat_jump"), ("plyometric", "lunge_jump")):
     OVERRIDES[_key] = lambda rig, props, spec: __import__("tp_lunge").build_leg_plyo(rig, props, spec)
 
+# Fekvőtámasz és plank család (edzői átnézés 2. csomag) – tp_floor_support.py
+for _sub in ("standard", "incline", "decline", "diamond", "close", "modified", "pseudo_planche", "pike", "archer"):
+    OVERRIDES[("pushup", _sub)] = lambda rig, props, spec: __import__("tp_floor_support").build_pushup(rig, props, spec)
+OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("tp_floor_support").build_plyo_pushup(rig, props, spec)
+
 
 def override(spec):
     return OVERRIDES.get((spec.get("template"), spec.get("params", {}).get("subvariant")))
