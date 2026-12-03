@@ -1234,3 +1234,59 @@ def build_seated_calf(rig, props, spec):
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.35, -1.65, 0.92), default_aim=(0.0, 0.0, 0.65), default_lens=44)
     return extra
+
+
+# ------------------------------------------------------------------------------
+# Térdelő kábeles hasprés: térd a padlón, a comb ~függőleges (a csípő a térd fölött rögzített), a kötélvégek a
+# fej két oldalán. A mozgás gerinchajlítás: a bordakosár a medence felé gördül (gerinc 6° → 64°, a medence csak
+# ~12°-ot billen), a csípő helye nem változik. Kábel a felső csigától a két kéz közé.
+# ------------------------------------------------------------------------------
+def build_cable_crunch(rig, props, spec):
+    P = spec.get("params", {})
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig)
+    anchors = [(0.0, -0.45, 2.15)]
+    _, _, lines, ropes = props.build_cable_station(anchors, rope_ends=True, bar_width=0.0, tower_y=-1.05)
+    for r_ob, sk in zip(ropes, ("L", "R")):
+        r_ob.parent = rig.hand_rot[sk]
+        r_ob.location = (0.0, 0.0, 0.0)
+    extra.extend(ropes)
+    extra.extend(lines)
+    grip_fingers(rig, 70.0, 55.0)
+    T, Sh = thigh(rig, "L"), shin(rig, "L")
+    Ky = 0.10
+    Hm = Vector((0.0, Ky + 0.03, 0.065 + T * 0.99))
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.15, Ky + Sh * 0.97, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+        rig.ground_foot(s)
+        rig.pole[f"knee.{s}"].location = (sx * 0.17, Ky - 0.5, 0.10)
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform(Hm, pitch_deg=_lerp(8.0, 20.0, u))
+        rig.pose_spine_and_head(spine_pitch_deg=_lerp(6.0, 64.0, u), head_pitch_deg=_lerp(-8.0, -22.0, u))
+        shift_root_to(rig, "upperleg01", Hm)
+        hd = joint_position(rig, "head")
+        nk = joint_position(rig, "neck01")
+        up = (hd - nk).normalized()
+        fwd = Vector((0.0, -up.z, up.y))
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            g = hd + Vector((sx * 0.115, 0.0, 0.0)) + fwd * 0.05 - up * 0.02
+            rig.hand_t[s].location = g
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (up + fwd * 0.4).normalized(), Vector((sx, 0.0, 0.0)))
+            rig.pole[f"elbow.{s}"].location = g + Vector((sx * 0.25, 0.0, 0.0)) + fwd * 0.25 - up * 0.35
+        bpy.context.view_layer.update()
+        props.update_cable_segment(lines[0], anchors[0], (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0)
+        tp_limbs.keyframe_tracked(rig, frame, extra, direction={"L": Vector((0.0, -1.0, 0.0)), "R": Vector((0.0, -1.0, 0.0))})
+        if frame <= rig.scn.frame_end:
+            bpy.context.view_layer.update()
+            gp = (rig.hand_rot["L"].location + rig.hand_rot["R"].location) / 2.0
+            props.update_cable_segment(lines[0], anchors[0], gp)
+            for dp in ("location", "rotation_euler", "scale"):
+                lines[0].keyframe_insert(dp, frame=frame)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(2.45, -1.75, 1.28), default_aim=(0.0, -0.15, 1.05), default_lens=42)
+    return extra
