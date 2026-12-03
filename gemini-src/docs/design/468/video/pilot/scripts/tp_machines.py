@@ -15,7 +15,7 @@ from mathutils import Matrix, Vector
 
 import tp_limbs
 from tp_pose_targets import forearm_grip, joint_position
-from tp_templates import SEAT_GROUPS, _lerp, _rep_timeline
+from tp_templates import SEAT_GROUPS, _lerp, _rep_timeline, _seat_and_back
 
 
 # ------------------------------------------------------------------------------
@@ -74,6 +74,19 @@ def rod(props, name, p0, p1, radius, mat_key="steel"):
 def lever(props, name, radius, length, mat_key="steel"):
     """Mozgó gépkar: origója a forgásponton, a helyi +Z mentén length hosszú (kulcskockánként célra forgatva)."""
     return props.cylinder(name, radius, length, axis="Z", mat_key=mat_key, center_origin=False)
+
+
+def stretch_lever(props, name, pivot, target, radius=0.022, mat_key="steel"):
+    """Gépkar a forgásponttól egy célpontig (Stretch To kényszer, minden kockán élőben kiértékelve): a kar vége
+    mindig a markolaton, a hossz a forgáspont–markolat távolság. A háló a helyi +Y mentén 1 m hosszú."""
+    ob = props.cylinder(name, radius, 1.0, axis="Y", loc=pivot, mat_key=mat_key)
+    ob.data.transform(Matrix.Translation((0.0, 0.5, 0.0)))
+    c = ob.constraints.new("STRETCH_TO")
+    c.target = target
+    c.rest_length = 1.0
+    c.volume = "NO_VOLUME"
+    c.keep_axis = "PLANE_Z"
+    return ob
 
 
 def key_lever(ob, pivot, end, frame):
@@ -479,4 +492,124 @@ def build_leg_press(rig, props, spec):
         tp_limbs.keyframe_tracked(rig, frame, extra, direction=knee_dir)
     rig.smooth_fcurves(extra)
     rig.setup_camera(default_loc=(2.55, -1.10, 1.25), default_aim=(0.0, -0.20, 0.78), default_lens=40)
+    return extra
+
+
+# ------------------------------------------------------------------------------
+# Forgópontos nyomógépek (mellnyomó, vállnyomó, pec-deck): a markolat a gép nyomókarjának végén, a kar egy látható
+# forgástengely-agy körül fordul; a kéz a kar végpontjának ívén halad (nem egyenesen). A forgáspont a kezdő- és
+# végpont felező merőlegesén (a kar hossza a két véghelyzetben azonos), a test mellett/fölött – a kar a testen
+# kívül fut. Statikus vázoszlop a forgásponttól a padlóig.
+# ------------------------------------------------------------------------------
+PIVOT = {
+    # sub: (kezdő markolat, vég markolat (x>0 = bal oldal), forgáspont-irány a felezőtől, kar hossz, ujj-, tenyér-irány, könyök-pólus)
+    "chest_press": ((0.34, -0.16, 0.92), (0.22, -0.52, 0.92), (0.55, 0.45, 1.0), 0.70),
+    "shoulder_press": ((0.32, -0.10, 1.06), (0.24, -0.10, 1.54), (0.55, 1.0, 0.25), 0.62),
+    "pec_deck": ((0.08 + 0.44 * math.sin(math.radians(65.0)), -0.08 - 0.44 * math.cos(math.radians(65.0)), 0.94),
+                 (0.08 + 0.44 * math.sin(math.radians(10.0)), -0.08 - 0.44 * math.cos(math.radians(10.0)), 0.94),
+                 (0.0, 0.0, 1.0), 0.80),
+}
+
+
+def _arc(pivot, a, b, u):
+    """A pontot a forgáspont körül a-ból b felé u arányban forgatja (a sugár a két végpont átlaga)."""
+    va, vb = a - pivot, b - pivot
+    ax = va.cross(vb)
+    if ax.length < 1e-9:
+        return a.lerp(b, u)
+    ang = va.angle(vb)
+    rr = _lerp(va.length, vb.length, u)
+    return pivot + (Matrix.Rotation(ang * u, 3, ax.normalized()) @ va).normalized() * rr
+
+
+def build_pivot(rig, props, spec):
+    P = spec.get("params", {})
+    sub = P.get("subvariant", "chest_press")
+    az = rig.ankle_rest_z
+    extra = []
+    lock_twist(rig, ("upperarm02", "upperleg02"))
+    props.build_bench(incline_deg=80.0, center_y=0.34, bench_h=0.38)
+    grip_fingers(rig, 66.0, 52.0)
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.foot_t[s].location = (sx * 0.20, -0.46, az)
+        rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
+        rig.pole[f"knee.{s}"].location = (sx * 0.22, -0.52, 0.50)
+    handles = {s: props.cylinder(f"EQ_CamHandle.{s}", 0.018, 0.24, axis="Y", mat_key="steel", parent=rig.hand_rot[s])
+               for s in ("L", "R")}
+    extra.extend(handles.values())
+    a0, b0, vdir, Lp = PIVOT[sub]
+    piv, ends, levers = {}, {}, {}
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        a = Vector((sx * a0[0], a0[1], a0[2]))
+        b = Vector((sx * b0[0], b0[1], b0[2]))
+        d = b - a
+        v = Vector((sx * vdir[0], vdir[1], vdir[2]))
+        v = (v - d * (v.dot(d) / d.length_squared)).normalized()
+        piv[s] = (a + b) * 0.5 + v * Lp
+        if sub == "pec_deck":
+            # függőleges tengely a váll fölött: a markolat-ív középpontja fölött (a kar lefelé lóg a markolatig)
+            piv[s] = Vector((sx * 0.08, -0.08, 1.62))
+        ends[s] = (a, b)
+        # a kar vége a markolat külső (forgásponthoz közelebbi) végén: üres a markolathoz kötve
+        tip = props.empty(f"EQ_PressLeverTip.{s}", (0.0, 0.0, 0.0), parent=handles[s], size=0.02)
+        tip["tp_pivot"] = list(piv[s])
+        levers[s] = (tip, None)
+        ax = (a - piv[s]).cross(b - piv[s]).normalized()
+        hub(props, f"EQ_PressPivotHub.{s}", piv[s], ax, radius=0.05, length=0.10)
+        # vázoszlop a forgásponttól a padlóig: oldalt (nyomógépek) vagy a háttámla mögött (pec-deck, a forgáspont
+        # a fej fölött van, az oszlop nem mehet át a testen)
+        off = Vector((0.0, 0.62 - piv[s].y, 0.0)) if sub == "pec_deck" else Vector((sx * 0.06, 0.0, 0.0))
+        top = piv[s] + off
+        rod(props, f"EQ_PressFramePost.{s}", top, Vector((top.x, top.y, 0.03)), 0.03, "dark")
+        rod(props, f"EQ_PressFrameTube.{s}", piv[s], top, 0.03, "dark")
+    by = 0.62 if sub == "pec_deck" else piv["L"].y
+    props.box("EQ_PressFrameBase", (2.0 * max(abs(p.x) for p in piv.values()) + 0.22, 0.20, 0.04),
+              loc=(0.0, by, 0.02), mat_key="dark")
+
+    # A markolat melyik vége esik a forgásponthoz közelebb (a kezdőpózban): oda kötjük a kart.
+    rig.scn.frame_set(1)
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        rig.hand_rot[s].location = ends[s][0]
+    bpy.context.view_layer.update()
+
+    def hand_dirs(s, sx, u):
+        if sub == "pec_deck":
+            return (0.0, 0.0, 1.0), (-sx, 0.0, 0.0), None
+        if sub == "shoulder_press":
+            return (0.0, 0.0, 1.0), (0.0, -1.0, 0.0), None
+        return (0.0, 0.0, 1.0), (-sx, 0.0, 0.0), None
+
+    def elbow_pole(s, sx, g, u):
+        if sub == "pec_deck":
+            return Vector((g.x + sx * 0.12, g.y + 0.24, 0.90))
+        if sub == "shoulder_press":
+            return Vector((sx * 0.38, -0.05, _lerp(0.84, 1.24, u)))
+        return Vector((sx * 0.40, g.y + 0.26, 0.88))
+
+    for s, sx in (("L", 1.0), ("R", -1.0)):
+        fd, pd, _ = hand_dirs(s, sx, 0.0)
+        R = rig.wrist_euler_for_dirs(s, fd, pd).to_matrix()
+        hl = handles[s].matrix_local.to_3x3()
+        e = [ends[s][0] + R @ (hl @ Vector((0.0, k, 0.0))) for k in (0.11, -0.11)]
+        k = 0.11 if (e[0] - piv[s]).length < (e[1] - piv[s]).length else -0.11
+        tip = levers[s][0]
+        tip.location = handles[s].matrix_local.inverted() @ (handles[s].matrix_local @ Vector((0.0, k, 0.0)))
+        tip.location = Vector((0.0, k, 0.0))
+        stretch_lever(props, f"EQ_PressLever.{s}", piv[s], tip)
+
+    for frame, u, _ in dense_timeline(P, 3):
+        rig.scn.frame_set(frame)
+        rig.reset_pose()
+        rig.set_root_transform((0.0, 0.02, 0.50), pitch_deg=-8.0)
+        rig.pose_spine_and_head()
+        _seat_and_back(rig, frame)
+        for s, sx in (("L", 1.0), ("R", -1.0)):
+            g = _arc(piv[s], ends[s][0], ends[s][1], u)
+            fd, pd, _ = hand_dirs(s, sx, u)
+            rig.hand_t[s].location = g
+            rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fd, pd)
+            rig.pole[f"elbow.{s}"].location = elbow_pole(s, sx, g, u)
+        rig.keyframe_all(frame, extra)
+    rig.smooth_fcurves(extra)
+    rig.setup_camera(default_loc=(1.35, -2.45, 1.25), default_aim=(0.0, -0.15, 0.72), default_lens=42)
     return extra
