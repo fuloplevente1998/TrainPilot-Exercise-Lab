@@ -16,6 +16,8 @@ import bpy
 from mathutils import Vector
 
 import tp_limbs
+from tp_barbell_grip import front_rack
+from tp_floor_support import curl_symmetric
 from tp_pose_targets import joint_position
 from tp_templates import _lerp, _rep_timeline
 
@@ -31,9 +33,6 @@ BOTTOM = {
     "kb_goblet": (0.16, 0.46, 28.0),
 }
 TURN = {"goblet": 20.0, "kb_goblet": 20.0}
-# Front rack: a rúd 2 cm-rel feljebb a vállövön, mint a régi sablonban (a deltaizmon, nem a mellkas előtt); a
-# rövid vállpont–csukló távolság miatt a kar-IK érzékeny: ez a mért (strict QA PASS) beállítás.
-FR_UP, FR_FWD, FR_EL = 0.02, 0.115, -0.02
 
 
 def _toe(sx, deg):
@@ -70,7 +69,10 @@ def build_squat(rig, props, spec):
         for s in ("L", "R"):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
-    rig.curl_fingers(deg=65.0 if (bar or extra) else 15.0, thumb_deg=50.0)
+    if sub == "front_squat":
+        curl_symmetric(rig, 35.0, 25.0)
+    else:
+        rig.curl_fingers(deg=65.0 if (bar or extra) else 15.0, thumb_deg=50.0)
 
     stance_x = 0.23 if sub in ("goblet", "kb_goblet") else 0.19
     turn = TURN.get(sub, 15.0)
@@ -97,7 +99,11 @@ def build_squat(rig, props, spec):
             hip_y = _lerp(0.0, by0, u)
             pitch = _lerp(3.0, bp0, u)
         rig.set_root_transform((hip_x, hip_y, hip_z), pitch_deg=pitch)
-        rig.pose_spine_and_head(head_pitch_deg=-pitch * 0.55)
+        head_pitch = -pitch * 0.55
+        if sub == "front_squat":
+            # Mélyen is a törzs fölött marad az áll, a rúd nem kerül az állkapocs alá.
+            head_pitch -= 18.0 * u
+        rig.pose_spine_and_head(head_pitch_deg=head_pitch)
 
         for s, sx in (("L", 1.0), ("R", -1.0)):
             k = rig.foot_t[s].location
@@ -122,14 +128,7 @@ def build_squat(rig, props, spec):
             right = (aw @ pbn["upperarm01.L"].head - aw @ pbn["upperarm01.R"].head).normalized()
             back = up.cross(right).normalized()
             if sub == "front_squat":
-                # Elülső rúdtartás (front rack): a rúd az elülső deltaizmon, a vállízület fölött és előtte (nem a
-                # mellkas előtt lebegve); ujjak a rúd alatt, tenyér felfelé, könyök előre-fel.
-                bp = top - up * (0.07 - FR_UP) - back * FR_FWD
-                bar.location = (0.0, bp.y, bp.z)
-                for s, sx in (("L", 1.0), ("R", -1.0)):
-                    rig.hand_t[s].location = (sx * 0.24, bp.y, bp.z)
-                    rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
-                    rig.pole[f"elbow.{s}"].location = (sx * 0.26, bp.y - 0.34, bp.z + FR_EL)
+                elbows = front_rack(rig, bar, top, up, back, u)
             else:
                 bp = top - up * 0.05 + back * 0.09
                 bar.location = (0.0, bp.y, bp.z)
