@@ -1,6 +1,6 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot 2026-12-03. Munkaág **`codex/coach-pkg4`**. A teljes QA-val ellenőrzött kód `4bb382efdf3959f064a93b066d9a86571e2a9679`.
+Állapot 2026-12-04. Munkaág **`codex/coach-pkg4`**. A teljes QA-val ellenőrzött kód `4864437912cd2c7ce4862f777fcf67d3c0c450b4`.
 
 ## A fix/coach-review alapról örökölt munka
 - Gemini-sablonok (`gemini-src/docs/design/468/video/pilot/scripts/`), szigorú QA (`tools/strict_qa.py`): **140/140 PASS** (run 47104724274).
@@ -77,9 +77,14 @@ Módosított modulok · `tp_benches.py`, `tp_gait.py`, `tp_jumps.py`, `tp_lunge.
 
 Az 5. csomag 18 érintett klipjét és ugyanazt a három kontrollt hasonlítottam össze a kiinduló kontaktlapokkal. A dobozra ugrásnál látható a kétlábas érkezés és a külön lábakkal történő lelépés. A guggolásból felugrás 36. kockáján külön pózmérésben mindkét talp 267,7 mm-re volt a padlótól. A Pendlay tárcsái a kezdő- és végponti mintán a talajt érték. A kocogásnál a rövidebb támaszfázis a levegőben alacsonyabban lévő talp legnagyobb padlótávolságát 8,7-ről 18,7 mm-re emelte. A 18 klipes kontaktlap után csak a kocogás változott. A friss kocogáslapon a 95%-os mintán mindkét cipő elemelkedik, és a futó- és gyaloglópóztól eltérő lépés jól olvasható. A két utolsó teljes QA nyers összesítőjében a másik 139 klip eredménysora azonos. Az ismétlés tempója és a mozgó hurok képi folytonossága teljes videós ellenőrzésre vár.
 
+## Elülső guggolás – lezárt javítás
+
+A `barbell-front-squat` rúdtartását a `tp_barbell_grip.py` és a `tp_squat.py` állítja be. A két könyök előremutat, a rúd a vállöv előtt halad, az ujjak tükrözetten fogják. A guggolás alján az áll és a rúd között megmarad a hely. A teljes helyi pózmérésben a felkar a vízszinteshez képest 21,6–39,7° felfelé tartott az alapon, most 9,9–10,7°-kal lefelé tart. Az előrenyúlás 134–161 mm-ről 230–231 mm-re nőtt.
+
+A célzott szigorú QA mind a 108 kockán átment, a rúd–test átfedés 0, a fogási rés 13,9 mm, a hurok eltérése 0,0 mm. A kézcél legnagyobb eltérése 38,0 → 15,0 mm. A teljes texturált QA 140/140 → 140/140, kieső klip nélkül. Az alap és az új kontaktlapon összevetettem az indulást, a mélypontot és a visszatérést, a `bodyweight-squat` és a `pushup` kontrolljával. A fogás felvétele az elölről nézett lapon jól elkülönül a korábbi póztól, az alkar modellje oldalra nyílik a rúdnál. A teljes QA nyers összesítőjében a másik 139 klip eredménye azonos. A mozgás ritmusát és a hurok képi folytonosságát teljes videón nem ellenőriztem. [Célzott QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47274525461) · [Teljes QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47274669679) · [Kontaktlapok](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47275159131)
+
 ## Hátra van
 
-- **`barbell-front-squat`** · az ütközésmentes, korábbi front rack póz további anatómiai finomítása.
 - **Közös rig-hibák (külön, ellenőrzött lépés):** `tp_rig.wrist_euler_for_dirs` palm-paramétere a kézhát irányát adja; `curl_fingers` a jobb kézen nyújt (megkerülés: `tp_floor_support.curl_symmetric`).
 - Végül: merge `main`-be (engedéllyel) → teljes render `render-final.yml` (16 minta, CRF 28, ids=all) → app oldali beépítés (MP4 H.264, ~7–8 MB összesen).
 
