@@ -1,5 +1,11 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
+## #494 · AI-videó próba
+
+- A `feat/494-ai-video-pilot` a Lab `12898226` main commitjáról indul. [Öt próba és közös prompt](docs/design/494/PILOT.md), [rögzített bemeneti manifest](docs/design/494/pilot-inputs.json), [leadási séma](docs/design/494/OUTPUT.md).
+- 140/140 katalógus-ID és referencialeltár egyezik. A hat saját WebP ellenőrzőösszege egyezik az eredeti manifesttel. Az öt Blender-kontaktlap vizuális referenciaként átnézve. A videós csomag-ellenőrző szintetikus pilotfájlokon kipróbálva.
+- A megadott plugin ebben a Codex-munkamenetben nem hívható. A generálás, a tényleges AI-videók teljes ciklusos vizsgálata és a 140-es sorozat nyitott.
+
 Állapot 2026-12-04. Munkaág **`codex/coach-pkg4`**. A teljes QA-val ellenőrzött kód `4864437912cd2c7ce4862f777fcf67d3c0c450b4`.
 
 ## A fix/coach-review alapról örökölt munka
