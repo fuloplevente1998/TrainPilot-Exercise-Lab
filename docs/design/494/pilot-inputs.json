@@ -1,0 +1,110 @@
+{
+  "issue": "https://github.com/fuloplevente1998/Native-AI-Studio/issues/494",
+  "catalog_size": 140,
+  "status": "awaiting_video_generator",
+  "requested_plugin": "app-6a1f42809af88191ae3055304a69523a",
+  "shared_identity_reference": {
+    "path": "references/db-curl.webp",
+    "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/db-curl.webp",
+    "sha256": "6d7d7208d71ca1c921c93bb0f1cd30c64a5c9891cbb00f0c40f2692385bf87cb",
+    "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+    "role": "identity_and_clothing_only"
+  },
+  "motion_reference": {
+    "source": "https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47409935370",
+    "source_sha": "e2aaccabfbae8d2bd2f542c5dddc9885ce2f0923",
+    "role": "project_contact_sheets_for_form_comparison"
+  },
+  "exercises": [
+    {
+      "exercise_id": "bench-press",
+      "name_hu": "Fekvenyomás rúddal",
+      "equipment": "kétkezes rúd + pad",
+      "template": "press-bench",
+      "camera": "oldalról 3/4, pad, talp és teljes súlypálya",
+      "external_reference_url": "https://www.youtube.com/watch?v=rT7DgCr-3pg",
+      "external_reference_role": "link_only_ai_use_not_cleared",
+      "appearance_reference": {
+        "path": "references/bench-press.webp",
+        "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/bench-press.webp",
+        "sha256": "eaa206a70c76e8395d789a165d04e22874300f3ba0c14e7726e641e508bc1313",
+        "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+        "role": "identity_and_clothing_only"
+      },
+      "generation_model": null,
+      "qa_status": "not_generated"
+    },
+    {
+      "exercise_id": "cable-curl",
+      "name_hu": "Csigás bicepszezés",
+      "equipment": "csiga",
+      "template": "cable-low",
+      "camera": "oldalról 3/4, alsó csiga és fogás",
+      "external_reference_url": "https://www.youtube.com/watch?v=NFzTWp2qpiE",
+      "external_reference_role": "link_only_ai_use_not_cleared",
+      "appearance_reference": {
+        "path": "references/cable-curl.webp",
+        "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/cable-curl.webp",
+        "sha256": "b6b5464aa3450b464efebc44fdf45514a224f8b8cd84df8e60f984799768e1b8",
+        "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+        "role": "identity_and_clothing_only"
+      },
+      "generation_model": null,
+      "qa_status": "not_generated"
+    },
+    {
+      "exercise_id": "bird-dog",
+      "name_hu": "Bird dog – négykézláb kar-láb nyújtás",
+      "equipment": "testsúly",
+      "template": "core-quadruped",
+      "camera": "oldalról 3/4, minden végtag",
+      "external_reference_url": "https://www.youtube.com/watch?v=xo7Qpb_NTKE",
+      "external_reference_role": "link_only_ai_use_not_cleared",
+      "appearance_reference": {
+        "path": "references/bird-dog.webp",
+        "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/bird-dog.webp",
+        "sha256": "29d293ececc2f64f7f2f65f36bf1a28eeb0dbac36dd89c5e5128b176eeda057b",
+        "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+        "role": "identity_and_clothing_only"
+      },
+      "generation_model": null,
+      "qa_status": "not_generated"
+    },
+    {
+      "exercise_id": "bulgarian-split-squat",
+      "name_hu": "Bolgár guggolás",
+      "equipment": "2 kézisúlyzó + támasz",
+      "template": "lunge-supported",
+      "camera": "oldalról 3/4, teljes test és támasz",
+      "external_reference_url": "https://www.youtube.com/watch?v=2C-uNgKwPLE",
+      "external_reference_role": "link_only_ai_use_not_cleared",
+      "appearance_reference": {
+        "path": "references/bulgarian-split-squat.webp",
+        "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/bulgarian-split-squat.webp",
+        "sha256": "b3c8e067c42b407dda2e492fd0f8a543224c0f39a81e21cf3254e7777c492bc6",
+        "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+        "role": "identity_and_clothing_only"
+      },
+      "generation_model": null,
+      "qa_status": "not_generated"
+    },
+    {
+      "exercise_id": "pushup",
+      "name_hu": "Fekvőtámasz",
+      "equipment": "testsúly",
+      "template": "pushup",
+      "camera": "talajközeli oldalról 3/4, teljes test és támasz",
+      "external_reference_url": "https://www.muscleandstrength.com/exercises/push-up.html",
+      "external_reference_role": "link_only_ai_use_not_cleared",
+      "appearance_reference": {
+        "path": "references/pushup.webp",
+        "source": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/stills/pushup.webp",
+        "sha256": "c3de0429d4fe9674d0ddb06958d8504c48bd02512e8c4220a02c7996e57347be",
+        "rights_evidence": "https://github.com/fuloplevente1998/Native-AI-Studio/blob/0e1d8e1e7819a10ffb12146bea1524ffcf22121f/docs/design/468/README.md#képeredet-és-állapot",
+        "role": "identity_and_clothing_only"
+      },
+      "generation_model": null,
+      "qa_status": "not_generated"
+    }
+  ]
+}
