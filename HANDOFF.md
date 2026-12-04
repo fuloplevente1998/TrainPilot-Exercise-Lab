@@ -1,6 +1,32 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot 2026-12-04. Munkaág **`codex/coach-pkg4`**. A teljes QA-val ellenőrzött kód `4864437912cd2c7ce4862f777fcf67d3c0c450b4`.
+Állapot 2026-12-04. Az anatómiai Blender-pilot a **`codex/anatomy-studio-pilot`** ágon szünetel. A legutóbbi célzott futás kódja `e2aaccabfbae8d2bd2f542c5dddc9885ce2f0923`. A korábbi edzői csomagok eredményei az átadó végén olvashatók.
+
+## Blender-pilot átadása
+
+- A jobb kéz ujjhajlításának tükrözését, a két bicepszhajlítás csuklóját és hét egyenes rúdfogás hüvelykujjpózát módosítottuk. Fekvenyomásnál a hüvelykujj hegye mindkét kézen 23,32–24,41 mm-re került a rúd tengelyétől. A felhasználói próba szerint a körbezáró ujjak formája továbbra is javítandó. A tengelytávolság csak a hüvelykujj helyzetét méri.
+- A sima fekvőtámasz tenyérrése 6,24–7,27 mm-ről 2,24–3,25 mm-re csökkent. A tíz fekvőtámasz-változat mért támaszfázisaiban 2,23–3,70 mm a tartomány. Az egykezes evezés és a tricepsz-kickback támasztenyere 1,74 mm-re került a padtól. A hegymászónál a jobb tenyér legfeljebb 18,66 mm-re emelkedik a padló fölé, 45 képkockán jelzett a mérés. A padon tolódzkodásnál a tenyérközép vetülete mindkét oldalon kívül esett a pad mérési területén, ezért a rés nincs megmérve.
+- A bird dog két nyújtott oldali csúcspózában a bokacsavarás 180°-ról 0°-ra csökkent. A bolgár guggolás hátsó térde az 53. képkockán 28,20° helyett 83,47°-ra hajlik. A hátsó lábfejet padra helyeztük, a térdet oldalnézet mutatja. A pilot matt, törtfehér stúdiót használ.
+- A szigorú QA alapja **140/140 PASS**, az első teljes pilot **138/140 PASS** az evezés és a kickback 40,7 mm-es támaszrése miatt. A támaszkéz helyreállítása után a legutóbbi célzott kör **26/26 PASS**, minden kapun kiesés nélkül. A legutóbbi commit teljes regressziós futása az átadásig nem indult el. A szigorú QA fájljai és küszöbei változatlanok. [Alapfutás](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47274669679) · [Első teljes pilot](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47406699123) · [Legutóbbi célzott QA és 2688 képkocka nyers anatómiai adatai](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47409935559)
+- Vizuálisan ellenőriztük a két curl, a bird dog és a bolgár guggolás első pilotlapját, a két padon támaszkodó klip javítását és a fekvenyomás, illetve a sima fekvőtámasz közelijeit. A legfrissebb kontaktlapfutás ellenőrzése és a módosított klipek teljes hosszúságú visszanézése nyitva maradt. [Első pilotlapok](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47406026017) · [Padon támaszkodó klipek](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47407604891) · [Legfrissebb kontaktlapfutás](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47409935370)
+
+A Gemini-pilot módosított fájljai a `tp_hand_pose.py`, `tp_rig.py`, `tp_templates.py`, `tp_templates_fix.py`, `tp_floor_support.py`, `tp_floor_hold.py`, `tp_lunge.py` és `tp_backdrop.py`. A `tools/anatomy_diagnostics.py` a `strict-compare.yml` opcionális, képkockánkénti mérését adja.
+
+## Jelenlegi teszt-APK és Play-beküldés
+
+Az alkalmazásban az öt elkészült animációs csomag korábbi, 140/140 szigorú QA-val ellenőrzött renderje van. A #492 továbbra is draft. A telefonos jóváhagyás nyitott. Készüléken az elöl guggolás rúdtartását a mélyponton és a `kb-halo` jelzett hurokugrását kell visszanézni. [Teszt-APK és videólejátszó](https://github.com/fuloplevente1998/Native-AI-Studio/pull/492)
+
+A következő Play-beküldés előtt ellenőrizendő az **Alkalmazástartalom → Helyengedélyek** nyilatkozat. A telefonos és órás kültéri GPS-követés pontos helyet kér. A Console állapota nyitott, a Google határideje 2027. január 27. [Külön Play Console issue](https://github.com/fuloplevente1998/Native-AI-Studio/issues/493)
+
+## Következő munka – külön PR 140 AI-generált videóval
+
+Az AI-videók követése a Native AI Studio külön issue-jában történik. [AI-videók #494](https://github.com/fuloplevente1998/Native-AI-Studio/issues/494)
+
+1. Az Exercise Lab `main` ágáról induljon külön munkaág és külön PR. A cél 140 új, AI-generált edzésvideó. A Blender-sablonok és specifikációk a mozgás leírásához szolgálnak. A végleges klipeket videógeneráló modell készíti.
+2. A katalógus 140 `exercise_id`-jához készítsünk egy-egy mozgásleírást a sablonokból és internetes videóreferenciákból. Rögzítsük az eszközt, a nézetet, a támaszokat, az indító, szélső és záró pózt, valamint a forrás URL-jét. Képkockát vagy videót generálási bemenetként csak saját vagy igazoltan erre engedélyezett anyagból adjunk át.
+3. Az első próba a Codexben telepített `@app-6a1f42809af88191ae3055304a69523a` videópluginnal készüljön. A meglévő saját gyakorlatképek referenciát adnak az egységes archoz, testalkathoz és öltözékhez. A kiválasztott matt törtfehér stúdióban gyakorlatonként fix nézet mutassa a fontos ízületeket és az eszközt. Az öt próbaklip a fekvenyomás, a csigás bicepszhajlítás, a bird dog, a bolgár guggolás és a sima fekvőtámasz. Az elfogadott próbabeállítással készülhet el a teljes katalógus.
+4. Mind a 140 kész klipet nézzük végig mozgásban. A fogáshoz és a támaszhoz vizsgáljunk közelit is. Ellenőrizzük a variánst, a mozgástartományt, az ujjak és ízületek helyzetét, az eszköz stabil alakját, a tenyér- és lábtámaszt, a képkivágást és a hurok átmenetét. A Blender jeleneteken futó geometriai QA eredménye nem terjed ki az új MP4-ekre.
+5. A külön PR-ban 140 egyedi ID-hoz tartozó, offline lejátszható MP4 (H.264), 140 poszter és egy forrás- és ellenőrzési jegyzék legyen. A jegyzékben szerepeljen a referencialink, a felhasználási státusz, a modell, a jóváhagyott fájl és az ellenőrzés eredménye. Ellenőrizzük a teljes darabszámot, a dekódolhatóságot és az SHA256-ot. Az appba kerülés az AI-videók elfogadása után következik.
 
 ## A fix/coach-review alapról örökölt munka
 - Gemini-sablonok (`gemini-src/docs/design/468/video/pilot/scripts/`), szigorú QA (`tools/strict_qa.py`): **140/140 PASS** (run 47104724274).
