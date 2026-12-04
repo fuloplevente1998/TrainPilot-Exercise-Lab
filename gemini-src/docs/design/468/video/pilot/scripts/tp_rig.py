@@ -368,6 +368,7 @@ class AthleteRig:
         self.held = []
         self.held_sides = {}
         self.attached = []
+        self.floor_palm_support = set()
         # Megoldó-napló (QA olvassa): kockánként a sablon szándéka és a végső érték eltérése.
         self.solver_log = {}
         self._refining = False
@@ -844,8 +845,9 @@ class AthleteRig:
             zb, zf, zh = self._eval_floor()
             ok = True
             for s in ("L", "R"):
-                if zh[s] < self.FLOOR_CLEAR:
-                    hand_lift[s] += self.FLOOR_CLEAR - zh[s] + 0.002
+                hand_clearance = 0.0 if s in self.floor_palm_support else self.FLOOR_CLEAR
+                if zh[s] < hand_clearance:
+                    hand_lift[s] += hand_clearance - zh[s] + 0.002
                     ok = False
             if zb < self.FLOOR_CLEAR:
                 floor_tz = t.z + (self.FLOOR_CLEAR - zb) + 0.002

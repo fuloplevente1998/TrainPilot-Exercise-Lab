@@ -20,6 +20,16 @@ def curl_fingers(rig, deg, thumb_deg, sides="LR"):
                     bone.rotation_euler = (angle, 0.0, 0.0)
 
 
+def curl_bar_grip(rig, finger_deg):
+    """Oppose the thumb around a straight handle rather than curling it like a finger."""
+    curl_fingers(rig, finger_deg, 0.0)
+    for side, sign in FLEXION_SIGN.items():
+        for joint, angle in enumerate((-25.0, -30.0, -44.0), start=1):
+            bone = rig.arm.pose.bones.get(f"finger1-{joint}.{side}")
+            if bone is not None:
+                bone.rotation_euler.x = math.radians(sign * angle)
+
+
 def keyframe_bar_curl(rig, frame, props):
     """Keep the grip on the X-axis bar while fitting the wrist to the solved forearm."""
     for _ in range(2):

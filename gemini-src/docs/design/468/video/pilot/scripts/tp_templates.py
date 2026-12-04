@@ -12,7 +12,7 @@ from tp_pose_targets import forearm_grip, joint_position
 import tp_support
 import tp_band
 import tp_cables
-from tp_hand_pose import keyframe_bar_curl
+from tp_hand_pose import curl_bar_grip, keyframe_bar_curl
 
 
 def _rep_timeline(P):
@@ -533,7 +533,6 @@ def build_bridge(rig, props, spec):
 # ==============================================================================
 def build_bench_work(rig, props, spec):
     from tp_barbell_grip import press_grip
-    from tp_floor_support import curl_symmetric
 
     P = spec.get("params", {})
     tpl = spec["template"]
@@ -571,7 +570,7 @@ def build_bench_work(rig, props, spec):
 
     bar_press = bar is not None and tpl in ("press-bench", "press-floor")
     if bar_press:
-        curl_symmetric(rig, 66.0, 52.0)
+        curl_bar_grip(rig, 66.0)
     else:
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -679,7 +678,6 @@ def build_bench_work(rig, props, spec):
 # ==============================================================================
 def build_overhead(rig, props, spec):
     from tp_barbell_grip import press_grip
-    from tp_floor_support import curl_symmetric
 
     P = spec.get("params", {})
     tpl = spec["template"]
@@ -706,7 +704,7 @@ def build_overhead(rig, props, spec):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
     if bar is not None:
-        curl_symmetric(rig, 66.0, 52.0)
+        curl_bar_grip(rig, 66.0)
     else:
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -886,7 +884,10 @@ def build_curl(rig, props, spec):
         for s in ("L", "R"):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
-    rig.curl_fingers(deg=68.0, thumb_deg=-52.0 if sub == "barbell" else 52.0)
+    if sub == "barbell":
+        curl_bar_grip(rig, 68.0)
+    else:
+        rig.curl_fingers(deg=68.0, thumb_deg=52.0)
 
     if tpl == "curl-free":
         for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -1792,11 +1793,10 @@ def build_cable_and_band(rig, props, spec):
         # Ülés a pad elülső végén (a lábszár ne menjen át a 1,24 m-es padon).
         props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.45)
 
-    if is_band:
-        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
+    if sub == "cable_curl":
+        curl_bar_grip(rig, 66.0)
     else:
-        from tp_floor_support import curl_symmetric
-        curl_symmetric(rig, deg=66.0, thumb_deg=-52.0 if sub == "cable_curl" else 52.0)
+        rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)

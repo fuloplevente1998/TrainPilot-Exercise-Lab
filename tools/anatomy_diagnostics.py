@@ -14,7 +14,14 @@ from mathutils import Vector
 
 
 CURL_IDS = {"barbell-curl", "cable-curl"}
-TWO_HAND_GRIP_IDS = CURL_IDS | {"bulgarian-split-squat"}
+PRESS_IDS = {"bench-press", "close-grip-bench", "incline-bench-press", "barbell-floor-press", "barbell-overhead-press"}
+STRAIGHT_BAR_IDS = CURL_IDS | PRESS_IDS
+TWO_HAND_GRIP_IDS = STRAIGHT_BAR_IDS | {"bulgarian-split-squat"}
+PUSHUP_IDS = {"pushup", "close-pushup", "diamond-pushup", "incline-pushup", "decline-pushup", "modified-pushup",
+              "archer-pushup", "pike-pushup", "pseudo-planche-pushup", "plyo-pushup"}
+ONE_HAND_SUPPORT_IDS = {"one-arm-row", "db-triceps-kickback", "side-plank"}
+PAD_SUPPORT_IDS = {"incline-pushup", "bench-dip", "one-arm-row", "db-triceps-kickback"}
+HAND_SUPPORT_IDS = PUSHUP_IDS | ONE_HAND_SUPPORT_IDS | PAD_SUPPORT_IDS | {"plank", "mountain-climber"}
 FLEXION_SIGN = {"L": 1, "R": -1}
 FRONT = Vector((0.0, -1.0, 0.0))
 UP = Vector((0.0, 0.0, 1.0))
@@ -33,7 +40,7 @@ def projected(vector, axis):
     return vector - axis * vector.dot(axis)
 
 
-def hand_pose(bones, world, side):
+def hand_pose(bones, world, side, shaft_center):
     wrist = world @ bones[f"wrist.{side}"].head
     elbow = world @ bones[f"lowerarm01.{side}"].head
     fingers = (world @ bones[f"finger3-1.{side}"].head - wrist).normalized()
@@ -59,6 +66,8 @@ def hand_pose(bones, world, side):
         "palm_direction": vector_data(palm),
         "palm_toward_curl_deg": degrees(palm, curl_plane_normal) if curl_plane_normal.length > 1e-6 else None,
         "thumb_to_middle_tip_mm": round((thumb - middle).length * 1000, 2),
+        "thumb_tip_to_shaft_axis_mm": round(math.hypot(thumb.y - shaft_center.y, thumb.z - shaft_center.z) * 1000, 2)
+        if shaft_center is not None else None,
     }
 
 
@@ -116,15 +125,62 @@ def rear_shoe_gap(probe):
         evaluated.to_mesh_clear()
 
 
+def palm_probe(scene, exercise_id):
+    body = scene.objects["TP_Body"]
+    names = {vg.index: vg.name for vg in body.vertex_groups}
+    indices = {side: [] for side in ("R" if exercise_id in ONE_HAND_SUPPORT_IDS else "LR")}
+    for vertex in body.data.vertices:
+        dominant = max(vertex.groups, key=lambda group: group.weight, default=None)
+        name = names.get(dominant.group, "") if dominant else ""
+        if name.startswith(("wrist", "metacarpal")) and name[-1] in indices:
+            indices[name[-1]].append(vertex.index)
+    bounds = None
+    if exercise_id in PAD_SUPPORT_IDS:
+        pad = scene.objects["EQ_Bench_Pad"]
+        corners = [pad.matrix_world @ Vector(corner) for corner in pad.bound_box]
+        bounds = ([min(p[axis] for p in corners) for axis in range(2)],
+                  [max(p[axis] for p in corners) for axis in range(3)])
+    return body, indices, bounds
+
+
+def palm_gaps(probe, bones, world):
+    body, indices, bounds = probe
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    gaps = {}
+    try:
+        for side, part in indices.items():
+            wrist = world @ bones[f"wrist.{side}"].head
+            palm = world @ bones[f"finger3-1.{side}"].head - wrist
+            levels = []
+            for index in part:
+                point = evaluated.matrix_world @ mesh.vertices[index].co
+                along = (point - wrist).dot(palm) / palm.length_squared
+                if not 0.15 < along < 0.80:
+                    continue
+                if bounds is not None and not all(bounds[0][i] <= point[i] <= bounds[1][i] for i in range(2)):
+                    continue
+                levels.append((point.z - (bounds[1][2] if bounds else 0.0)) * 1000)
+            gaps[side] = round(min(levels), 2) if levels else None
+    finally:
+        evaluated.to_mesh_clear()
+    return gaps
+
+
 def inspect(scene, exercise_id):
     arm = scene.objects["TP_Athlete"]
     bones, world = arm.pose.bones, arm.matrix_world
     frames, counts = [], Counter()
     probe = rear_shoe_probe(scene) if exercise_id == "bulgarian-split-squat" else None
+    hand_support = palm_probe(scene, exercise_id) if exercise_id in HAND_SUPPORT_IDS else None
+    shaft = None
+    if exercise_id in STRAIGHT_BAR_IDS:
+        shaft = scene.objects["EQ_CableBar" if exercise_id == "cable-curl" else "EQ_Barbell_Shaft"]
     for frame in range(scene.frame_start, scene.frame_end + 1):
         scene.frame_set(frame)
         lateral = (world @ bones["upperleg01.L"].head - world @ bones["upperleg01.R"].head).normalized()
-        hands = {side: hand_pose(bones, world, side) for side in "LR"}
+        center = shaft.matrix_world.translation if shaft is not None else None
+        hands = {side: hand_pose(bones, world, side, center) for side in "LR"}
         legs = {side: leg_pose(arm, side, lateral) for side in "LR"}
         warnings = []
         for side in "LR":
@@ -136,12 +192,22 @@ def inspect(scene, exercise_id):
                 warnings.append(f"{side}:fingers_extended_in_grip")
             if exercise_id in CURL_IDS and hand["palm_toward_curl_deg"] is not None and hand["palm_toward_curl_deg"] > 90.0:
                 warnings.append(f"{side}:palm_facing_away_from_curl")
+            if center is not None and hand["thumb_tip_to_shaft_axis_mm"] > 45.0:
+                warnings.append(f"{side}:thumb_away_from_shaft")
             if exercise_id == "bird-dog" and leg["ankle_m"][2] > 0.18 and (leg["ankle_roll_deg"] or 0) > 35.0:
                 warnings.append(f"{side}:raised_ankle_roll")
-        counts.update(warnings)
         row = dict(frame=frame, hands=hands, legs=legs, warnings=warnings)
+        if hand_support is not None:
+            row["palm_vertical_gap_mm"] = palm_gaps(hand_support, bones, world)
+            reference = (frame - scene.frame_start) / (scene.frame_end - scene.frame_start) * 107 + 1
+            planted = exercise_id != "plyo-pushup" or reference <= 46 or reference >= 58
+            row["palms_expected_planted"] = planted
+            if planted:
+                warnings.extend(f"{side}:palm_off_support" for side, gap in row["palm_vertical_gap_mm"].items()
+                                if gap is None or gap > 12.0)
         if probe is not None:
             row["rear_shoe_vertical_gap_mm"] = rear_shoe_gap(probe)
+        counts.update(warnings)
         frames.append(row)
     return dict(exercise_id=exercise_id, samples=len(frames), warnings=dict(counts), frames=frames)
 
