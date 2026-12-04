@@ -8,8 +8,9 @@ from mathutils import Vector
 FLEXION_SIGN = {"L": 1.0, "R": -1.0}
 
 
-def curl_fingers(rig, deg, thumb_deg):
-    for side, sign in FLEXION_SIGN.items():
+def curl_fingers(rig, deg, thumb_deg, sides="LR"):
+    for side in sides:
+        sign = FLEXION_SIGN[side]
         for finger in range(1, 6):
             angle = math.radians(sign * (thumb_deg if finger == 1 else deg))
             for joint in range(1, 4):

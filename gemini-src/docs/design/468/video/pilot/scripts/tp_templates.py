@@ -1128,6 +1128,8 @@ def build_rows_and_kickback(rig, props, spec):
                 rig.keyframe_all(frame, extra)
         else:
             # Két talp a padlón, az ellenoldali tenyér a padon. A pad a térdek mozgásterén kívül áll.
+            from tp_floor_support import bench_hand
+
             bench = props.build_bench(incline_deg=0.0, center_y=-0.15, bench_h=0.45)
             bench.location.x = -0.25
             extra.append(props.build_dumbbell("EQ_Dumbbell.L", parent=rig.hand_rot["L"]))
@@ -1139,8 +1141,7 @@ def build_rows_and_kickback(rig, props, spec):
             rig.foot_t["R"].location = (0.04, 0.16, az)
             rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0, -1, 0), (0, 0, 1))
             rig.pole["knee.R"].location = (0.05, -0.55, 0.48)
-            rig.hand_t["R"].location = (-0.20, -0.44, 0.48)
-            rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+            bench_hand(rig, "R", (-0.20, -0.44), 0.45)
             rig.pole["elbow.R"].location = (-0.20, -0.24, 0.76)
 
             for frame, u, _ in _rep_timeline(P):

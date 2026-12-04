@@ -114,6 +114,12 @@ def flat_hand(rig, s, fdir=(0.0, -1.0, 0.0), surface_z=0.0, xy=None):
     return g
 
 
+def bench_hand(rig, side, xy, surface_z):
+    """Set only the supporting hand flat; the opposite hand keeps its equipment grip."""
+    curl_symmetric(rig, FINGER_DEG, THUMB_DEG, sides=side)
+    flat_hand(rig, side, xy=xy, surface_z=surface_z)
+
+
 def wrist_of(rig, s):
     """A csukló (IK-cél) a beállított fogáspontból és kézforgatásból."""
     return rig.hand_t[s].location - rig.hand_rot[s].rotation_euler.to_matrix() @ rig.palm_off[s]
