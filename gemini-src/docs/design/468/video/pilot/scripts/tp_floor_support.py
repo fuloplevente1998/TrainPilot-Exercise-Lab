@@ -22,6 +22,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 import tp_limbs
+from tp_hand_pose import curl_fingers as curl_symmetric
 from tp_templates import _alternate_timeline, _lerp, _rep_timeline
 
 FLAT_PALM = (0.0, 0.0, 1.0)  # lásd a modul leírását: ez a tenyér-lefelé helyzet
@@ -83,20 +84,6 @@ def _rest(rig):
     }
     rig._fs_rest = c
     return c
-
-
-def curl_symmetric(rig, deg, thumb_deg):
-    """Ujjhajlítás mindkét kézen azonos irányban. A rig.curl_fingers azonos előjelű X-forgatása a tükrözött jobb
-    kézen nyújt (mérve: +20° a bal középső ujjbegyét 38 mm-rel a tenyér felé, a jobbét 28 mm-rel kifelé vitte),
-    ezért itt a jobb oldal ellentétes előjelet kap."""
-    for s, sg in (("L", 1.0), ("R", -1.0)):
-        for f in range(1, 6):
-            for j in range(1, 4):
-                n = f"finger{f}-{j}.{s}"
-                if n in rig.arm.pose.bones:
-                    pb = rig.arm.pose.bones[n]
-                    pb.rotation_mode = "XYZ"
-                    pb.rotation_euler = (math.radians(sg * (thumb_deg if f == 1 else deg)), 0.0, 0.0)
 
 
 def prep(rig):

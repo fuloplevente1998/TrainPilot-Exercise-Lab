@@ -310,7 +310,8 @@ def build_bird_dog(rig, props, spec):
     flat_rot = {s: rig.hand_rot[s].rotation_euler.copy() for s in "LR"}
     reach_rot = {s: rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (sx, 0.0, 0.0)) for s, sx in (("L", 1.0), ("R", -1.0))}
     foot_flat = {s: rig.foot_t[s].rotation_euler.copy() for s in "LR"}
-    foot_ext = {s: rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0)) for s in "LR"}
+    # Knee to ankle points back at full reach. Toes point down and the sole faces back.
+    foot_ext = {s: rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, -1.0, 0.0)).to_quaternion() for s in "LR"}
     for frame, uL, uR in _alternate_timeline(P):
         rig.scn.frame_set(frame)
         rig.reset_pose()
@@ -327,11 +328,12 @@ def build_bird_dog(rig, props, spec):
             rig.hand_rot[s].rotation_euler = flat_rot[s] if ua < 0.5 else reach_rot[s]
             elbows[s] = Vector((sx * 0.2, 1.0, 0.3)).normalized() if ua < 0.5 else Vector((sx * 0.3, 0.0, -1.0))
             # láb: térdelés → hátra nyújtva csípőmagasságban
-            back = hips[s] + Vector((0.0, c["leg"] * 0.975, 0.0))
+            back = hips[s] + Vector((0.0, c["leg"] * 0.99, 0.0))
             back.x = sx * 0.12
             arcf = Vector((0.0, 0.0, 0.10 * math.sin(math.pi * ul)))
             rig.foot_t[s].location = F0[s].lerp(back, ul) + arcf
-            rig.foot_t[s].rotation_euler = foot_flat[s] if ul < 0.5 else foot_ext[s]
+            rotation = foot_flat[s].to_quaternion().slerp(foot_ext[s], ul)
+            rig.foot_t[s].rotation_euler = rotation.to_euler("XYZ", foot_flat[s])
             if ul < 0.05:
                 rig.ground_foot(s)
                 knees[s] = K0[s] - (hips[s] + rig.foot_t[s].location) * 0.5

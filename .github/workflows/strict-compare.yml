@@ -14,6 +14,9 @@ on:
       diag:
         description: "true: átfedés-diagnosztika (tools/overlap_diag.py) is"
         default: "false"
+      anatomy:
+        description: "true: képkockánkénti anatómiai adatok a Gemini-jelenetekről"
+        default: "false"
 concurrency:
   group: strict-compare-${{ github.ref }}
   cancel-in-progress: true
@@ -111,6 +114,7 @@ jobs:
           IDS: ${{ matrix.ids }}
           CHARACTER: ${{ inputs.character || 'textured' }}
           DIAG: ${{ inputs.diag || 'false' }}
+          ANATOMY: ${{ inputs.anatomy || 'false' }}
         run: |
           set +e; set -uo pipefail
           B=/tmp/blender-4.3.2/blender
@@ -142,6 +146,12 @@ jobs:
               timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/strict_qa.py -- "$J" > "$OUT/$VARIANT--$ID.qa.log" 2>&1 || true
               if [ "$DIAG" = true ]; then
                 timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/overlap_diag.py -- "$OUT/$VARIANT--$ID.diag" > "$OUT/$VARIANT--$ID.diag.log" 2>&1 || true
+              fi
+              if [ "$ANATOMY" = true ] && [ "$VARIANT" = gemini ]; then
+                mkdir -p "$OUT/anatomy"
+                timeout 1800 "$B" -b "$S" --python-exit-code 1 --python tools/anatomy_diagnostics.py -- \
+                  "$ID" "$OUT/anatomy/$ID.json" > "$OUT/anatomy/$ID.log" 2>&1 ||
+                  printf '{"exercise_id":"%s","status":"ERROR"}\n' "$ID" > "$OUT/anatomy/$ID.json"
               fi
             fi
             [ -s "$J" ] || printf '{"verdict":"ERROR","reason":"build_or_qa_failed"}\n' > "$J"

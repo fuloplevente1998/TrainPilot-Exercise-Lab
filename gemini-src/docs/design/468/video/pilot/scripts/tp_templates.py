@@ -12,6 +12,7 @@ from tp_pose_targets import forearm_grip, joint_position
 import tp_support
 import tp_band
 import tp_cables
+from tp_hand_pose import keyframe_bar_curl
 
 
 def _rep_timeline(P):
@@ -885,7 +886,7 @@ def build_curl(rig, props, spec):
         for s in ("L", "R"):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
-    rig.curl_fingers(deg=68.0, thumb_deg=52.0)
+    rig.curl_fingers(deg=68.0, thumb_deg=-52.0 if sub == "barbell" else 52.0)
 
     if tpl == "curl-free":
         for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -939,7 +940,10 @@ def build_curl(rig, props, spec):
                 rig.hand_t[s].location = (hx, hy, hz)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fdir, pdir)
                 rig.pole[f"elbow.{s}"].location = (sx * 0.26, 0.24, 1.14)
-            rig.keyframe_all(frame, extra)
+            if sub == "barbell":
+                keyframe_bar_curl(rig, frame, extra)
+            else:
+                rig.keyframe_all(frame, extra)
 
     else:  # curl-supported (concentration, preacher)
         for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -1791,7 +1795,7 @@ def build_cable_and_band(rig, props, spec):
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
     else:
         from tp_floor_support import curl_symmetric
-        curl_symmetric(rig, deg=66.0, thumb_deg=52.0)
+        curl_symmetric(rig, deg=66.0, thumb_deg=-52.0 if sub == "cable_curl" else 52.0)
 
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)
@@ -1932,7 +1936,10 @@ def build_cable_and_band(rig, props, spec):
             tp_band.update_all(band_segs, anchors, {k: rig.hand_t[k].location for k in ("L", "R")})
         elif handle_obj is not None and not isinstance(handle_obj, list):
             handle_obj.location = (rig.hand_t["L"].location + rig.hand_t["R"].location) / 2.0
-        rig.keyframe_all(frame, extra)
+        if sub == "cable_curl":
+            keyframe_bar_curl(rig, frame, extra)
+        else:
+            rig.keyframe_all(frame, extra)
         if band_segs and frame <= rig.scn.frame_end:
             bpy.context.view_layer.update()
             tp_band.update_all(band_segs, anchors, {k: rig.hand_rot[k].location for k in ("L", "R")})
