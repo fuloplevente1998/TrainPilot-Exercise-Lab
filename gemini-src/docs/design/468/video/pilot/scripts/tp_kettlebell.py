@@ -146,7 +146,7 @@ def build_halo(rig, props, spec):
         rig.scn.frame_set(frame)
         rig.reset_pose()
         rig.set_root_transform((0.0, 0.0, 0.96))
-        rig.pose_spine_and_head(head_pitch_deg=12.0 * outward.x ** 2, head_yaw_deg=-16.0 * outward.x)
+        rig.pose_spine_and_head()
 
         # A golyó felfelé és a fejtől kifelé billen. A két fogantyúszár
         # így végig ugyanannak a kéznek az oldalán marad.
@@ -157,12 +157,16 @@ def build_halo(rig, props, spec):
         local_y = local_z.cross(local_x)
         rotation = Matrix((local_x, local_y, local_z)).transposed()
         bell.rotation_euler = rotation.to_euler("XYZ", bell.rotation_euler)
+        # A gömb kijjebb kerül, miközben az eredeti kézpálya megmarad.
+        bell.location -= 0.031 * local_z
         for side, sign in SIDES:
             # A kéz a szár felső részét fogja, távolabb a gömbtől.
             horn = Vector((sign * 0.072, 0.0, -0.014))
             grip = bell.location + rotation @ horn
+            # Az átellenes könyök a súly elölről oldalra fordulásakor kerülje a mellkast.
+            approach = max(0.0, -sign * outward.x) * math.exp(-((math.cos(angle) - 0.36) / 0.27) ** 2)
             _hand(rig, side, grip, local_y, -sign * local_x,
-                  grip + Vector((sign * 0.25, 0.04, -0.16)))
+                  grip + Vector((sign * 0.25, 0.04 - 0.28 * approach, -0.16 + 0.06 * approach)))
         # A csukló a megoldott alkar irányát követi a szárra merőleges síkban.
         rig.solve_frame([bell])
         for side, sign in SIDES:
