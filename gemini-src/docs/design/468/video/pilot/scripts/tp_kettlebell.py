@@ -140,13 +140,16 @@ def build_halo(rig, props, spec):
     _stance(rig, 0.17, 7.0)
     frames = int(spec["params"]["frames"])
     rig.scn.frame_end = frames
-    for frame in range(1, frames + 1, 2):
+    # Az utolsó képkocka külön megoldást kap, hogy a hurok előtt is zárt maradjon a fogás.
+    for frame in (*range(1, frames, 2), frames):
         angle = math.tau * (frame - 1) / frames
         outward = Vector((math.sin(angle), -math.cos(angle), 0.0))
         rig.scn.frame_set(frame)
         rig.reset_pose()
         rig.set_root_transform((0.0, 0.0, 0.96))
-        rig.pose_spine_and_head()
+        # A súly oldalt és hátul haladva teret kap az átellenes felkar mellett.
+        turn = -16.0 * outward.x * math.exp(-((math.cos(angle) + 0.18) / 0.46) ** 2)
+        rig.pose_spine_and_head(spine_yaw_deg=turn, head_yaw_deg=-turn)
 
         # A golyó felfelé és a fejtől kifelé billen. A két fogantyúszár
         # így végig ugyanannak a kéznek az oldalán marad.
