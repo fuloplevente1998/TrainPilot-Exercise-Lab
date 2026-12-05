@@ -12,6 +12,9 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import halo_mesh_diagnostics
+
 
 CURL_IDS = {"barbell-curl", "cable-curl"}
 PRESS_IDS = {"bench-press", "close-grip-bench", "incline-bench-press", "barbell-floor-press", "barbell-overhead-press"}
@@ -195,6 +198,7 @@ def inspect(scene, exercise_id):
     bones, world = arm.pose.bones, arm.matrix_world
     frames, counts = [], Counter()
     probe = rear_shoe_probe(scene) if exercise_id == "bulgarian-split-squat" else None
+    halo_probe = halo_mesh_diagnostics.probe(scene) if exercise_id == "kb-halo" else None
     hand_support = palm_probe(scene, exercise_id) if exercise_id in HAND_SUPPORT_IDS else None
     shaft = None
     if exercise_id in STRAIGHT_BAR_IDS:
@@ -227,6 +231,9 @@ def inspect(scene, exercise_id):
             if exercise_id == "bird-dog" and leg["ankle_m"][2] > 0.18 and (leg["ankle_roll_deg"] or 0) > 35.0:
                 warnings.append(f"{side}:raised_ankle_roll")
         row = dict(frame=frame, hands=hands, legs=legs, warnings=warnings)
+        if halo_probe is not None:
+            row["halo_mesh_overlaps"] = halo_mesh_diagnostics.overlaps(halo_probe)
+            warnings.extend(f"halo_overlap:{pair}" for pair in row["halo_mesh_overlaps"])
         if bell is not None:
             position = bell.matrix_world.translation.copy()
             row["kettlebell_step_mm"] = round((position - previous_bell).length * 1000, 2)
