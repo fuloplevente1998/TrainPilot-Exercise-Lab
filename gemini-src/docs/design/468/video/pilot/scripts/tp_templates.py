@@ -1166,25 +1166,31 @@ def build_rows_and_kickback(rig, props, spec):
                 rig.keyframe_all(frame, extra)
 
     elif tpl == "row-inverted":
-        # Rúd az alsó mellkas fölött (nem a váll fölött), hogy a felkar a rúd mögé mehessen.
-        props.build_rack_and_bar(bar_z=0.92, width=1.18, y_pos=-0.36)
+        heel_y = -1.16
+        bar_y, bar_z = -0.095, 0.90
+        heel_to_hip = 0.92
+        props.build_rack_and_bar(bar_z=bar_z, width=1.18, y_pos=bar_y)
         rig.curl_fingers(deg=68.0, thumb_deg=55.0)
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            rig.hand_t[s].location = (sx * 0.28, -0.36, 0.92)
+            rig.hand_t[s].location = (sx * 0.28, bar_y, bar_z)
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
-            rig.foot_t[s].location = (sx * 0.14, -1.16, az)
+            rig.foot_t[s].location = (sx * 0.14, heel_y, az)
             rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, (0.0, -0.5, 0.86), (0.0, 0.86, 0.5))
-            rig.pole[f"knee.{s}"].location = (sx * 0.16, -0.82, 0.34)
+            rig.pole[f"knee.{s}"].location = (sx * 0.14, -0.72, 0.8)
 
         for frame, u, _ in _rep_timeline(P):
             rig.scn.frame_set(frame)
             rig.reset_pose()
-            hip_z = _lerp(0.28, 0.48, u)  # a mellkas a rúd alatt áll meg (korábban átment rajta)
-            pitch = _lerp(-64.0, -48.0, u)
-            rig.set_root_transform((0.0, -0.46, hip_z), pitch_deg=pitch)
-            rig.pose_spine_and_head(head_pitch_deg=-16.0, scap_retract_deg=10.0 * u)
+            # A nyújtott test a rögzített saroktámasz körül fordul.
+            angle = _lerp(10.0, 26.0, u)
+            slope = math.radians(angle)
+            hip_z = az + heel_to_hip * math.sin(slope)
+            rig.set_root_transform(
+                (0.0, heel_y + heel_to_hip * math.cos(slope), hip_z), pitch_deg=angle - 90.0
+            )
+            rig.pose_spine_and_head(head_pitch_deg=-6.0, scap_retract_deg=8.0 * u)
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                rig.pole[f"elbow.{s}"].location = (sx * 0.36, -0.10, hip_z - 0.12)
+                rig.pole[f"elbow.{s}"].location = (sx * 0.34, -0.34, hip_z + 0.16)
             rig.keyframe_all(frame, extra)
 
     rig.smooth_fcurves(extra)
