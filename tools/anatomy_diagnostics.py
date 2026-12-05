@@ -22,6 +22,7 @@ PUSHUP_IDS = {"pushup", "close-pushup", "diamond-pushup", "incline-pushup", "dec
 ONE_HAND_SUPPORT_IDS = {"one-arm-row", "db-triceps-kickback", "side-plank"}
 PAD_SUPPORT_IDS = {"incline-pushup", "bench-dip", "one-arm-row", "db-triceps-kickback"}
 HAND_SUPPORT_IDS = PUSHUP_IDS | ONE_HAND_SUPPORT_IDS | PAD_SUPPORT_IDS | {"plank", "mountain-climber"}
+KETTLEBELL_IDS = {"kb-halo", "kb-swing", "kb-deadlift"}
 FLEXION_SIGN = {"L": 1, "R": -1}
 FRONT = Vector((0.0, -1.0, 0.0))
 UP = Vector((0.0, 0.0, 1.0))
@@ -43,6 +44,7 @@ def projected(vector, axis):
 def hand_pose(bones, world, side, shaft_center):
     wrist = world @ bones[f"wrist.{side}"].head
     elbow = world @ bones[f"lowerarm01.{side}"].head
+    shoulder = world @ bones[f"upperarm01.{side}"].head
     fingers = (world @ bones[f"finger3-1.{side}"].head - wrist).normalized()
     across = world @ bones[f"finger2-1.{side}"].head - world @ bones[f"finger5-1.{side}"].head
     palm = fingers.cross(projected(across, fingers)).normalized() * (-1 if side == "L" else 1)
@@ -67,6 +69,7 @@ def hand_pose(bones, world, side, shaft_center):
     curl_plane_normal = Vector((0.0, forearm.z, -forearm.y))
     return {
         "signed_finger_flexion_deg": flexion,
+        "elbow_flexion_deg": degrees(elbow - shoulder, forearm),
         "wrist_to_forearm_deg": degrees(fingers, forearm),
         "palm_direction": vector_data(palm),
         "palm_toward_curl_deg": degrees(palm, curl_plane_normal) if curl_plane_normal.length > 1e-6 else None,
@@ -99,6 +102,21 @@ def leg_pose(arm, side, lateral):
         "sole_direction": vector_data(-instep),
         "ankle_m": vector_data(ankle),
         "knee_m": vector_data(knee),
+    }
+
+
+def kettlebell_grip(scene, bones, world, handle, axis_index, side):
+    matrix = handle.matrix_world
+    center = matrix.translation
+    axis = matrix.to_3x3().col[axis_index].normalized()
+    goal = scene.objects[f"CT_HandRot.{side}"].matrix_world.translation
+    fingertips = {}
+    for finger in range(1, 6):
+        tip = world @ bones[f"finger{finger}-3.{side}"].tail
+        fingertips[str(finger)] = round(projected(tip - center, axis).length * 1000, 2)
+    return {
+        "target_to_handle_axis_mm": round(projected(goal - center, axis).length * 1000, 2),
+        "fingertips_to_handle_axis_mm": fingertips,
     }
 
 
@@ -181,10 +199,13 @@ def inspect(scene, exercise_id):
     shaft = None
     if exercise_id in STRAIGHT_BAR_IDS:
         shaft = scene.objects["EQ_CableBar" if exercise_id == "cable-curl" else "EQ_Barbell_Shaft"]
-    halo = scene.objects["EQ_Kettlebell.C"] if exercise_id == "kb-halo" else None
-    if halo is not None:
+    bell = scene.objects["EQ_Kettlebell.C"] if exercise_id in KETTLEBELL_IDS else None
+    if bell is not None:
+        handle_axis = 2 if exercise_id == "kb-halo" else 0
+        handles = {side: scene.objects[f"{bell.name}_HornSide.{side}" if exercise_id == "kb-halo"
+                                      else f"{bell.name}_HornTop"] for side in "LR"}
         scene.frame_set(scene.frame_end)
-        previous_halo = halo.matrix_world.translation.copy()
+        previous_bell = bell.matrix_world.translation.copy()
     for frame in range(scene.frame_start, scene.frame_end + 1):
         scene.frame_set(frame)
         lateral = (world @ bones["upperleg01.L"].head - world @ bones["upperleg01.R"].head).normalized()
@@ -206,10 +227,12 @@ def inspect(scene, exercise_id):
             if exercise_id == "bird-dog" and leg["ankle_m"][2] > 0.18 and (leg["ankle_roll_deg"] or 0) > 35.0:
                 warnings.append(f"{side}:raised_ankle_roll")
         row = dict(frame=frame, hands=hands, legs=legs, warnings=warnings)
-        if halo is not None:
-            position = halo.matrix_world.translation.copy()
-            row["kettlebell_step_mm"] = round((position - previous_halo).length * 1000, 2)
-            previous_halo = position
+        if bell is not None:
+            position = bell.matrix_world.translation.copy()
+            row["kettlebell_step_mm"] = round((position - previous_bell).length * 1000, 2)
+            row["kettlebell_grips"] = {side: kettlebell_grip(scene, bones, world, handles[side], handle_axis, side)
+                                       for side in "LR"}
+            previous_bell = position
         if hand_support is not None:
             row["palm_vertical_gap_mm"] = palm_gaps(hand_support, bones, world)
             reference = (frame - scene.frame_start) / (scene.frame_end - scene.frame_start) * 107 + 1

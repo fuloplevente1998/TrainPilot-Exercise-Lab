@@ -441,6 +441,7 @@ OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("
 for _key, _fn in ((("press-overhead", "kb_press"), "build_press"),
                   (("kb-ballistic", "clean"), "build_clean"),
                   (("kb-ballistic", "swing"), "build_swing"),
+                  (("kb-halo", "halo"), "build_halo"),
                   (("hinge-free", "kb_deadlift"), "build_deadlift"),
                   (("squat-free", "kb_goblet"), "build_goblet")):
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_kettlebell"), fn)(rig, props, spec))(_fn)
