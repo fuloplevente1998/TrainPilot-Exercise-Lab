@@ -2,6 +2,17 @@
 
 Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `f6ad118f14b2a5466216c46542eb3fcd5546607f`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
 
+## A 140 klipes újraellenőrzés utáni javítási kör
+
+A texturált pilot 840 kontaktlap-kockáján 61 OK, 54 javítandó, 21 bizonytalan és 4 súlyos besorolás született. Ez a besorolás a `9f4a839` alapállapoté. A lentiek célzott javítások, az összesített vizuális számok újramérése nyitott. [Alap kontaktlapfutás](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47467894918)
+
+- `seated-cable-row` · Stabil törzs, a csigafogantyú az alsó bordákhoz érkezik, a talp a láblemez felületéhez igazodik. Könyökhajlítás az első kockán 74,26° → 19,77°, a 44. kockán 80,34° → 104,50°. Helyi strict QA **PASS**, fogási rés 14,9 mm.
+- `single-leg-db-rdl` · Magasabban maradó medence, közel nyújtott hátsó láb és lazán nyújtott kar. A 44. kockán a támasztérd 87,19° → 30,22°, a hátsó térd 91,78° → 21,99°, a súlyt fogó kar könyöke 80,92° → 22,79°. Helyi strict QA **PASS**, fogási rés 14,8 mm.
+- `inverted-row` · A rögzített sarok körüli testfordítás első próbája a rúd magasságában a nyakat és az állat metszette. A teljes megoldás 36 képkockán jelzett rúdátfedést, ezért a próbapóz kikerült. A következő próbán a rúd a fej helyett az alsó mellkas fölé kerüljön, és a csúcspózt oldalnézetből ellenőrizzük.
+- `kb-halo` · A megemelt és kitágított ív **60/96** testmetszéses kockát és 35,8 mm fogási rést adott. Az előrébb vezetett átellenes könyök **28/96** testmetszéses kockát adott, de a fogási rés 73,7 mm lett. Mindkét próba FAIL, a korábbi PASS-pálya maradt az ágon. A kar–fej metszés továbbra is nyitott.
+
+Érintett sablonok a `tp_benches.py` és a `tp_templates.py`. A render, a kontaktlap és a teljes GitHub-regresszió külön futással ellenőrizendő. A következő kör sorrendje a fordított evezés, a halo, majd a javítandó klipek közül a közös fogáshibák.
+
 ## Halo – ütközés részjavítása
 
 - A 96 képkockára futó hálómérés a felkart, az alkart, a kezet, a fejet, a törzset, a hajat és a kettlebell részeit vizsgálja. Az eredeti klipen 69 kockán talált metszést. A 15-15 kockás kezdeti kar–fej találatot a pontosított csoportosítás felkar–fej metszésnek mutatta.

@@ -452,7 +452,7 @@ def build_cable_crunch(rig, props, spec):
 # ------------------------------------------------------------------------------
 # Ülő csigás gépek. Lehúzó: a comb a térdrögzítő párna alatt, fent teljesen nyújtott kar (a rúd a váll fölött a
 # karhossz ~93 %-án), lent a rúd a felső mellkas előtt. Evezőgép: az ülés hátrébb, a talp a torony előtti ferde
-# lábtámaszon (enyhén hajlított térd), előrenyúlásból (törzs ~16° előre, nyújtott kar) a hasig húz (törzs ~függőleges).
+# lábtámaszon (enyhén hajlított térd), enyhén előredöntött, rögzített törzzsel húz az alsó bordákhoz.
 # ------------------------------------------------------------------------------
 def build_cable_seated(rig, props, spec):
     P = spec.get("params", {})
@@ -483,7 +483,6 @@ def build_cable_seated(rig, props, spec):
     else:
         # ferde lábtámasz (a talp síkja ~70°-ban), a torony előtt, a vázhoz kötve
         fy = -0.62
-        fpn = Vector((0.0, math.cos(math.radians(70.0)), math.sin(math.radians(70.0)) * 0.0 + 0.34)).normalized()
         fpn = Vector((0.0, 0.94, 0.34)).normalized()  # a támasz felülete a test felé-fel
         foot_c = Vector((0.0, fy, 0.24))
         fr = props.box("EQ_RowFootRest", (0.50, 0.04, 0.30), loc=foot_c, mat_key="steel")
@@ -493,15 +492,18 @@ def build_cable_seated(rig, props, spec):
         if toe_d.z < 0:
             toe_d = -toe_d
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            A = foot_c + Vector((sx * 0.14, 0.0, 0.0)) + fpn * (ANKLE_H + 0.022) - toe_d * 0.03
+            foot_rotation = rig.foot_euler_for_dirs(s, toe_d, fpn)
+            rotation = foot_rotation.to_matrix()
+            sole = min((rotation @ point).dot(fpn) for point in rig.foot_rest[s])
+            A = foot_c + Vector((sx * 0.14, 0.0, 0.0)) + fpn * (0.023 - sole) - toe_d * 0.03
             rig.foot_t[s].location = A
-            rig.foot_t[s].rotation_euler = rig.foot_euler_for_dirs(s, toe_d, fpn)
+            rig.foot_t[s].rotation_euler = foot_rotation
             rig.pole[f"knee.{s}"].location = A + Vector((sx * 0.06, 0.25, 0.55))
         knee_dir = {"L": Vector((0.0, -0.2, 1.0)), "R": Vector((0.0, -0.2, 1.0))}
 
     def pose(u):
         rig.reset_pose()
-        pitch = _lerp(4.0, -4.0, u) if lat else _lerp(16.0, -4.0, u)
+        pitch = _lerp(4.0, -4.0, u) if lat else 5.0
         rig.set_root_transform((0.0, hip_y, 0.58), pitch_deg=pitch)
         rig.pose_spine_and_head(head_pitch_deg=8.0 if lat else 0.0, scap_retract_deg=10.0 * u)
         rig.rest_body_on([pad], (0.0, 0.0, 1.0), groups=SEAT_GROUPS)
@@ -535,13 +537,17 @@ def build_cable_seated(rig, props, spec):
                 el = Vector((sx * 0.50, S.y + 0.10, g.z - 0.20))
             else:
                 gx = 0.06
-                d0 = Vector((0.0, -1.0, -0.22)).normalized()
-                start = S + d0 * (reach * 0.93)
-                belly = joint_position(rig, "spine03") + Vector((0.0, -0.20, -0.02))
-                g = start.lerp(belly, u)
-                g.x = sx * gx
                 fd, pd = (0.0, -1.0, 0.0), (-sx, 0.0, 0.0)
-                el = Vector((sx * 0.26, g.y + 0.40, g.z - 0.05))
+                offset = rig.wrist_euler_for_dirs(s, fd, pd).to_matrix() @ rig.palm_off[s]
+                shoulder = joint_position(rig, "upperarm01", s)
+                lateral = sx * gx - offset.x - shoulder.x
+                extension = math.sqrt((rig.reach[("hand", s)] * 0.98) ** 2 - lateral ** 2)
+                direction = Vector((0.0, -1.0, -0.24)).normalized()
+                start = shoulder + direction * extension + offset
+                ribs = S + Vector((0.0, -0.245, -0.20))
+                g = start.lerp(ribs, u)
+                g.x = sx * gx
+                el = Vector((sx * 0.26, g.y + 0.40, g.z - 0.13))
             rig.hand_t[s].location = g
             rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, fd, pd)
             rig.pole[f"elbow.{s}"].location = el

@@ -1301,7 +1301,12 @@ def build_squat_and_hinge(rig, props, spec):
                 hip_z = _lerp(0.96, 0.72, u)
                 hip_y = _lerp(0.0, 0.22, u)
                 pitch = _lerp(3.0, 54.0, u)
-            else:  # rdl, stiff_leg, db_rdl, single_leg_rdl
+            elif sub == "single_leg_rdl":
+                hip_x = -0.15
+                hip_z = _lerp(0.956, 0.995, u)
+                hip_y = _lerp(0.02, 0.13, u)
+                pitch = _lerp(3.0, 76.0, u)
+            else:  # rdl, stiff_leg, db_rdl
                 hip_z = _lerp(0.96, 0.76, u)
                 hip_y = _lerp(0.0, 0.22, u)
                 pitch = _lerp(3.0, 62.0, u)
@@ -1318,10 +1323,15 @@ def build_squat_and_hinge(rig, props, spec):
             rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, -1.0, 0.0), (0.0, 0.0, 1.0))
             rig.pole["knee.L"].location = (0.14, -0.45, _lerp(0.48, 0.44, u))
         elif sub == "single_leg_rdl":
-            rig.foot_t["L"].location = (0.16, _lerp(0.05, 0.78, u), _lerp(az, 0.76, u))
-            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
-            rig.ground_foot("L")  # lábujjon álló láb: boka a talp-padló érintés magasságában
-            rig.pole["knee.L"].location = (0.17, _lerp(-0.20, 0.42, u), _lerp(0.48, 0.78, u))
+            hip = joint_position(rig, "upperleg01", "L")
+            angle = math.radians(_lerp(13.0, pitch, u))
+            leg = Vector((0.0, math.sin(angle), -math.cos(angle)))
+            knee_forward = Vector((0.0, -math.cos(angle), -math.sin(angle)))
+            rig.foot_t["L"].location = hip + leg * (rig.reach[("foot", "L")] * 0.978)
+            rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", knee_forward, -leg)
+            rig.ground_foot("L")
+            rig.pole["knee.L"].location = hip + leg * 0.44 + knee_forward * 0.40
+            rig.pole["knee.R"].location.x = -0.19
 
         # Eszköz és kéz elhelyezése
         sh_z = hip_z + 0.46 * math.cos(math.radians(pitch))
@@ -1395,12 +1405,18 @@ def build_squat_and_hinge(rig, props, spec):
                 rig.pole[f"elbow.{s}"].location = (sx * 0.24, sh_y - 0.30, sh_z - 0.14)
         elif sub in ("db_squat", "db_rdl", "single_leg_rdl"):
             for s, sx in (("L", 1.0), ("R", -1.0)):
-                if sub == "single_leg_rdl" and s == "R":
-                    rig.hand_t[s].location = (sx * 0.24, sh_y, sh_z - 0.22)
+                rotation = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
+                rig.hand_rot[s].rotation_euler = rotation
+                if sub == "single_leg_rdl":
+                    shoulder = joint_position(rig, "upperarm01", s)
+                    drop = rig.reach[("hand", s)] * 0.98
+                    down = Vector((sx * 0.065, -0.025, -drop)).normalized()
+                    palm = rotation.to_matrix() @ rig.palm_off[s]
+                    rig.hand_t[s].location = shoulder + down * drop + palm
+                    rig.pole[f"elbow.{s}"].location = shoulder + Vector((sx * 0.10, 0.35, -0.23))
                 else:
                     rig.hand_t[s].location = (sx * 0.24, sh_y - 0.12, sh_z - 0.50)
-                rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, -1.0), (-sx, 0.0, 0.0))
-                rig.pole[f"elbow.{s}"].location = (sx * 0.28, sh_y + 0.25, sh_z - 0.24)
+                    rig.pole[f"elbow.{s}"].location = (sx * 0.28, sh_y + 0.25, sh_z - 0.24)
         elif sub == "prisoner_squat":
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.hand_t[s].location = (sx * 0.12, sh_y + 0.06, sh_z + 0.22)
