@@ -153,8 +153,15 @@ def build_halo(rig, props, spec):
 
         # A golyó felfelé és a fejtől kifelé billen. A két fogantyúszár
         # így végig ugyanannak a kéznek az oldalán marad.
-        height = 1.57 - 0.04 * math.cos(angle)
-        bell.location = (0.18 * outward.x, -0.035 + 0.20 * outward.y, height)
+        around_side = outward.x ** 4
+        height = 1.57 - 0.04 * math.cos(angle) - 0.045 * around_side
+        # Az arc előtt nagyobb a távolság, oldalt lejjebb kerül a kétkezes fogás.
+        front_clearance = 0.065 * max(0.0, math.cos(angle)) ** 6
+        bell.location = (
+            0.18 * outward.x,
+            -0.035 + 0.20 * outward.y - front_clearance - 0.038 * around_side,
+            height,
+        )
         local_z = -(UP + 1.15 * outward).normalized()
         local_x = (Vector((1.0, 0.0, 0.0)) - local_z.x * local_z).normalized()
         local_y = local_z.cross(local_x)
@@ -168,8 +175,14 @@ def build_halo(rig, props, spec):
             grip = bell.location + rotation @ horn
             # Az átellenes könyök a súly elölről oldalra fordulásakor kerülje a mellkast.
             approach = max(0.0, -sign * outward.x) * math.exp(-((math.cos(angle) - 0.36) / 0.27) ** 2)
-            _hand(rig, side, grip, local_y, -sign * local_x,
-                  grip + Vector((sign * 0.25, 0.04 - 0.28 * approach, -0.16 + 0.06 * approach)))
+            pole = grip + Vector((sign * 0.25, 0.04 - 0.28 * approach, -0.16 + 0.06 * approach))
+            crossing = max(0.0, -sign * outward.x) ** 4
+            if crossing > 0.0001:
+                shoulder = joint_position(rig, "upperarm01", side)
+                axis = (grip - shoulder).normalized()
+                elbow_turn = Matrix.Rotation(math.radians(sign * 25 * crossing), 3, axis)
+                pole = shoulder + elbow_turn @ (pole - shoulder)
+            _hand(rig, side, grip, local_y, -sign * local_x, pole)
         # A csukló a megoldott alkar irányát követi a szárra merőleges síkban.
         rig.solve_frame([bell])
         for side, sign in SIDES:
