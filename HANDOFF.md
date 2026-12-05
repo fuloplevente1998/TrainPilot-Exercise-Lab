@@ -1,8 +1,17 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `f9b83cb76e53f0e565adb659e310eb72c1ea88db`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
+Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `478c85d3f9972dec7dab724a68932118b99ab81e`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
 
-## Legutóbbi javítások
+## Legutóbbi javítások – kettlebell
+
+- `kb-swing` · A súly pályája a tényleges karhosszhoz igazodik. A 34–51. képkockán a könyökhajlítás mindkét kart együtt számolva 88,99–103,85°-ról 21,92–29,50°-ra csökkent. A kontaktlapon a hátulról induló csípőmozgás és a felső hosszú kar elkülönül.
+- `kb-deadlift` · A csípő magasabbról és hátrébbról indul. Az első kockán a bal térdhajlítás 106,07° → 70,36°, a bal könyökhajlítás 23,56° → 22,29°. A súly alja a kezdőkockán 0,00 mm-re van a padlótól.
+- `kb-halo` · Alacsonyabb íven fordul a súly, a két kézcél a saját fogantyúszárát követi. A kézcélok legnagyobb eltérése a megfelelő szár tengelyétől 168,66 → 10,96 mm. A hurokhatáron a súly elmozdulása 5,09 → 8,09 mm. A vizuális és anatómiai vizsgálat szerint a fogáson még van részlethiba. A 960 ujjhegy-mérésből 16 kisebb a 15 mm-es szársugárnál.
+- A célzott kör **6/6 PASS**, a teljes regresszió **140/140 → 140/140 PASS**, 137 egyező nyers kliperedménnyel és 0 kieséssel. A lebegéskapu 41/41, a többi kapu egyenként 140/140. Szemmel ellenőriztem a három módosított klip és a goblet guggolás kontrolljának hat mintakockáját. A helyi H.264-próbák 24 fps mellett 96, 108 és 108 képkockásak, mind dekódolható. A készülékes ellenőrzés még nyitott. [Célzott QA és nyers anatómiai adatok](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47458776326) · [Teljes QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47459169979) · [Kontaktlapok](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47458776186)
+
+A kör érintett fájljai a `tp_kettlebell.py`, `tp_templates_fix.py` és a `tools/anatomy_diagnostics.py`.
+
+## Előző javítások – rúdfogás és tenyértámasz
 
 - Hét rúdfogás változott. A fekvenyomás négy változata, a fej fölé nyomás és a két bicepszhajlítás ujjai hosszuktól függő hajlítást kaptak. A fekvenyomás felső mintapózában, az 53. képkockán a bal mutatóujj hegye 39,37 helyett 23,36 mm-re, a középső ujj hegye 34,72 helyett 25,07 mm-re van a rúd tengelyétől. A hüvelykujj egész klipen 23,32–24,41 mm között marad.
 - A hegymászó mindkét tenyere végig 2,24 mm-re van a padlótól, a korábbi legnagyobb rés 18,66 mm volt. A padon tolódzkodásnál a szélesebb párna és a korrigált kartartás után mindkét tenyér a párna fölé kerül. A teljes ciklusban 1,74–3,47 mm a tenyérrés.
