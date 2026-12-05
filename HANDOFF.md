@@ -1,8 +1,17 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot 2026-12-04. Az anatómiai Blender-pilot a **`codex/anatomy-studio-pilot`** ágon szünetel. A legutóbbi célzott futás kódja `e2aaccabfbae8d2bd2f542c5dddc9885ce2f0923`. A korábbi edzői csomagok eredményei az átadó végén olvashatók.
+Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `f9b83cb76e53f0e565adb659e310eb72c1ea88db`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
 
-## Blender-pilot átadása
+## Legutóbbi javítások
+
+- Hét rúdfogás változott. A fekvenyomás négy változata, a fej fölé nyomás és a két bicepszhajlítás ujjai hosszuktól függő hajlítást kaptak. A fekvenyomás mélyebb mintapózában, az 53. képkockán a bal mutatóujj hegye 38,8 helyett 23,36 mm-re, a középső ujj hegye 34,8 helyett 25,07 mm-re van a rúd tengelyétől. A hüvelykujj egész klipen 23,32–24,41 mm között marad.
+- A hegymászó mindkét tenyere végig 2,24 mm-re van a padlótól, a korábbi legnagyobb rés 18,66 mm volt. A padon tolódzkodásnál a szélesebb párna és a korrigált kartartás után mindkét tenyér a párna fölé kerül. A teljes ciklusban 1,74–3,47 mm a tenyérrés.
+- A `kb-halo` utolsó és első képkockája között 102,04 mm-ről 5,09 mm-re csökkent a súly elmozdulása. A cikluson belüli legnagyobb lépés 132,59 mm helyett 17,55 mm. A helyi 96 képkockás próbavideó H.264, 24 fps és végig dekódolható. A javítás a hurokra vonatkozik. A fej körüli pálya magassága és a kétkezes fogás további vizuális ellenőrzést igényel.
+- Célzott QA **11/11 PASS**, 1116 kocka anatómiai méréssel. A teljes geometriai QA **140/140 → 140/140 PASS**, kieső klip nélkül. A lebegéskapu 41/41, a többi kapu egyenként 140/140. A QA-kód és a küszöbök változatlanok. Az új kontaktlapokon mind a tíz módosított klip és az elöl guggolás kontrolljának hat mintakockáját ellenőriztem. Az elkészült teljes próbavideó a halo. [Célzott QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47452603748) · [Teljes QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47453039284) · [Kontaktlapok](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47452603896)
+
+A kör érintett fájljai a `tp_benches.py`, `tp_floor_hold.py`, `tp_hand_pose.py`, `tp_templates.py` és `tools/anatomy_diagnostics.py`. A megjelenés finomítása a gyakorlatok jóváhagyása után kerül sorra.
+
+## Első Blender-pilot
 
 - A jobb kéz ujjhajlításának tükrözését, a két bicepszhajlítás csuklóját és hét egyenes rúdfogás hüvelykujjpózát módosítottuk. Fekvenyomásnál a hüvelykujj hegye mindkét kézen 23,32–24,41 mm-re került a rúd tengelyétől. A felhasználói próba szerint a körbezáró ujjak formája továbbra is javítandó. A tengelytávolság csak a hüvelykujj helyzetét méri.
 - A sima fekvőtámasz tenyérrése 6,24–7,27 mm-ről 2,24–3,25 mm-re csökkent. A tíz fekvőtámasz-változat mért támaszfázisaiban 2,23–3,70 mm a tartomány. Az egykezes evezés és a tricepsz-kickback támasztenyere 1,74 mm-re került a padtól. A hegymászónál a jobb tenyér legfeljebb 18,66 mm-re emelkedik a padló fölé, 45 képkockán jelzett a mérés. A padon tolódzkodásnál a tenyérközép vetülete mindkét oldalon kívül esett a pad mérési területén, ezért a rés nincs megmérve.
@@ -18,9 +27,9 @@ Az alkalmazásban az öt elkészült animációs csomag korábbi, 140/140 szigor
 
 A következő Play-beküldés előtt ellenőrizendő az **Alkalmazástartalom → Helyengedélyek** nyilatkozat. A telefonos és órás kültéri GPS-követés pontos helyet kér. A Console állapota nyitott, a Google határideje 2027. január 27. [Külön Play Console issue](https://github.com/fuloplevente1998/Native-AI-Studio/issues/493)
 
-## Következő munka – külön PR 140 AI-generált videóval
+## Felfüggesztett kísérlet – 140 AI-generált videó
 
-Az AI-videók követése a Native AI Studio külön issue-jában történik. [AI-videók #494](https://github.com/fuloplevente1998/Native-AI-Studio/issues/494)
+Az AI-videós próba időigénye miatt a Blender-videók javítása folytatódik. Az AI-kísérlet terve a Native AI Studio külön issue-jában marad. [AI-videók #494](https://github.com/fuloplevente1998/Native-AI-Studio/issues/494)
 
 1. Az Exercise Lab `main` ágáról induljon külön munkaág és külön PR. A cél 140 új, AI-generált edzésvideó. A Blender-sablonok és specifikációk a mozgás leírásához szolgálnak. A végleges klipeket videógeneráló modell készíti.
 2. A katalógus 140 `exercise_id`-jához készítsünk egy-egy mozgásleírást a sablonokból és internetes videóreferenciákból. Rögzítsük az eszközt, a nézetet, a támaszokat, az indító, szélső és záró pózt, valamint a forrás URL-jét. Képkockát vagy videót generálási bemenetként csak saját vagy igazoltan erre engedélyezett anyagból adjunk át.
