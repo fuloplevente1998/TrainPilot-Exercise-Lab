@@ -170,6 +170,8 @@ def build_preacher(rig, props, spec):
 # Egykezes evezés padon támaszkodva: lépőtávú (ellenoldali láb hátul) stabil állás, egyenes hát.
 # ------------------------------------------------------------------------------
 def build_one_arm_row(rig, props, spec):
+    from tp_floor_support import bench_hand
+
     P = spec.get("params", {})
     az = rig.ankle_rest_z
     extra = []
@@ -184,8 +186,7 @@ def build_one_arm_row(rig, props, spec):
     rig.foot_t["L"].location = (0.30, 0.40, az)
     rig.foot_t["L"].rotation_euler = rig.foot_euler_for_dirs("L", (0.12, -1.0, 0.0), (0.0, 0.0, 1.0))
     rig.pole["knee.L"].location = (0.32, -0.30, 0.50)
-    rig.hand_t["R"].location = (-0.20, -0.44, 0.48)
-    rig.hand_rot["R"].rotation_euler = rig.wrist_euler_for_dirs("R", (0.0, -1.0, 0.0), (0.0, 0.0, -1.0))
+    bench_hand(rig, "R", (-0.20, -0.44), 0.45)
     rig.pole["elbow.R"].location = (-0.20, -0.24, 0.76)
     for frame, u, _ in _rep_timeline(P):
         rig.scn.frame_set(frame)
@@ -440,6 +441,7 @@ OVERRIDES[("plyometric", "plyo_pushup")] = lambda rig, props, spec: __import__("
 for _key, _fn in ((("press-overhead", "kb_press"), "build_press"),
                   (("kb-ballistic", "clean"), "build_clean"),
                   (("kb-ballistic", "swing"), "build_swing"),
+                  (("kb-halo", "halo"), "build_halo"),
                   (("hinge-free", "kb_deadlift"), "build_deadlift"),
                   (("squat-free", "kb_goblet"), "build_goblet")):
     OVERRIDES[_key] = (lambda fn: lambda rig, props, spec: getattr(__import__("tp_kettlebell"), fn)(rig, props, spec))(_fn)

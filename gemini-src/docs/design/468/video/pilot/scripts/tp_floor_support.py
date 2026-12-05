@@ -22,10 +22,11 @@ import bpy
 from mathutils import Matrix, Vector
 
 import tp_limbs
+from tp_hand_pose import curl_fingers as curl_symmetric
 from tp_templates import _alternate_timeline, _lerp, _rep_timeline
 
 FLAT_PALM = (0.0, 0.0, 1.0)  # lásd a modul leírását: ez a tenyér-lefelé helyzet
-CLEAR = 0.005  # kéz legalsó pontja a felület fölött (a megoldó FLOOR_CLEAR = 4 mm fölött)
+CLEAR = 0.001  # a terhelt tenyér a felületen marad, tűrés a bőrháló deformációjához
 EXT_MAX = 78.0  # tervezett csuklófeszítés (a megoldó WRIST_FLEX = 80° határa alatt, nem billenti a tenyeret)
 FINGER_DEG = 10.0  # ujjak a tenyér síkjában (nyugalomban a háló ujjai a tenyérhez képest felfelé állnak)
 THUMB_DEG = -20.0  # a hüvelykujj a tenyér síkjába (nyugalomban a tenyér alá lóg)
@@ -85,20 +86,6 @@ def _rest(rig):
     return c
 
 
-def curl_symmetric(rig, deg, thumb_deg):
-    """Ujjhajlítás mindkét kézen azonos irányban. A rig.curl_fingers azonos előjelű X-forgatása a tükrözött jobb
-    kézen nyújt (mérve: +20° a bal középső ujjbegyét 38 mm-rel a tenyér felé, a jobbét 28 mm-rel kifelé vitte),
-    ezért itt a jobb oldal ellentétes előjelet kap."""
-    for s, sg in (("L", 1.0), ("R", -1.0)):
-        for f in range(1, 6):
-            for j in range(1, 4):
-                n = f"finger{f}-{j}.{s}"
-                if n in rig.arm.pose.bones:
-                    pb = rig.arm.pose.bones[n]
-                    pb.rotation_mode = "XYZ"
-                    pb.rotation_euler = (math.radians(sg * (thumb_deg if f == 1 else deg)), 0.0, 0.0)
-
-
 def prep(rig):
     """Sablon-előkészítés: nyújtott ujjak (a lapos tenyér teljes felülete a felületen; a kézháló-alapú magasság
     pontos), és a felkar/comb második (csavarás-) szegmense is egyenes – a hajlítás a könyökben/térdben."""
@@ -115,6 +102,8 @@ def flat_hand(rig, s, fdir=(0.0, -1.0, 0.0), surface_z=0.0, xy=None):
     """Lapos tenyér a felületen: ujjak fdir felé, a kézháló legalsó pontja a felület fölött CLEAR-rel.
     xy: a fogáspont (tenyérközép) vízszintes helye. Visszaadja a fogáspontot."""
     c = _rest(rig)
+    if surface_z == 0.0:
+        rig.floor_palm_support.add(s)
     eul = rig.wrist_euler_for_dirs(s, fdir, FLAT_PALM)
     R = eul.to_matrix()
     zmin = min((R @ p).z for p in c["hand_local"][s])
@@ -125,6 +114,12 @@ def flat_hand(rig, s, fdir=(0.0, -1.0, 0.0), surface_z=0.0, xy=None):
     g = Vector((xy[0], xy[1], surface_z + CLEAR + gz - zmin))
     rig.hand_t[s].location = g
     return g
+
+
+def bench_hand(rig, side, xy, surface_z):
+    """Set only the supporting hand flat; the opposite hand keeps its equipment grip."""
+    curl_symmetric(rig, FINGER_DEG, THUMB_DEG, sides=side)
+    flat_hand(rig, side, xy=xy, surface_z=surface_z)
 
 
 def wrist_of(rig, s):
@@ -245,7 +240,7 @@ PUSH = {
     # diamond: a csukló-határ miatt fent a kéz a váll előtt; lent a test a lábujjhegyen előregördül (roll), így
     # a mellkas (nem az arc) ér a kezek fölé
     "diamond": dict(hx=0.062, fd=(-0.8, -0.6), flare=30.0, zb=0.20, roll=(12.0, -22.0)),
-    "pseudo_planche": dict(hx=0.35, fd=(1.0, 0.18), flare=15.0, zb=0.24, lean=0.15),
+    "pseudo_planche": dict(hx=0.35, fd=(1.0, 0.42), flare=15.0, zb=0.24, lean=0.15),
     "incline": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0),
     "decline": dict(hx=0.24, fd=(0.0, -1.0), flare=35.0, zb=0.255, head=-30.0),  # lefelé dőlő test: az arc ne érjen le
     "modified": dict(hx=0.24, fd=(0.0, -1.0), flare=45.0, zb=0.17),
@@ -386,9 +381,11 @@ def build_pushup(rig, props, spec):
             knees = {"L": Vector((0.0, 0.0, -1.0)), "R": Vector((0.0, 0.0, -1.0))}
         elbows = {s: _elbow_dir(sx, cfg["flare"]) for s, sx in (("L", 1.0), ("R", -1.0))}
         if sub == "pseudo_planche":
-            # ujjak oldalra (kissé hátra), könyök a törzs mellett hátra-felfelé, a csuklótól befelé: így a lapos
-            # tenyér mellett a csuklófeszítés és az oldalra térés a megoldó csukló-határán belül marad
-            elbows = {s: Vector((-sx * 0.15, 0.6, 0.8)).normalized() for s, sx in (("L", 1.0), ("R", -1.0))}
+            # Az ujjak enyhén hátra és kifelé néznek az előretolt vállhoz képest.
+            # Minden póz a lapos támaszból indul, a csuklókorrekció nem öröklődik.
+            for s, sx in (("L", 1.0), ("R", -1.0)):
+                flat_hand(rig, s, _fdir(cfg, sx), surf, (sx * cfg["hx"], hand_y))
+            elbows = {s: Vector((-sx * 0.25, 0.6, 0.6)).normalized() for s, sx in (("L", 1.0), ("R", -1.0))}
         key(rig, frame, elbows=elbows, knees=knees)
     rig.smooth_fcurves()
     _cam(rig, sub)

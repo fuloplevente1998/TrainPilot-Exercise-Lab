@@ -18,6 +18,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(__file__))
 import tp_studio  # noqa: E402
 import tp_limbs  # noqa: E402
+import tp_hand_pose  # noqa: E402
 
 
 def signed_angle(u, v, normal):
@@ -175,7 +176,7 @@ class AthleteRig:
         return c
 
     def wrist_euler_for_dirs(self, side, finger_dir, palm_dir):
-        """Kiszámítja a CT_HandRot.{side} Euler-forgatását adott ujj- és tenyérirányhoz."""
+        """Legacy world-direction helper. Check the evaluated palm after the IK solve."""
         f_dir = Vector(finger_dir).normalized()
         p_dir = Vector(palm_dir)
         p_dir = (p_dir - f_dir * p_dir.dot(f_dir))
@@ -218,18 +219,7 @@ class AthleteRig:
         return rot.to_euler()
 
     def curl_fingers(self, deg=62.0, thumb_deg=45.0):
-        for s in "LR":
-            for f in range(1, 6):
-                for j in range(1, 4):
-                    n = f"finger{f}-{j}.{s}"
-                    if n in self.arm.pose.bones:
-                        pb = self.arm.pose.bones[n]
-                        pb.rotation_mode = "XYZ"
-                        pb.rotation_euler = (
-                            math.radians(thumb_deg if f == 1 else deg),
-                            0.0,
-                            0.0,
-                        )
+        tp_hand_pose.curl_fingers(self, deg, thumb_deg)
 
     def reset_pose(self):
         for pb in self.arm.pose.bones:
@@ -378,6 +368,7 @@ class AthleteRig:
         self.held = []
         self.held_sides = {}
         self.attached = []
+        self.floor_palm_support = set()
         # Megoldó-napló (QA olvassa): kockánként a sablon szándéka és a végső érték eltérése.
         self.solver_log = {}
         self._refining = False
@@ -854,8 +845,9 @@ class AthleteRig:
             zb, zf, zh = self._eval_floor()
             ok = True
             for s in ("L", "R"):
-                if zh[s] < self.FLOOR_CLEAR:
-                    hand_lift[s] += self.FLOOR_CLEAR - zh[s] + 0.002
+                hand_clearance = 0.0 if s in self.floor_palm_support else self.FLOOR_CLEAR
+                if zh[s] < hand_clearance:
+                    hand_lift[s] += hand_clearance - zh[s] + 0.002
                     ok = False
             if zb < self.FLOOR_CLEAR:
                 floor_tz = t.z + (self.FLOOR_CLEAR - zb) + 0.002

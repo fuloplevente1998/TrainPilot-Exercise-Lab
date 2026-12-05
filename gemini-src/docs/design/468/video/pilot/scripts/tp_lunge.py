@@ -58,7 +58,9 @@ def build_lunge(rig, props, spec):
     az = rig.ankle_rest_z
     extra = []
     if sub == "bulgarian":
-        props.build_bench(incline_deg=0.0, center_y=0.68, bench_h=0.45)
+        rear_support_height = 0.45
+        # The instep extends onto the pad while the ankle and shin clear its front edge.
+        props.build_bench(incline_deg=0.0, center_y=1.14, bench_h=rear_support_height)
     elif sub == "step_up":
         props.build_plyo_box(loc=(0.0, -0.52, 0.0), size_xyz=(0.64, 0.50, 0.42))
     if sub == "kb_reverse_lunge":
@@ -91,17 +93,18 @@ def build_lunge(rig, props, spec):
             _flat(rig, "R")
             rig.pole["knee.R"].location = (-0.18, -0.85, _lerp(0.48, 0.90, u))
         elif sub == "bulgarian":
-            hip_y = -0.14
+            hip_y = _lerp(-0.08, -0.06, u)
             hip_z = _lerp(0.93, 0.62, u)
             rig.set_root_transform((0.0, hip_y, hip_z), pitch_deg=10.0)
             rig.pose_spine_and_head()
             rig.foot_t["L"].location = (0.20, -0.42, az)
             _flat(rig, "L")
             rig.pole["knee.L"].location = (0.21, -0.85, 0.46)
-            rig.foot_t["R"].location = (-0.16, 0.58, 0.48)
-            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
-            rig.ground_foot("R")
-            rig.pole["knee.R"].location = (-0.17, 0.35, _lerp(0.48, 0.22, u))
+            rig.foot_t["R"].location = (-0.085, 0.49, rear_support_height)
+            rig.foot_t["R"].rotation_euler = rig.foot_euler_for_dirs("R", (0.0, 1.0, 0.0), (0.0, 0.0, -1.0))
+            rig.ground_foot("R", surface_z=rear_support_height)
+            rig.pole["knee.R"].location = (-0.13, 0.20, _lerp(0.46, 0.19, u))
+            dirs["R"] = Vector((0.0, -0.5, -1.0))
         elif sub == "lateral_lunge":
             # széles oldalkitörés balra: bal láb hajlít (lábfej 20°-ban kifelé, térd a lábfej irányában), csípő
             # hátra a bal sarok fölé, jobb láb hosszú, talp a padlón
@@ -162,7 +165,8 @@ def build_lunge(rig, props, spec):
         tp_limbs.keyframe_tracked(rig, frame, extra, direction=dirs)
 
     rig.smooth_fcurves(extra)
-    rig.setup_camera(default_loc=(1.75, -2.55, 1.25), default_aim=(0.0, -0.05, 0.85), default_lens=40)
+    camera = (-3.15, -0.78, 1.28) if sub == "bulgarian" else (1.75, -2.55, 1.25)
+    rig.setup_camera(default_loc=camera, default_aim=(0.0, -0.05, 0.85), default_lens=40)
     return extra
 
 

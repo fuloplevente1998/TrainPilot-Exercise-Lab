@@ -147,10 +147,12 @@ def build_mountain_climber(rig, props, spec):
     c = fs._rest(rig)
     fs.prep(rig)
     W = {}
-    for s, sx in (("L", 1.0), ("R", -1.0)):
-        fs.flat_hand(rig, s, (0.0, -1.0, 0.0), 0.0, (sx * 0.22, -0.58))
+    hand_xy = {"L": (0.22, -0.58), "R": (-0.22, -0.58)}
+    for s, xy in hand_xy.items():
+        fs.flat_hand(rig, s, xy=xy)
         W[s] = fs.wrist_of(rig, s)
-    S_top = fs._top_shoulder(rig, c, W, "LR")
+    # A váltott térdhúzás alatt is maradjon mozgástér a csuklónak.
+    S_top = fs._top_shoulder(rig, c, W, "LR", ext=72.0)
     for s, sx in (("L", 1.0), ("R", -1.0)):
         rig.foot_t[s].location = (sx * 0.12, 0.9, 0.2)
         fs.toes_down(rig, s, 12.0)
@@ -176,6 +178,8 @@ def build_mountain_climber(rig, props, spec):
         ph = 2.0 * math.pi * k / steps
         rig.scn.frame_set(f)
         rig.reset_pose()
+        for s, xy in hand_xy.items():
+            fs.flat_hand(rig, s, xy=xy)
         # gyors lendítés (a térd rövid ideig halad el a padló fölött), hosszabb tartás elöl
         uL, uR = max(0.0, math.sin(ph)) ** 0.5, max(0.0, -math.sin(ph)) ** 0.5
         sw = max(math.sin(math.pi * uL), math.sin(math.pi * uR))
@@ -310,7 +314,8 @@ def build_bird_dog(rig, props, spec):
     flat_rot = {s: rig.hand_rot[s].rotation_euler.copy() for s in "LR"}
     reach_rot = {s: rig.wrist_euler_for_dirs(s, (0.0, -1.0, 0.0), (sx, 0.0, 0.0)) for s, sx in (("L", 1.0), ("R", -1.0))}
     foot_flat = {s: rig.foot_t[s].rotation_euler.copy() for s in "LR"}
-    foot_ext = {s: rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, 1.0, 0.0)) for s in "LR"}
+    # Knee to ankle points back at full reach. Toes point down and the sole faces back.
+    foot_ext = {s: rig.foot_euler_for_dirs(s, (0.0, 0.0, -1.0), (0.0, -1.0, 0.0)).to_quaternion() for s in "LR"}
     for frame, uL, uR in _alternate_timeline(P):
         rig.scn.frame_set(frame)
         rig.reset_pose()
@@ -327,11 +332,12 @@ def build_bird_dog(rig, props, spec):
             rig.hand_rot[s].rotation_euler = flat_rot[s] if ua < 0.5 else reach_rot[s]
             elbows[s] = Vector((sx * 0.2, 1.0, 0.3)).normalized() if ua < 0.5 else Vector((sx * 0.3, 0.0, -1.0))
             # láb: térdelés → hátra nyújtva csípőmagasságban
-            back = hips[s] + Vector((0.0, c["leg"] * 0.975, 0.0))
+            back = hips[s] + Vector((0.0, c["leg"] * 0.99, 0.0))
             back.x = sx * 0.12
             arcf = Vector((0.0, 0.0, 0.10 * math.sin(math.pi * ul)))
             rig.foot_t[s].location = F0[s].lerp(back, ul) + arcf
-            rig.foot_t[s].rotation_euler = foot_flat[s] if ul < 0.5 else foot_ext[s]
+            rotation = foot_flat[s].to_quaternion().slerp(foot_ext[s], ul)
+            rig.foot_t[s].rotation_euler = rotation.to_euler("XYZ", foot_flat[s])
             if ul < 0.05:
                 rig.ground_foot(s)
                 knees[s] = K0[s] - (hips[s] + rig.foot_t[s].location) * 0.5

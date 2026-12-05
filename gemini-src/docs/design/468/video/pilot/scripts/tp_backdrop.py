@@ -1,87 +1,100 @@
-"""Semleges stúdióháttér (a felhasználó választása: „semleges stúdió"): közepes szürke, lágy vignetta,
-világos és sötét alkalmazástémában is használható. Csak megjelenés: a geometriát, az EQ_/CT_ objektumokat
-és a QA-t nem érinti.
+"""Warm off-white cyclorama. The athlete and equipment stay on the original z=0 plane."""
 
-Kamerasugárra: ernyőtérbeli sugárgradiens (középen világosabb, a szélek felé sötétebb szürke).
-Globális megvilágításra: egyenletes semleges szürke (a bőrt és a ruhát nem színezi).
-Padló: semleges szürke, lágy, enyhén fényes (finom kontaktárnyék és visszatükröződés a fényekből).
-"""
+import math
+
 import bpy
+from mathutils import Matrix
 
-BG_CENTER = (0.36, 0.36, 0.36)   # lineáris, a kép közepe fent
-BG_EDGE = (0.17, 0.17, 0.17)     # a kép széle
-FLOOR = (0.20, 0.20, 0.20)
+
+FLOOR = (0.60, 0.55, 0.49)
+WALL = (0.79, 0.74, 0.68)
 ENV_GI = (0.45, 0.45, 0.45)
+CURVE_RADIUS = 2.8
+RADIAL_STEPS = 96
+CURVE_STEPS = 12
 
 
-def _world(scn):
-    w = scn.world or bpy.data.worlds.new("Stúdió")
-    scn.world = w
-    w.use_nodes = True
-    nt = w.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputWorld")
-    light_path = nt.nodes.new("ShaderNodeLightPath")
-    mix = nt.nodes.new("ShaderNodeMixShader")
-    gi = nt.nodes.new("ShaderNodeBackground")
-    gi.inputs["Color"].default_value = (*ENV_GI, 1.0)
-    gi.inputs["Strength"].default_value = 0.9
-    cam = nt.nodes.new("ShaderNodeBackground")
-    cam.inputs["Strength"].default_value = 1.0
-    texc = nt.nodes.new("ShaderNodeTexCoord")
-    sub = nt.nodes.new("ShaderNodeVectorMath")
-    sub.operation = "SUBTRACT"
-    sub.inputs[1].default_value = (0.5, 0.58, 0.0)
-    ln = nt.nodes.new("ShaderNodeVectorMath")
-    ln.operation = "LENGTH"
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.05
-    ramp.color_ramp.elements[0].color = (*BG_CENTER, 1.0)
-    ramp.color_ramp.elements[1].position = 0.75
-    ramp.color_ramp.elements[1].color = (*BG_EDGE, 1.0)
-    nt.links.new(texc.outputs["Window"], sub.inputs[0])
-    nt.links.new(sub.outputs["Vector"], ln.inputs[0])
-    nt.links.new(ln.outputs["Value"], ramp.inputs["Fac"])
-    nt.links.new(ramp.outputs["Color"], cam.inputs["Color"])
-    nt.links.new(light_path.outputs["Is Camera Ray"], mix.inputs["Fac"])
-    nt.links.new(gi.outputs["Background"], mix.inputs[1])
-    nt.links.new(cam.outputs["Background"], mix.inputs[2])
-    nt.links.new(mix.outputs["Shader"], out.inputs["Surface"])
+def _world(scene):
+    world = scene.world or bpy.data.worlds.new("Stúdió")
+    scene.world = world
+    world.use_nodes = True
+    nodes = world.node_tree.nodes
+    nodes.clear()
+    background = nodes.new("ShaderNodeBackground")
+    background.inputs["Color"].default_value = (*ENV_GI, 1.0)
+    background.inputs["Strength"].default_value = 0.9
+    output = nodes.new("ShaderNodeOutputWorld")
+    world.node_tree.links.new(background.outputs[0], output.inputs["Surface"])
 
 
-def _floor():
-    ob = bpy.data.objects.get("Stúdiópadló")
-    if ob is None:
-        return
-    mat = None
-    if ob.material_slots and ob.material_slots[0].material:
-        mat = ob.material_slots[0].material
-    if mat is None:
-        mat = bpy.data.materials.new("Stúdiópadló")
-        ob.data.materials.append(mat)
-    mat.use_nodes = True
-    nt = mat.node_tree
-    for n in list(nt.nodes):
-        if n.type != "OUTPUT_MATERIAL":
-            nt.nodes.remove(n)
-    out = next((n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"), None) or nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Base Color"].default_value = (*FLOOR, 1.0)
-    bsdf.inputs["Roughness"].default_value = 0.7
-    for k in ("Specular IOR Level", "Specular"):
-        if k in bsdf.inputs:
-            bsdf.inputs[k].default_value = 0.2
-            break
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+def _material():
+    material = bpy.data.materials.new("TP_WarmStudio")
+    material.diffuse_color = (*FLOOR, 1.0)
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.88
+    bsdf.inputs["Specular IOR Level"].default_value = 0.18
+
+    position = nodes.new("ShaderNodeNewGeometry")
+    xyz = nodes.new("ShaderNodeSeparateXYZ")
+    blend = nodes.new("ShaderNodeMapRange")
+    blend.interpolation_type = "SMOOTHSTEP"
+    blend.inputs["From Max"].default_value = CURVE_RADIUS
+    colors = nodes.new("ShaderNodeMixRGB")
+    colors.inputs[1].default_value = (*FLOOR, 1.0)
+    colors.inputs[2].default_value = (*WALL, 1.0)
+
+    # The low wall fill is zero on the flat floor, preserving the contact shadows.
+    wall_fill = nodes.new("ShaderNodeMath")
+    wall_fill.operation = "MULTIPLY"
+    wall_fill.inputs[1].default_value = 0.42
+    bsdf.inputs["Emission Color"].default_value = (*WALL, 1.0)
+    links.new(position.outputs["Position"], xyz.inputs[0])
+    links.new(xyz.outputs["Z"], blend.inputs["Value"])
+    links.new(blend.outputs["Result"], colors.inputs[0])
+    links.new(colors.outputs[0], bsdf.inputs["Base Color"])
+    links.new(blend.outputs["Result"], wall_fill.inputs[0])
+    links.new(wall_fill.outputs[0], bsdf.inputs["Emission Strength"])
+    return material
 
 
-def _lights():
-    for ob in bpy.data.objects:
-        if ob.type == "LIGHT":
-            ob.data.color = (1.0, 1.0, 1.0)
+def _cyclorama(scene):
+    stage = bpy.data.objects["Stúdiópadló"]
+    camera_distance = scene.camera.location.xy.length
+    floor_radius = max(4.5, camera_distance + 1.0)
+    profile = []
+    for step in range(CURVE_STEPS + 1):
+        angle = math.pi / 2 * step / CURVE_STEPS
+        profile.append((floor_radius + CURVE_RADIUS * math.sin(angle),
+                        CURVE_RADIUS * (1.0 - math.cos(angle))))
+    profile.append((floor_radius + CURVE_RADIUS, 8.0))
+
+    circle = [(math.cos(a), math.sin(a))
+              for a in (2 * math.pi * step / RADIAL_STEPS for step in range(RADIAL_STEPS))]
+    vertices = [(radius * x, radius * y, height) for radius, height in profile for x, y in circle]
+    faces = [tuple(range(RADIAL_STEPS))]
+    for ring in range(len(profile) - 1):
+        inner = ring * RADIAL_STEPS
+        outer = inner + RADIAL_STEPS
+        for i in range(RADIAL_STEPS):
+            j = (i + 1) % RADIAL_STEPS
+            faces.append((inner + i, outer + i, outer + j, inner + j))
+
+    mesh = bpy.data.meshes.new("TP_StudioCyclorama")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    for polygon in mesh.polygons:
+        polygon.use_smooth = True
+    stage.data = mesh
+    stage.matrix_world = Matrix.Identity(4)
+    mesh.materials.append(_material())
 
 
-def apply(scn):
-    _world(scn)
-    _floor()
-    _lights()
+def apply(scene):
+    _world(scene)
+    _cyclorama(scene)
+    for obj in bpy.data.objects:
+        if obj.type == "LIGHT":
+            obj.data.color = (1.0, 1.0, 1.0)
