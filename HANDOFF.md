@@ -1,8 +1,17 @@
 # HANDOFF – TrainPilot Exercise Lab (#468, 140 edzésklip)
 
-Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `478c85d3f9972dec7dab724a68932118b99ab81e`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
+Állapot 2026-12-05. A Blender-pilot folytatódik a **`codex/anatomy-studio-pilot`** ágon. A legutóbb ellenőrzött jelenetkód `f6ad118f14b2a5466216c46542eb3fcd5546607f`. [Exercise Lab draft PR](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/pull/2)
 
-## Legutóbbi javítások – kettlebell
+## Halo – ütközés részjavítása
+
+- A 96 képkockára futó hálómérés a felkart, az alkart, a kezet, a fejet, a törzset, a hajat és a kettlebell részeit vizsgálja. Az eredeti klipen 69 kockán talált metszést. A 15-15 kockás kezdeti kar–fej találatot a pontosított csoportosítás felkar–fej metszésnek mutatta.
+- A súlyt 31 mm-rel kifelé helyeztük a fogantyúszár tengelyében, a kézcél közben az eredeti pályáján marad. Az átellenes könyök az elölről oldalra fordulás fázisában előrefelé kerül. A teljes ciklusban 69 → 31 az érintett képkockák száma. A karakter és a kettlebell között 49 → 0, a kar és a fej között 32 → 31, az alkar és a törzs között 4 → 4, a kar és a haj között 0 → 1 kocka érintett.
+- A halo továbbra is javítandó. A megmaradt ütközések közül a 24. és 74. kockán van a legtöbb metsző hálólap. A hurokhatáron a súly elmozdulása 8,09 → 9,10 mm, a ciklus legnagyobb kockánkénti lépése 22,04 → 28,69 mm.
+- A célzott kör **2/2 PASS**, a teljes szigorú QA **140/140 → 140/140 PASS**, 139 egyező nyers kliperedménnyel. A külön hálómérés eredményei az anatómiai JSON-ban vannak. A vizuális minta hat GitHub-kocka és a 96 kockás, dekódolásra ellenőrzött próba. [Célzott QA és hálómérés](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47461826068) · [Teljes QA](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47462031872) · [Kontaktlap](https://github.com/fuloplevente1998/TrainPilot-Exercise-Lab/actions/runs/47461825907)
+
+Módosított fájlok a `tp_kettlebell.py`, a `tools/anatomy_diagnostics.py` és a `tools/halo_mesh_diagnostics.py`. A korábbi képi átnézésből négy súlyos, külön javítandó klip maradt nyitva. Ezek a `machine-chest-press`, a `seated-cable-row`, az `inverted-row` és a `single-leg-db-rdl`.
+
+## Előző javítások – kettlebell
 
 - `kb-swing` · A súly pályája a tényleges karhosszhoz igazodik. A 34–51. képkockán a könyökhajlítás mindkét kart együtt számolva 88,99–103,85°-ról 21,92–29,50°-ra csökkent. A kontaktlapon a hátulról induló csípőmozgás és a felső hosszú kar elkülönül.
 - `kb-deadlift` · A csípő magasabbról és hátrébbról indul. Az első kockán a bal térdhajlítás 106,07° → 70,36°, a bal könyökhajlítás 23,56° → 22,29°. A súly alja a kezdőkockán 0,00 mm-re van a padlótól.
