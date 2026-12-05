@@ -57,6 +57,11 @@ def hand_pose(bones, world, side, shaft_center):
                 angles.append(round(math.degrees(angle), 2))
         flexion[str(finger)] = angles
 
+    shaft_distances = {}
+    if shaft_center is not None:
+        for finger in range(1, 6):
+            tip = world @ bones[f"finger{finger}-3.{side}"].tail - shaft_center
+            shaft_distances[str(finger)] = round(math.hypot(tip.y, tip.z) * 1000, 2)
     thumb = world @ bones[f"finger1-3.{side}"].tail
     middle = world @ bones[f"finger3-3.{side}"].tail
     curl_plane_normal = Vector((0.0, forearm.z, -forearm.y))
@@ -66,8 +71,8 @@ def hand_pose(bones, world, side, shaft_center):
         "palm_direction": vector_data(palm),
         "palm_toward_curl_deg": degrees(palm, curl_plane_normal) if curl_plane_normal.length > 1e-6 else None,
         "thumb_to_middle_tip_mm": round((thumb - middle).length * 1000, 2),
-        "thumb_tip_to_shaft_axis_mm": round(math.hypot(thumb.y - shaft_center.y, thumb.z - shaft_center.z) * 1000, 2)
-        if shaft_center is not None else None,
+        "thumb_tip_to_shaft_axis_mm": shaft_distances.get("1"),
+        "fingertips_to_shaft_axis_mm": shaft_distances,
     }
 
 
@@ -176,6 +181,10 @@ def inspect(scene, exercise_id):
     shaft = None
     if exercise_id in STRAIGHT_BAR_IDS:
         shaft = scene.objects["EQ_CableBar" if exercise_id == "cable-curl" else "EQ_Barbell_Shaft"]
+    halo = scene.objects["EQ_Kettlebell.C"] if exercise_id == "kb-halo" else None
+    if halo is not None:
+        scene.frame_set(scene.frame_end)
+        previous_halo = halo.matrix_world.translation.copy()
     for frame in range(scene.frame_start, scene.frame_end + 1):
         scene.frame_set(frame)
         lateral = (world @ bones["upperleg01.L"].head - world @ bones["upperleg01.R"].head).normalized()
@@ -197,6 +206,10 @@ def inspect(scene, exercise_id):
             if exercise_id == "bird-dog" and leg["ankle_m"][2] > 0.18 and (leg["ankle_roll_deg"] or 0) > 35.0:
                 warnings.append(f"{side}:raised_ankle_roll")
         row = dict(frame=frame, hands=hands, legs=legs, warnings=warnings)
+        if halo is not None:
+            position = halo.matrix_world.translation.copy()
+            row["kettlebell_step_mm"] = round((position - previous_halo).length * 1000, 2)
+            previous_halo = position
         if hand_support is not None:
             row["palm_vertical_gap_mm"] = palm_gaps(hand_support, bones, world)
             reference = (frame - scene.frame_start) / (scene.frame_end - scene.frame_start) * 107 + 1

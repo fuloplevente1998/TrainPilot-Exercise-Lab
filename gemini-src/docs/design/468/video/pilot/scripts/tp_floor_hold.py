@@ -147,10 +147,12 @@ def build_mountain_climber(rig, props, spec):
     c = fs._rest(rig)
     fs.prep(rig)
     W = {}
-    for s, sx in (("L", 1.0), ("R", -1.0)):
-        fs.flat_hand(rig, s, (0.0, -1.0, 0.0), 0.0, (sx * 0.22, -0.58))
+    hand_xy = {"L": (0.22, -0.58), "R": (-0.22, -0.58)}
+    for s, xy in hand_xy.items():
+        fs.flat_hand(rig, s, xy=xy)
         W[s] = fs.wrist_of(rig, s)
-    S_top = fs._top_shoulder(rig, c, W, "LR")
+    # A váltott térdhúzás alatt is maradjon mozgástér a csuklónak.
+    S_top = fs._top_shoulder(rig, c, W, "LR", ext=72.0)
     for s, sx in (("L", 1.0), ("R", -1.0)):
         rig.foot_t[s].location = (sx * 0.12, 0.9, 0.2)
         fs.toes_down(rig, s, 12.0)
@@ -176,6 +178,8 @@ def build_mountain_climber(rig, props, spec):
         ph = 2.0 * math.pi * k / steps
         rig.scn.frame_set(f)
         rig.reset_pose()
+        for s, xy in hand_xy.items():
+            fs.flat_hand(rig, s, xy=xy)
         # gyors lendítés (a térd rövid ideig halad el a padló fölött), hosszabb tartás elöl
         uL, uR = max(0.0, math.sin(ph)) ** 0.5, max(0.0, -math.sin(ph)) ** 0.5
         sw = max(math.sin(math.pi * uL), math.sin(math.pi * uR))

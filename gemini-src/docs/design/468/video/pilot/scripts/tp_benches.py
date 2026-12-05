@@ -44,12 +44,14 @@ def build_bench_dip(rig, props, spec):
     bench_h = 0.45
     props.build_bench(incline_deg=0.0, center_y=0.72, bench_h=bench_h)
     pad = bpy.data.objects["EQ_Bench_Pad"]
+    # A tolódzkodáshoz a vállszéles tenyértámasznak el kell férnie a padon.
+    pad.dimensions.x = 0.48
     bpy.context.view_layer.update()  # a szülő (EQ_Bench) eltolása a világmátrixba
     edge_y = pad.matrix_world.to_translation().y - pad.dimensions.y * 0.5
     curl_symmetric(rig, FINGER_DEG, THUMB_DEG)
     grips = {}
     for s, sx in (("L", 1.0), ("R", -1.0)):
-        grips[s] = flat_hand(rig, s, fdir=(0.0, -1.0, 0.0), surface_z=bench_h, xy=(sx * 0.21, edge_y + 0.085))
+        grips[s] = flat_hand(rig, s, surface_z=bench_h, xy=(sx * 0.195, edge_y + 0.025))
     reach = rig.reach[("hand", "L")]
     W = {s: wrist_of(rig, s) for s in ("L", "R")}
     Wm = (W["L"] + W["R"]) * 0.5
@@ -60,7 +62,7 @@ def build_bench_dip(rig, props, spec):
         top = reach * 0.965
         bot = math.sqrt(up_len ** 2 + fo_len ** 2) * 1.02
         dd = _lerp(top, bot, u)
-        dy = _lerp(-0.12, -0.15, u)  # a váll a kéz előtt (a far a pad éle előtt, nem a padban)
+        dy = _lerp(-0.02, -0.06, u)
         return Wm + Vector((0.0, dy, math.sqrt(max(0.0, dd * dd - dy * dy))))
 
     for s, sx in (("L", 1.0), ("R", -1.0)):
@@ -71,7 +73,7 @@ def build_bench_dip(rig, props, spec):
     for frame, u, _ in dense_timeline(P, 3):
         rig.scn.frame_set(frame)
         rig.reset_pose()
-        rig.set_root_transform((0.0, edge_y - 0.16, 0.50), pitch_deg=10.0)
+        rig.set_root_transform((0.0, edge_y - 0.16, 0.50), pitch_deg=-21.0)
         rig.pose_spine_and_head(head_pitch_deg=-6.0)
         st = shoulder_target(u)
         shift_root_to(rig, "upperarm01", st)
@@ -83,7 +85,7 @@ def build_bench_dip(rig, props, spec):
             st = st + Vector((0.0, -(0.015 - m) - 0.004, 0.0))
             shift_root_to(rig, "upperarm01", st)
         for s, sx in (("L", 1.0), ("R", -1.0)):
-            rig.hand_t[s].location = grips[s]
+            flat_hand(rig, s, surface_z=bench_h, xy=grips[s].xy)
             rig.pole[f"elbow.{s}"].location = joint_position(rig, "upperarm01", s) + Vector((sx * 0.06, 0.50, -0.15))
         tp_limbs.keyframe_tracked(rig, frame, extra, elbows={"L": Vector((0.15, 1.0, 0.0)), "R": Vector((-0.15, 1.0, 0.0))})
     rig.smooth_fcurves(extra)

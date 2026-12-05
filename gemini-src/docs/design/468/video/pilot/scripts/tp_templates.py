@@ -570,7 +570,7 @@ def build_bench_work(rig, props, spec):
 
     bar_press = bar is not None and tpl in ("press-bench", "press-floor")
     if bar_press:
-        curl_bar_grip(rig, 66.0)
+        curl_bar_grip(rig)
     else:
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -704,7 +704,7 @@ def build_overhead(rig, props, spec):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
     if bar is not None:
-        curl_bar_grip(rig, 66.0)
+        curl_bar_grip(rig)
     else:
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -885,7 +885,7 @@ def build_curl(rig, props, spec):
             extra.append(props.build_dumbbell(f"EQ_Dumbbell.{s}", parent=rig.hand_rot[s]))
 
     if sub == "barbell":
-        curl_bar_grip(rig, 68.0)
+        curl_bar_grip(rig)
     else:
         rig.curl_fingers(deg=68.0, thumb_deg=52.0)
 
@@ -1794,7 +1794,7 @@ def build_cable_and_band(rig, props, spec):
         props.build_bench(incline_deg=0.0, center_y=0.46, bench_h=0.45)
 
     if sub == "cable_curl":
-        curl_bar_grip(rig, 66.0)
+        curl_bar_grip(rig)
     else:
         rig.curl_fingers(deg=66.0, thumb_deg=52.0)
 
@@ -1976,7 +1976,7 @@ def build_kettlebell_special(rig, props, spec):
     if tpl == "kb-halo":
         frames = int(P.get("frames", 96))
         rig.scn.frame_end = frames
-        steps = 12
+        steps = 24
         for k in range(steps + 1):
             f = 1 + round(k * frames / steps)
             ang = 2.0 * math.pi * (k / steps)
@@ -1985,8 +1985,9 @@ def build_kettlebell_special(rig, props, spec):
             rig.set_root_transform((0.0, 0.0, 0.96), pitch_deg=1.0)
             rig.pose_spine_and_head()
             cx = 0.20 * math.sin(ang)
-            cy = -0.18 * math.cos(ang)
-            cz = 1.66 + 0.05 * math.cos(ang)
+            cy = -0.24 * math.cos(ang)
+            # Emelt ovális pálya, hogy a súly előre érve is elférjen a fej mellett.
+            cz = 1.77 + 0.05 * math.cos(ang)
             for s, sx in (("L", 1.0), ("R", -1.0)):
                 rig.hand_t[s].location = (cx + sx * 0.06, cy, cz)
                 rig.hand_rot[s].rotation_euler = rig.wrist_euler_for_dirs(s, (0.0, 0.0, 1.0), (-sx, 0.0, 0.0))
